@@ -1,0 +1,270 @@
+{
+ "1": {
+  "title": "Programming, Data and Big Data",
+  "lessons": [
+   [
+    "1-one-week-at-a-small-shop-chain.md",
+    "One week at a small shop chain",
+    3
+   ],
+   [
+    "2-how-computers-work.md",
+    "How computers work",
+    11
+   ],
+   [
+    "3-what-programming-means.md",
+    "What programming means",
+    7
+   ],
+   [
+    "4-from-source-code-to-a-running-program.md",
+    "From source code to a running program",
+    6
+   ],
+   [
+    "5-meet-scala.md",
+    "Meet Scala",
+    5
+   ],
+   [
+    "6-what-data-is.md",
+    "What data is",
+    17
+   ],
+   [
+    "7-databases.md",
+    "Databases",
+    7
+   ],
+   [
+    "8-what-data-engineers-do.md",
+    "What data engineers do",
+    11
+   ],
+   [
+    "9-spark-and-how-it-all-fits-together.md",
+    "Spark, and how it all fits together",
+    18
+   ],
+   [
+    "10-your-first-pipeline-step-by-step.md",
+    "Your first pipeline, step by step",
+    18
+   ],
+   [
+    "11-case-studies-and-common-mistakes.md",
+    "Case studies and common mistakes",
+    7
+   ]
+  ]
+ },
+ "2": {
+  "title": "Your Tools and Your First Scala",
+  "lessons": [
+   [
+    "1-installing-the-tools.md",
+    "Installing the tools",
+    10
+   ],
+   [
+    "2-understanding-the-terminal.md",
+    "Understanding the terminal",
+    5
+   ],
+   [
+    "3-your-first-sbt-project.md",
+    "Your first sbt project",
+    11
+   ],
+   [
+    "4-values-variables-and-types.md",
+    "Values, variables and types",
+    10
+   ],
+   [
+    "5-strings-and-operators.md",
+    "Strings and operators",
+    9
+   ],
+   [
+    "6-type-inference-and-the-repl.md",
+    "Type inference and the REPL",
+    5
+   ],
+   [
+    "7-input-output-and-a-till-receipt.md",
+    "Input, output and a till receipt",
+    7
+   ],
+   [
+    "8-reading-error-messages.md",
+    "Reading error messages",
+    4
+   ],
+   [
+    "9-project-a-payroll-calculator.md",
+    "Project: a payroll calculator",
+    9
+   ],
+   [
+    "10-case-study-and-common-mistakes.md",
+    "Case study and common mistakes",
+    6
+   ]
+  ]
+ },
+ "3": {
+  "title": "Decisions, Loops and Functions",
+  "lessons": [
+   [
+    "1-thinking-like-a-programmer.md",
+    "Thinking like a programmer",
+    4
+   ],
+   [
+    "2-making-decisions.md",
+    "Making decisions",
+    9
+   ],
+   [
+    "3-loops.md",
+    "Loops",
+    6
+   ],
+   [
+    "4-functions-and-scope.md",
+    "Functions and scope",
+    8
+   ],
+   [
+    "5-recursion.md",
+    "Recursion",
+    5
+   ],
+   [
+    "6-checking-input-and-debugging.md",
+    "Checking input, and debugging",
+    8
+   ],
+   [
+    "7-project-a-banking-calculator.md",
+    "Project: a banking calculator",
+    11
+   ],
+   [
+    "8-case-study-and-common-mistakes.md",
+    "Case study and common mistakes",
+    4
+   ]
+  ]
+ },
+ "4": {
+  "title": "Objects and Classes",
+  "lessons": []
+ },
+ "5": {
+  "title": "Collections and Functional Programming",
+  "lessons": []
+ },
+ "6": {
+  "title": "Advanced Scala and Types",
+  "lessons": []
+ },
+ "7": {
+  "title": "Professional Scala Engineering",
+  "lessons": []
+ },
+ "8": {
+  "title": "Distributed Computing and Apache Spark",
+  "lessons": []
+ },
+ "9": {
+  "title": "Inside Apache Spark",
+  "lessons": []
+ },
+ "10": {
+  "title": "RDDs, DataFrames and Datasets",
+  "lessons": []
+ },
+ "11": {
+  "title": "Reading and Writing Data",
+  "lessons": []
+ },
+ "12": {
+  "title": "Joins, Windows and Transformations",
+  "lessons": []
+ },
+ "13": {
+  "title": "Spark SQL and Delta Lake",
+  "lessons": []
+ },
+ "14": {
+  "title": "Data Modeling and Data Warehousing",
+  "lessons": []
+ },
+ "15": {
+  "title": "Data Ingestion",
+  "lessons": []
+ },
+ "16": {
+  "title": "Data Quality and Data Contracts",
+  "lessons": []
+ },
+ "17": {
+  "title": "ETL, ELT and Pipeline Architecture",
+  "lessons": []
+ },
+ "18": {
+  "title": "Incremental Processing and Change Data",
+  "lessons": []
+ },
+ "19": {
+  "title": "Workflow Orchestration",
+  "lessons": []
+ },
+ "20": {
+  "title": "A Reusable Data Engineering Framework",
+  "lessons": []
+ },
+ "21": {
+  "title": "Partitions, Shuffles and Skew",
+  "lessons": []
+ },
+ "22": {
+  "title": "Query Plans and Performance",
+  "lessons": []
+ },
+ "23": {
+  "title": "Kafka and Structured Streaming",
+  "lessons": []
+ },
+ "24": {
+  "title": "Stateful and Reliable Streaming",
+  "lessons": []
+ },
+ "25": {
+  "title": "Testing Data Pipelines",
+  "lessons": []
+ },
+ "26": {
+  "title": "Azure Databricks and the Cloud",
+  "lessons": []
+ },
+ "27": {
+  "title": "Governance and Security",
+  "lessons": []
+ },
+ "28": {
+  "title": "CI/CD and Infrastructure as Code",
+  "lessons": []
+ },
+ "29": {
+  "title": "Observability, Reliability and Cost",
+  "lessons": []
+ },
+ "30": {
+  "title": "Capstone: A Healthcare Claims Platform",
+  "lessons": []
+ }
+}

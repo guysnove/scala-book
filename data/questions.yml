@@ -1,0 +1,343 @@
+# Questions inside the lessons. Show a group in a page with a line such as {{ask 05-021}}.
+01-016:
+- question: A program reads the same 2 GB file from a solid-state drive 10 times in a loop. What is the obvious improvement?
+  options:
+  - Use a faster screen
+  - Read it once into memory, if it fits, and reuse it
+  - Add more input devices
+  - 'Nothing: drives are as fast as memory'
+  right: 1
+  why: Memory is roughly a thousand times faster than a drive.
+01-029:
+- question: Why would a data team care that Scala catches type mistakes before the program runs?
+  options:
+  - It makes the code shorter
+  - A mistake found at compile time costs seconds; found 3 hours into a cluster job, it costs hours and money
+  - It makes the data smaller
+  - It doesn’t matter for data
+  right: 1
+  why: Think about when the mistake is found.
+01-038:
+- question: You compile a Scala program on a Mac. Can the same .class files run on a Linux server?
+  options:
+  - No — you must recompile on Linux
+  - Yes — any JVM can run the same bytecode (if versions are compatible)
+  - Only if the server has a Mac processor
+  - Only if you rewrite it in Java
+  right: 1
+  why: Bytecode is for the virtual machine, not for a particular processor.
+01-056:
+- question: A column holds the text “12” in a CSV file. What is it, until a program converts it?
+  options:
+  - The number twelve
+  - 'Text: the characters 1 and 2'
+  - A decimal
+  - A null
+  right: 1
+  why: 'text: the character one followed by the character two. CSV has no types. A program decides it’s a number, and the conversion can fail, which is exactly what happened in our pipeline with the time 25 61.'
+01-060:
+- question: An insurance company receives claims as JSON from a web service; each claim has a list of treatment lines of varying length. Which shape is that?
+  options:
+  - Structured
+  - Semi-structured
+  - Unstructured
+  - Not data
+  right: 1
+  why: Named fields, but nested and variable.
+01-070:
+- question: A sale’s `store_id` is null. In an inner join with stores, what happens to it?
+  options:
+  - It joins with every store
+  - It is dropped from the result, silently
+  - The query fails
+  - It gets store S01
+  right: 1
+  why: Null matches nothing, so an inner join leaves the row out, without a warning.
+01-072:
+- question: Why does the sales table store store_id instead of the store’s name and region on every row?
+  options:
+  - SQL can’t store text
+  - To avoid repeating the same facts on every row, and keep one place to change them
+  - Because names are secret
+  - To make the file bigger
+  right: 1
+  why: Store the fact once, refer to it by key.
+01-081:
+- question: A pipeline loads raw files unchanged into storage, then cleans them with Spark inside the platform. Is that ETL or ELT?
+  options:
+  - ETL
+  - ELT
+  - Streaming
+  - OLTP
+  right: 1
+  why: 'ELT: extract, load, then transform. Because the raw data is kept, a mistake in the cleaning rules can be fixed and the transformation re-run. That’s exactly what our bronze layer is for, as you’ll see.'
+01-085:
+- question: In which layer would you find rows exactly as they arrived, with the source file name added?
+  options:
+  - Bronze
+  - Silver
+  - Gold
+  - Quarantine
+  right: 0
+  why: bronze. Raw and unchanged, plus metadata about where and when each record came from. Silver is cleaned, gold is summarized, and quarantine holds rows that failed silver’s rules.
+01-096:
+- question: Why does Spark count within each partition before the shuffle?
+  options:
+  - To use more memory
+  - So only small partial results travel over the network
+  - Because SQL requires it
+  - To make the job slower but safer
+  right: 1
+  why: So only small partial results travel across the network, instead of every row. Moving less data is the heart of making Spark jobs fast.
+01-102:
+- question: Spark split a dataset into 200 partitions and the cluster has 50 cores. Roughly how many rounds of tasks will run?
+  options:
+  - '1'
+  - '4'
+  - '50'
+  - '200'
+  right: 1
+  why: about four. 200 tasks, 50 at a time, is four rounds. In reality tasks take different times, so it’s not perfectly even, but that’s the arithmetic of parallelism you’ll use for sizing clusters.
+02-020:
+- question: You type java -version and get “command not found”, although you just installed the JDK. What’s the most likely fix?
+  options:
+  - Reinstall your operating system
+  - Open a new terminal, so it reads the updated PATH
+  - Install a JRE instead
+  - Install Scala separately
+  right: 1
+  why: The old terminal still has the old PATH.
+02-027:
+- question: You are in `~/projects/hello-scala/src`. Which command takes you to `~/projects`?
+  options:
+  - '`cd ..`'
+  - '`cd ../..`'
+  - '`cd projects`'
+  - '`cd /projects`'
+  right: 1
+  why: 'Each `..` goes up one level: once to `hello-scala`, and once more to `projects`. `cd /projects` would look at the very top of the disk.'
+02-047:
+- question: Where does a project say which version of sbt itself to use?
+  options:
+  - '`build.sbt`'
+  - '`project/build.properties`'
+  - '`src/main/scala/Hello.scala`'
+  - '`target/`'
+  right: 1
+  why: '`build.properties` has one line, `sbt.version=…`. `build.sbt` describes the project: its Scala version, name, libraries and settings.'
+02-057:
+- question: Which line does the compiler reject? The program is `val a = 1`, `var b = 2`, `b = b + a`, `a = a + b`.
+  options:
+  - '`b = b + a`'
+  - '`a = a + b`'
+  - '`val a = 1`'
+  - None of them
+  right: 1
+  why: '`a` is a `val`, and a `val` can’t get a new value. The error says “reassignment to val”.'
+02-063:
+- question: What does `9 / 4` give in Scala, when both are `Int`s?
+  options:
+  - '2.25'
+  - '2'
+  - '3'
+  - an error
+  right: 1
+  why: An `Int` divided by an `Int` gives an `Int`, and the fraction is dropped.
+02-070:
+- question: '`name` is `"Ben"` and `hours` is 22.5. What does `s"$name worked ${hours * 2} half-hours"` print?'
+  options:
+  - '`$name worked ${hours * 2} half-hours`'
+  - '`Ben worked 45.0 half-hours`'
+  - '`Ben worked 45 half-hours`'
+  - an error
+  right: 1
+  why: '22.5 * 2 is a `Double`, so it prints as 45.0. Without the `s` in front, you would see the dollar signs: a very common slip.'
+02-076:
+- question: '`hours` is 30.0 and `isSalaried` is `true`. What is `hours > 40 || isSalaried`?'
+  options:
+  - 'true'
+  - 'false'
+  - '30.0'
+  - an error
+  right: 0
+  why: '`hours > 40` is false, but `isSalaried` is true, and “or” needs only one true side.'
+02-088:
+- question: What type does Scala choose for `val x = 10 * 1.5`?
+  options:
+  - Int
+  - Long
+  - Double
+  - BigDecimal
+  right: 2
+  why: '10 is an `Int` and 1.5 is a `Double`. Mixing them gives a `Double`: 15.0.'
+02-101:
+- question: 'A stack trace has 12 lines that start with “at”. The fifth is the first that mentions your own file: `Payroll.scala:21`. Where do you look first?'
+  options:
+  - The first line, because it’s at the top
+  - '`Payroll.scala`, line 21'
+  - The last line
+  - Java’s source code
+  right: 1
+  why: The lines above it are library code that your line called. Your own first line is almost always where the fix belongs.
+02-108:
+- question: 'sbt reports `Payroll.scala:14:9: not found: value grossPay`. What is the most likely cause?'
+  options:
+  - The JDK is broken
+  - A typing mistake, or `grossPay` is used before it’s defined
+  - Out of memory
+  - The input file is missing
+  right: 1
+  why: '“Not found: value” means that the compiler doesn’t know this name at that point. Perhaps the real name is `gross`, or it is defined further down.'
+02-120:
+- question: With these rules, what is the tax for a week with a gross pay of £200.00?
+  options:
+  - £40.00
+  - £0.00
+  - -£8.00
+  - £8.00
+  right: 1
+  why: '`(200 - 240).max(0)` is 0, so there is no tax. Without `max`, the tax would be negative.'
+03-008:
+- question: Which habit is “the same checks run for every transaction, so write them once and loop”?
+  options:
+  - Decomposition
+  - Pattern recognition
+  - Abstraction
+  - Recursion
+  right: 1
+  why: 'pattern recognition: noticing what repeats. Decomposition splits problems up, abstraction names and hides details. In practice you use all of them together.'
+03-016:
+- question: '`score` is 700. What is `band`? `if (score >= 580) "fair" else if (score >= 670) "good" else "poor"`'
+  options:
+  - good
+  - fair
+  - poor
+  - a compile error
+  right: 1
+  why: The first true condition wins. 700 is at least 580, so the second condition is never checked.
+03-024:
+- question: '`amount` is -5. Which case matches?'
+  options:
+  - '`case 0 => …`'
+  - '`case a if a < 0 => …`'
+  - '`case _ => …`'
+  - 'none of them: a `MatchError`'
+  right: 1
+  why: -5 isn’t 0, so the first case fails. The guard `a < 0` is true, so the second case matches, and the underscore is never reached.
+03-033:
+- question: How many times does the body run? `for (i <- 0 until 10 by 2) { … }`
+  options:
+  - '10'
+  - '5'
+  - '6'
+  - '4'
+  right: 1
+  why: The values are 0, 2, 4, 6 and 8. `until` stops before 10.
+03-043:
+- question: '`def total(price: BigDecimal, qty: Int = 1): BigDecimal = price * qty`. Which call does **not** compile?'
+  options:
+  - '`total(BigDecimal(2))`'
+  - '`total(BigDecimal(2), 3)`'
+  - '`total(qty = 3, price = BigDecimal(2))`'
+  - '`total(3, BigDecimal(2))`'
+  right: 3
+  why: Arguments without names are matched by position, and a `BigDecimal` can’t be the `Int` quantity. Names avoid such a mix-up.
+03-053:
+- question: '`def f(n: Int): Int = if (n == 0) 0 else n + f(n - 1)`. What is `f(3)`?'
+  options:
+  - '3'
+  - '6'
+  - '0'
+  - a `StackOverflowError`
+  right: 1
+  why: 'It is 3 + 2 + 1 + 0: the sum of the numbers up to n.'
+03-067:
+- question: The program is paused at a line that calls fee(amount). You want to see what happens INSIDE fee. Which key?
+  options:
+  - F5 — continue
+  - F10 — step over
+  - F11 — step into
+  - Shift+F5 — stop
+  right: 2
+  why: Into the function being called.
+05-012:
+- question: You’ll read elements by position many times from a 100,000-element sequence. Best choice?
+  options:
+  - List
+  - Vector (or Array)
+  - Set
+  - a Range of strings
+  right: 1
+  why: A Vector, or an Array if you need raw speed. A List would walk along the chain from the start every time.
+05-021:
+- question: owners.get(“NW-9999”) on a Map without that key returns...
+  options:
+  - 'null'
+  - an exception
+  - None
+  - an empty string
+  right: 2
+  why: None. `get` always returns an Option. It’s owners of the key, without get, that throws an exception.
+05-028:
+- question: val buf = mutable.ListBuffer(1, 2). Which line compiles?
+  options:
+  - buf = mutable.ListBuffer(3)
+  - buf += 3
+  - val buf += 3
+  - 'none: val can’t change'
+  right: 1
+  why: val fixes the name, not the contents.
+05-033:
+- question: 'What is the type of (a: Int, b: Int) → a+b?'
+  options:
+  - Int
+  - (Int, Int) → Int
+  - Int → Int → Int
+  - Function
+  right: 1
+  why: 'A function that takes two Ints and returns an Int, written: Int, Int in brackets, arrow, Int.'
+05-041:
+- question: List(“a b”, “c”).flatWMap(_.split(“ ”)) gives...
+  options:
+  - List(List(a, b), List(c))
+  - List(a, b, c)
+  - List(a b, c)
+  - '3'
+  right: 1
+  why: 'a flat list: a, b, c. `map` would have given a list of two arrays.'
+05-048:
+- question: ps.groupBy(_.account) returns...
+  options:
+  - List[Payment]
+  - Map[String, List{Payment]]
+  - Map[String, BigDecimal]
+  - Set[String]
+  right: 1
+  why: A Map from each account number to the list of that account’s payments. To get totals, you’d then map over it, or use `groupMapReduce`.
+05-057:
+- question: Which function is pure?
+  options:
+  - def now() = System.currentTimeMillis()
+  - 'def log(s: String) = printin(s)'
+  - 'def fee(a: BigDecimal) = a * 0.01'
+  - def next() = { counter += 1; counter }
+  right: 2
+  why: Only parameters in, only a result out.
+05-064:
+- question: You check 1 million transactions against a list of 5,000 blocked merchants. What should you do first?
+  options:
+  - sort the list
+  - convert the blocked list to a Set
+  - use reduce
+  - use a var
+  right: 1
+  why: contains on a Set is nearly constant.
+05-079:
+- question: Why does Parse.transaction return Option[Transaction] instead of throwing an exception?
+  options:
+  - exceptions are illegal in Scala
+  - so bad lines become values the pipeline can count and report
+  - Options are faster
+  - to avoid case classes
+  right: 1
+  why: 'A None is an ordinary value: the pipeline can count bad lines, report them, and carry on with the good ones. An exception would stop the whole run at the first bad line. Chapter 6 goes further, with Either, which also says why a line was rejected.'

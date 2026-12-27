@@ -1,0 +1,268 @@
+# The quiz at the end of each chapter.
+1:
+- question: What does the Java Virtual Machine run?
+  options:
+  - Only machine code for Intel processors
+  - Scala source code directly
+  - Bytecode in .class files, produced by the compiler
+  - Python scripts
+  right: 2
+  why: The compiler turns Scala into bytecode; the JVM turns bytecode into the machine code of whatever computer it runs on.
+  read:
+  - 4-from-source-code-to-a-running-program.md
+  - From source code to a running program
+- question: A file of JSON orders, each with a nested customer and a variable-length list of items, is…
+  options:
+  - Semi-structured
+  - Unstructured
+  - Structured
+  - A relational table
+  right: 0
+  why: Named fields (so not unstructured), but nested and variable (so not a simple table).
+  read:
+  - 6-what-data-is.md
+  - What data is
+- question: In the medallion architecture, where do rows that break the quality rules go?
+  options:
+  - Gold
+  - Back to the source system automatically
+  - A quarantine table, with the reason
+  - They are deleted
+  right: 2
+  why: Kept with the reason, so nothing is lost silently and the counts still reconcile.
+  read:
+  - 8-what-data-engineers-do.md
+  - What data engineers do
+- question: Our first pipeline run stopped with `CANNOT_PARSE_TIMESTAMP`. Why?
+  options:
+  - Spark 4’s ANSI mode refuses invalid text like “25:61” instead of inventing a value
+  - Spark can’t read CSV
+  - Delta Lake was the wrong version
+  - The computer ran out of memory
+  right: 0
+  why: ANSI mode fails loudly on invalid input. We used `try_to_timestamp` and quarantined the resulting nulls.
+  read:
+  - 10-your-first-pipeline-step-by-step.md
+  - Your first pipeline, step by step
+- question: With 1 core the demo’s steady runs took about 5.9 s; with 2 cores about 4.3 s. Why not 2.95 s?
+  options:
+  - The data changed between runs
+  - Two cores are always slower
+  - Spark ignores the second core
+  - Some work can’t be split, and the cores are shared with everything else
+  right: 3
+  why: 'Scheduling and combining results can’t be split; the cores are shared. Real speed-ups are never perfect: measure them.'
+  read:
+  - 9-spark-and-how-it-all-fits-together.md
+  - Spark, and how it all fits together
+- question: Why does a Delta table have a `_delta_log` folder?
+  options:
+  - It holds a backup copy of the CSV files
+  - 'It records every change as a numbered transaction: the table’s history'
+  - To store error messages
+  - Spark needs it for logging
+  right: 1
+  why: 'The log is the table’s transaction record: it gives all-or-nothing writes and history (time travel).'
+  read:
+  - 10-your-first-pipeline-step-by-step.md
+  - Your first pipeline, step by step
+- question: A manager asks for “daily revenue by region”. Which question should you ask first?
+  options:
+  - Which programming language to use
+  - Whether to use dark mode
+  - How many servers to buy
+  - 'What exactly counts as revenue: VAT, refunds, discounts?'
+  right: 3
+  why: A perfectly engineered pipeline that computes the wrong definition is still wrong. Specify before you build.
+  read:
+  - 8-what-data-engineers-do.md
+  - What data engineers do
+- question: Reading 1 TB at 200 MB/s takes about 83 minutes on one machine. With 100 machines each reading its share, roughly…
+  options:
+  - 83 minutes
+  - About 8 seconds
+  - About 50 seconds
+  - Exactly 1 minute
+  right: 2
+  why: 83 minutes ÷ 100 ≈ 50 seconds (ideal; a little more in practice for coordination).
+  read:
+  - 9-spark-and-how-it-all-fits-together.md
+  - Spark, and how it all fits together
+2:
+- question: Which tool reads build.sbt and downloads the Scala compiler?
+  options:
+  - Metals
+  - sbt
+  - VS Code
+  - the JDK
+  right: 1
+  why: Sbt. Metals asks sbt to describe the build, but it’s sbt that resolves and downloads the compiler and libraries.
+  read:
+  - 3-your-first-sbt-project.md
+  - Your first sbt project
+- question: What does project/build.properties contain?
+  options:
+  - compiled classes
+  - the sbt version for this project
+  - the Scala version
+  - the list of source files
+  right: 1
+  why: The sbt version this project uses. The Scala version is in `build.sbt`.
+  read:
+  - 3-your-first-sbt-project.md
+  - Your first sbt project
+- question: '`val rate = 18.5; rate = 20.0`: what happens?'
+  options:
+  - rate becomes 20.0
+  - run-time exception
+  - a warning only
+  - 'compile error: reassignment to val'
+  right: 3
+  why: 'A compile error: reassignment to val. The program never runs.'
+  read:
+  - 4-values-variables-and-types.md
+  - Values, variables and types
+- question: What is `Int.MaxValue + 1`?
+  options:
+  - '-2147483648'
+  - '0'
+  - an error
+  - '2147483648'
+  right: 0
+  why: 'Double: an Int times a Double gives a Double. Hover over it in VS Code to confirm.'
+  read:
+  - 4-values-variables-and-types.md
+  - Values, variables and types
+- question: Which is the right type for money?
+  options:
+  - Int
+  - String
+  - BigDecimal, created from text
+  - Double
+  right: 2
+  why: '`BigDecimal`, created from text, so values like 18.50 are exact, and rounding is under your control.'
+  read:
+  - 4-values-variables-and-types.md
+  - Values, variables and types
+- question: '`val name = "Ben"`. What does `f"$name%-6s|"` print? (· = a space)'
+  options:
+  - '`$name%-6s|`'
+  - '`···Ben|`'
+  - '`Ben···|`'
+  - '`Ben|`'
+  right: 2
+  why: Ben followed by three spaces, then the bar. Percent minus six s pads to six characters, aligned left.
+  read:
+  - 5-strings-and-operators.md
+  - Strings and operators
+- question: What type does `val t = 3 * 2.0` have?
+  options:
+  - BigDecimal
+  - Int
+  - Double
+  - Long
+  right: 2
+  why: 'Double: an Int times a Double gives a Double. Hover over it in VS Code to confirm.'
+  read:
+  - 6-type-inference-and-the-repl.md
+  - Type inference and the REPL
+- question: '`StdIn.readLine().toDouble` receives “forty”. What happens?'
+  options:
+  - NumberFormatException at run time
+  - '0.0'
+  - '40.0'
+  - compile error
+  right: 0
+  why: Explanations are in this chapter’s knowledge-check section and in the workbook.
+  read:
+  - 7-input-output-and-a-till-receipt.md
+  - Input, output and a till receipt
+3:
+- question: '`val x = if (n > 0) "pos"`: what is wrong?'
+  options:
+  - 'no else: not a String'
+  - if can’t be used with val
+  - n must be a var
+  - nothing
+  right: 0
+  why: 'There’s no else, so for some n there’s no value. Used as a String, it’s a compile error: type mismatch, found Unit.'
+  read:
+  - 2-making-decisions.md
+  - Making decisions
+- question: A match has no matching case at run time.
+  options:
+  - returns null
+  - skipped
+  - returns the last case
+  - MatchError
+  right: 3
+  why: Match receives a value no case fits. What happens? C. A `MatchError` is thrown at run time. Add a catch all case for anything coming from outside.
+  read:
+  - 2-making-decisions.md
+  - Making decisions
+- question: How many times does `for (i <- 1 until 5)` run?
+  options:
+  - '5'
+  - '4'
+  - '6'
+  - '1'
+  right: 1
+  why: 'Four: one, two, three and four. `until` excludes the end.'
+  read:
+  - 6-checking-input-and-debugging.md
+  - Checking input, and debugging
+- question: Without `return`, a function’s result is…
+  options:
+  - 'null'
+  - Unit
+  - the last expression
+  - the first expression
+  right: 2
+  why: The value of the last expression in its body.
+  read:
+  - 4-functions-and-scope.md
+  - Functions and scope
+- question: '`def f(a: Int, b: Int = 10) = a + b`. What is `f(b = 1, a = 5)`?'
+  options:
+  - compile error
+  - '15'
+  - '11'
+  - '6'
+  right: 3
+  why: The value of the last expression in its body.
+  read:
+  - 4-functions-and-scope.md
+  - Functions and scope
+- question: 'Two methods named `describe`, one taking Int, one String:'
+  options:
+  - shadowing
+  - recursion
+  - overloading
+  - pattern matching
+  right: 2
+  why: 'Overloading: the same name with different parameter types. Scala picks one by the argument’s type.'
+  read:
+  - 4-functions-and-scope.md
+  - Functions and scope
+- question: Which won’t overflow the stack for n = 1,000,000?
+  options:
+  - last action `n + f(n - 1)`
+  - any
+  - '`@tailrec` with the call as the last action'
+  - none
+  right: 2
+  why: A tail recursive function, whose very last action is the recursive call, is compiled into a loop. Annotate it with at tail rec, and the compiler checks.
+  read:
+  - 5-recursion.md
+  - Recursion
+- question: 'Paused in the debugger: which key runs one line and pauses again?'
+  options:
+  - F5
+  - Shift+F5
+  - F9
+  - F10
+  right: 3
+  why: F10 step over. F9 toggles a breakpoint, F5 continues, shift F5 stops.
+  read:
+  - 6-checking-input-and-debugging.md
+  - Checking input, and debugging

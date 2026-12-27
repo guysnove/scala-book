@@ -1,0 +1,187 @@
+# The diagrams of the book. hooks.py draws them.
+01-010:
+  chain:
+  - A till|a sale happens
+  - A daily file|sent every night
+  - A pipeline|checks, cleans, combines
+  - Stored tables|clean, trusted data
+  - A report|revenue by region
+01-011:
+  alt: Input, such as a keyboard, a network or a file, goes to the processor (CPU). The processor follows instructions and sends results to the output, such as a screen or a file. The processor works with memory (RAM), which is fast, small, and forgets when the power is off. Memory exchanges data with storage, which is slow, large, and remembers.
+  rows:
+  - - i|Input|keyboard, network, files arriving
+    - c|Processor (CPU)|follows instructions, very fast|hot
+    - o|Output|screen, network, files written
+  - - '-'
+    - m|Memory (RAM)|fast, small, forgets when off
+    - s|Storage (SSD, disk)|slow, large, remembers
+  edges:
+  - i>c
+  - c>o
+  - c<>m
+  - m<>s
+01-014:
+  chain:
+  - Fetch|read the next instruction from memory
+  - Decode|work out what it asks for
+  - 'Execute|do it: load, multiply, store'
+  - Repeat|billions of times a second
+01-018:
+  alt: Four layers. Your Scala program is at the top. Below it is the Java Virtual Machine, then the operating system (Linux, Windows or macOS), then the hardware.
+  box: 420
+  vgap: 26
+  rows:
+  - - p|Your program|written in Scala|hot
+  - - j|Java Virtual Machine (JVM)|runs the compiled program
+  - - o|Operating system|Linux, Windows or macOS
+  - - h|Hardware|processor, memory, storage
+  edges:
+  - p>j
+  - j>o
+  - o>h
+01-035:
+  alt: The file Hello.scala, source code in text, goes to the Scala compiler. The compiler writes the file Hello$.class, which holds bytecode and is the same everywhere. The same bytecode then runs on the JVM on Linux, on the JVM on Windows and on the JVM on macOS. Each JVM turns it into machine code for its own computer.
+  rows:
+  - - a|Hello.scala|source code (text)
+    - b|Scala compiler|started by sbt|hot
+    - 'c|Hello$.class|bytecode: the same everywhere'
+  - - l|JVM on Linux|machine code for this computer
+    - w|JVM on Windows|machine code for this computer
+    - m|JVM on macOS|machine code for this computer
+  edges:
+  - a>b
+  - b>c
+  - c>l
+  - c>w
+  - c>m
+01-074:
+  chain:
+  - Sources|tills, apps, databases, files, events
+  - Ingest|copy in, unchanged
+  - Transform|clean, validate, join, add up
+  - Store|tables built for analysis
+  - Serve|reports, dashboards, machine learning
+01-083:
+  alt: 'Files land exactly as received. They go into bronze: raw, as text, plus where and when they came from. Bronze goes to silver: typed, checked, without duplicates. Rows that break a rule go from bronze to the quarantine. Silver goes to gold: summaries that are ready for business, such as revenue by region.'
+  rows:
+  - - l|Landing|files exactly as received
+    - b|Bronze|raw, as text, plus where and when
+    - s|Silver|typed, checked, no duplicates|good
+    - g|Gold|summaries ready for business|hot
+  - - '-'
+    - '-'
+    - q|Quarantine|rows that break a rule, with the reason|bad
+    - '-'
+  edges:
+  - l>b
+  - b>s
+  - s>g
+  - b>q
+01-097:
+  alt: The driver is your main program. It plans the work and asks the cluster manager for machines. The cluster manager starts the executors. The driver sends tasks to three executors, and each executor runs the tasks on its own partitions.
+  rows:
+  - - 'd|Driver|your main program: plans the work|hot'
+    - m|Cluster manager|hands out machines (Databricks does this)
+  - - a|Executor 1|runs tasks on its partitions
+    - b|Executor 2|runs tasks on its partitions
+    - c|Executor 3|runs tasks on its partitions
+  edges:
+  - d>m:machines, please
+  - d>a:tasks
+  - d>b:tasks
+  - d>c:tasks
+01-103:
+  alt: Scala is the language you write. Apache Spark is the engine that runs your program in parallel. Spark reads and writes Delta Lake, reliable tables on files. Azure Databricks is a service that runs Spark for you, and Microsoft Azure provides storage, networks, identities and the bill. You write, build and test your code with VS Code, sbt and Git.
+  rows:
+  - - t|VS Code, sbt, Git|where you write, build and test
+    - s|Scala|the language you write|hot
+  - - d|Delta Lake|reliable tables on files
+    - p|Apache Spark|the engine that runs it in parallel|hot
+  - - 'b|Azure Databricks|managed Spark: clusters, jobs, notebooks'
+  - - z|Microsoft Azure|storage, networks, identities, billing
+  edges:
+  - t>s
+  - s>p:program
+  - p<>d:reads, writes
+  - b>p:runs it
+  - b>z:lives in
+01-104:
+  chain:
+  - Your code and tests|VS Code, sbt, Git
+  - GitHub Actions|builds the JAR, runs the tests
+  - Databricks job|runs the JAR on a cluster
+  - Storage in Azure|landing, bronze, silver, gold
+  - Dashboards|read the gold tables every morning
+01-133:
+  alt: 'The landing area holds 7 CSV files, 51 MB, with 1,050,016 rows. Bronze keeps all rows as text, plus the source file and the load time, in 16 MB. From bronze, 6,263 rows fail the checks and go to the quarantine with their reason. Silver holds 1,041,610 typed, valid and unique sales. Gold holds the revenue by day and region: 35 rows.'
+  rows:
+  - - l|Landing|7 CSV files, 51 MB, 1,050,016 rows
+    - 'b|Bronze|all rows as text, plus file and time: 16 MB'
+    - s|Silver|1,041,610 typed, valid, unique sales|good
+    - 'g|Gold|revenue by day and region: 35 rows|hot'
+  - - '-'
+    - '-'
+    - q|Quarantine|6,263 rows, with the reason|bad
+    - '-'
+  edges:
+  - l>b
+  - b>s:clean
+  - s>g
+  - b>q:fail
+01-136:
+  chain:
+  - Laboratories|send results as CSV files
+  - 'Excel|old .xls format: at most 65,536 rows'
+  - Rows beyond the limit|silently cut off, no error
+  - Central system|cases missing, contacts not traced
+02-042:
+  chain:
+  - 1. Start sbt|reads build.properties, starts the right version
+  - 2. Load the build|reads build.sbt; downloads Scala and libraries the first time
+  - 3. Compile|only changed files, into target/
+  - 4. Run|starts a JVM with your main method
+  - 5. Report|success or error, and the time
+02-110:
+  chain:
+  - '1. Rules|fixed values: val, BigDecimal'
+  - 2. Read input|readLine, then BigDecimal
+  - 3. Calculate|hours, gross, tax, pension, net, expenses
+  - 4. Print|a payslip, formatted with f
+02-122:
+  chain:
+  - Reused software|from Ariane 4, which flew more slowly
+  - A conversion|64-bit decimal number to 16-bit whole number
+  - Too big|the faster rocket gave a value outside the range
+  - Both systems stop|the backup ran the same code
+03-004:
+  alt: 'The big problem, check a month of transactions, is split into four smaller ones: read the rules, read the transactions, check each transaction, and report. “Check each one” is split again into five questions: Is the amount a number? Is it positive? Is the category blocked? Is it over a limit? Would it exceed the overdraft?'
+  width: 860
+  box: 150
+  gap: 24
+  rows:
+  - - p|Check a month of transactions|too big to solve in one go|hot
+  - - a|Read the rules
+    - b|Read the transactions
+    - c|Check each one
+    - d|Report
+  - - q|A number?
+    - r|Positive?
+    - s|Category blocked?
+    - t|Over a limit?
+    - u|Over the overdraft?
+  edges:
+  - p>a
+  - p>b
+  - p>c
+  - p>d
+  - c>q
+  - c>r
+  - c>s
+  - c>t
+  - c>u
+03-081:
+  chain:
+  - Old, unused code|not used for years, still in the program
+  - A reused flag|a setting that used to switch the old code on
+  - 7 of 8 servers updated|one still ran the old version
+  - Old logic woke up|no alert stopped it quickly

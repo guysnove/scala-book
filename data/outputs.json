@@ -1,0 +1,363 @@
+{
+ "05-005": {
+  "cmd": "sbt \"runMain Arrays\"",
+  "text": "length 4, first 72.4, last 1240.0\nafter amounts(1) = 350.0: 72.4, 350.0, 49.99, 1240.0\nprinted directly: [D@6ad5c04e\nnew Array[Int](3): [0, 0, 0]\namounts(4): Index 4 out of bounds for length 4"
+ },
+ "05-008": {
+  "cmd": "sbt \"runMain Lists\"",
+  "text": "head NW-1001, tail List(NW-1002, NW-2001), size 3\nmore = List(NW-3001, NW-1001, NW-1002, NW-2001)\naccounts is unchanged: List(NW-1001, NW-1002, NW-2001)\nappended = List(NW-1001, NW-1002, NW-2001, NW-4001)\ncontains NW-1002? true; index of NW-2001: 2\nreverse List(NW-2001, NW-1002, NW-1001); sorted List(1, 3, 5, 9); take 2 List(NW-1001, NW-1002); drop 1 List(NW-1002, NW-2001)\nList() is Nil? true; Nil.isEmpty true"
+ },
+ "05-010": {
+  "cmd": "sbt \"runMain Sequences\"",
+  "text": "Vector1: first 10, size 3\nInclusive: first 1, size 5\ndays(3) = THU; updated: Vector(Mon, TUE, WED, THU, FRI); original: Vector(MON, TUE, WED, THU, FRI)\nSeq(1, 2, 3) is a $colon$colon"
+ },
+ "05-014": {
+  "cmd": "sbt \"runMain Sets\"",
+  "text": "list 6 items, set 4: Set(RENT, GROCERIES, TRAVEL, UTILITIES)\nblocked contains CRYPTO? true; blocked(\"RENT\") false\nunion Set(RENT, GROCERIES, UTILITIES, TRAVEL)\nintersect Set(GROCERIES)\ndiff Set(RENT, UTILITIES)\nadd Set(GAMBLING, CRYPTO, LOTTERY); blocked is still Set(GAMBLING, CRYPTO)"
+ },
+ "05-016": {
+  "cmd": "sbt \"runMain Maps\"",
+  "text": "owners(\"NW-1001\") = Amara Okafor\nget NW-2001: Some(Ben Hughes); get NW-9999: None\ngetOrElse: unknown\nupdated 3 entries: List(NW-1001, NW-2001, NW-4001)\nowners still has 3\n  NW-1001  Amara Okafor\n  NW-2001  Ben Hughes\n  NW-3001  Chloe Martin\nowners(\"NW-9999\"): key not found: NW-9999"
+ },
+ "05-018": {
+  "cmd": "sbt \"runMain Tuples\"",
+  "text": "tx = (2026-11-03,NW-1001,300.00); date 2026-11-03; amount 300.00\nNW-1001 on 2026-11-03: £300.00\nsmallest £49.99, largest £1240.00\npair = (NW-1001,Amara); swapped (Amara,NW-1001)\nzip: List((Amara,-135), (Ben,-75), (Chloe,2800))"
+ },
+ "05-023": {
+  "cmd": "sbt \"runMain Mutability\"",
+  "text": "immutable: fixed List(1, 2, 3), bigger List(1, 2, 3, 4)\nvar:       growing List(1, 2, 3, 4)\nmutable:   buffer ListBuffer(1, 2, 3, 4) -> toList List(1, 2, 3, 4)\nreport shows NW-2001 limit 0   <- changed behind the report's back\nimmutable snapshot still 300; new version 0"
+ },
+ "05-026": {
+  "cmd": "sbt compile",
+  "text": "[error] collections-fp/src/main/scala/UpdateList.scala:5:5: value update is not a member of List[Double]\n[error] did you mean updated?\n[error]     amounts(1) = 350.00\n[error]     ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 7 s, completed Nov 28, 2026, 5:59:15 AM",
+  "bad": 1
+ },
+ "05-038": {
+  "cmd": "sbt \"runMain MapFilter\"",
+  "text": "map:     List(1240.00, 420.00, 72.40, 2400.00, 30.00)\nmap:     List(1488.000, 504.000, 86.880, 2880.000, 36.000)\nfilter:  List(NW-2001, NW-3001)\nfilterNot: List(72.40, 30.00)\nmap:     List(List(NW-1001, NW-1002), List(NW-2001), List(NW-3001, NW-3002, NW-3003))\nflatMap: List(NW-1001, NW-1002, NW-2001, NW-3001, NW-3002, NW-3003)\nflatMap with Option: List(12.5, 7.0)\nforeach: RENT TRAVEL GROCERIES TRAVEL GROCERIES \nchained: groceries total £102.40"
+ },
+ "05-040": {
+  "cmd": "sbt compile",
+  "text": "[error] collections-fp/src/main/scala/WrongType.scala:6:46: type mismatch;\n[error]  found   : BigDecimal\n[error]  required: String\n[error]     val amounts: List[String] = spends.map(_.amount)\n[error]                                              ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 8 s, completed Nov 28, 2026, 5:59:51 AM",
+  "bad": 1
+ },
+ "05-044": {
+  "cmd": "sbt \"runMain FoldReduce\"",
+  "text": "foldLeft total: 237.60\nopening 250.00 -> closing 487.60\nreduce max: 1850.00\nrunning balances (scanLeft): List(250.00, 2100.00, 1800.00, 560.00, 487.60)\nfold into text: 1850.00 | -300.00 | -1240.00 | -72.40\nbuilt-ins: sum 237.60, max 1850.00, min -1240.00, count<0 3\nfoldLeft on empty: 0\nreduce on empty: empty.reduceLeft\nreduceOption on empty: None"
+ },
+ "05-051": {
+  "cmd": "sbt \"runMain Compose\"",
+  "text": "[  rent ] -> RENT / RENT\n[Eating out] -> EATING_OUT / EATING_OUT\n[groceries] -> GROCERIES / GROCERIES\n[ 72.40] -> Some(72.4)\n[-5] -> None\n[abc] -> None"
+ },
+ "05-054": {
+  "cmd": "sbt \"runMain Purity\"",
+  "text": "pure:   4.00 4.00  (a = 4.00, a + a = 8.00)\nimpure: 4.00 then 5.00 for the SAME call; callCount = 2\nreplace call by value: 8.00 == 8.00 -> true\nimpure version: equal results true, but callCount is now 5, not the same as before"
+ },
+ "05-056": {
+  "cmd": "sbt \"runMain Lazy\"",
+  "text": "1. val vs lazy val\n    computing val\n  defined both; now using later twice:\n    computing lazy val\n  later = 42, again 42\n2. strict List vs view\n    map 1\n    map 2\n    map 3\n    map 4\n    map 5\n  strict result List(10, 20)\n    map 1\n    map 2\n  view result List(10, 20)\n3. LazyList: an infinite sequence, computed on demand\n  first 4 balances: List(1000.00, 1004.00, 1008.02, 1012.05)\n  first month above £1,040: 10"
+ },
+ "05-059": {
+  "cmd": "sbt \"runMain Styles\"",
+  "text": "imperative: (20.3000,3)\nfunctional: (20.3000,3)"
+ },
+ "05-062": {
+  "cmd": "sbt \"runMain Performance\"",
+  "text": "  prepend 50000 to a List (::)                     17.77 ms\n  append 50000 to a List (:+)                   13690.20 ms\n  append 50000 to a Vector (:+)                    28.20 ms\n  10,000 lookups by position: List               1966.84 ms\n  10,000 lookups by position: Vector                2.96 ms\n  10,000 contains: List                          2538.41 ms\n  10,000 contains: Set                              3.91 ms\nround 2\n  prepend 50000 to a List (::)                      2.37 ms\n  append 50000 to a List (:+)                   13283.67 ms\n  append 50000 to a Vector (:+)                     1.54 ms\n  10,000 lookups by position: List               1482.02 ms\n  10,000 lookups by position: Vector                0.07 ms\n  10,000 contains: List                          2043.59 ms\n  10,000 contains: Set                              0.79 ms"
+ },
+ "05-073": {
+  "cmd": "sbt run   (continued)",
+  "text": "Largest 5 payments\n  T005 2026-09-05 NW-3001 RENT          £  1,650.00\n  T016 2026-10-05 NW-3001 RENT          £  1,650.00\n  T030 2026-11-05 NW-3001 RENT          £  1,650.00\n  T003 2026-09-02 NW-1001 RENT          £  1,240.00\n  T014 2026-10-02 NW-1001 RENT          £  1,240.00\n\nMost frequent merchants\n  Harbour Lettings   6 payments £  8,670.00\n  StreamFlix         3 payments £    555.20\n  ATM                3 payments £    400.00\n\nAccounts\n  NW-1001 Amara Okafor  opening £    250.00  closing £  1,517.50  (12 transactions)\n  NW-2001 Ben Hughes    opening £     40.00  closing £    547.85  (7 transactions)\n  NW-3001 Chloe Martin  opening £  5,200.00  closing £ 11,042.48  (14 transactions)\n\nRunning balance: NW-2001 Ben Hughes\n  2026-09-03 LOAN          £    320.00 £    360.00\n  2026-09-14 CASH          £   -100.00 £    260.00\n  2026-10-03 LOAN          £    320.00 £    580.00\n  2026-10-16 SUBSCRIPTIONS £    -90.73 £    489.27\n  2026-10-18 EATING_OUT    £    -61.42 £    427.85\n  2026-10-19 CASH          £   -200.00 £    227.85\n  2026-11-03 LOAN          £    320.00 £    547.85"
+ },
+ "01-022": {
+  "cmd": "ls -l data/landing; wc -l data/landing/*.csv | tail -n 1; du -sh data/landing",
+  "text": "total 51336\n-rw-r--r-- 1 root root 7316243 Nov 23 23:56 sales_2026-11-09.csv\n-rw-r--r-- 1 root root 7736196 Nov 23 23:56 sales_2026-11-10.csv\n-rw-r--r-- 1 root root 7058465 Nov 23 23:56 sales_2026-11-11.csv\n-rw-r--r-- 1 root root 7943082 Nov 23 23:57 sales_2026-11-12.csv\n-rw-r--r-- 1 root root 7705330 Nov 23 23:57 sales_2026-11-13.csv\n-rw-r--r-- 1 root root 7764546 Nov 23 23:57 sales_2026-11-14.csv\n-rw-r--r-- 1 root root 7024943 Nov 23 23:57 sales_2026-11-15.csv\n  1050023 total\n51M\tdata/landing"
+ },
+ "01-032": {
+  "cmd": "ls -l target/scala-2.13/classes/",
+  "text": "total 8\n-rw-r--r-- 1 root root 984 Nov 23 23:55 Hello$.class\n-rw-r--r-- 1 root root 675 Nov 23 23:55 Hello.class"
+ },
+ "01-033": {
+  "cmd": "od -A d -t x1 -N 32 'target/scala-2.13/classes/Hello$.class'",
+  "text": "0000000 ca fe ba be 00 00 00 34 00 3c 01 00 06 48 65 6c\n0000016 6c 6f 24 07 00 01 01 00 10 6a 61 76 61 2f 6c 61\n0000032"
+ },
+ "01-034": {
+  "cmd": "javap -c 'Hello$.class'",
+  "text": "  public void main(java.lang.String[]);\n    Code:\n       0: iconst_3\n       1: istore_2\n       2: bipush        25\n       4: istore_3\n       5: iload_2\n       6: iload_3\n       7: imul\n       8: istore        4"
+ },
+ "01-036": {
+  "cmd": "java -cp target/scala-2.13/classes:scala-library-2.13.18.jar Hello",
+  "text": "3 orders at 25 each: 75"
+ },
+ "01-055": {
+  "cmd": "sbt \"runMain Money\"",
+  "text": "Double:    0.1 + 0.2 = 0.30000000000000004\nEqual to 0.3?          false\nA million 10p sales as Double:     £100000.00000133288\nA million 10p sales as BigDecimal: £100000.00"
+ },
+ "01-064": {
+  "cmd": "sqlite3 shop.db < make_shop_db.sql",
+  "text": "146226"
+ },
+ "01-065": {
+  "cmd": "sqlite3 shop.db '.schema stores' '.schema sales'",
+  "text": "CREATE TABLE stores   (store_id TEXT PRIMARY KEY, store_name TEXT NOT NULL, region TEXT NOT NULL);\nCREATE TABLE sales    (transaction_id TEXT, sold_at TEXT, store_id TEXT REFERENCES stores(store_id),\n                       product_id TEXT REFERENCES products(product_id), customer_id TEXT,\n                       quantity INTEGER, unit_price REAL);"
+ },
+ "01-066": {
+  "cmd": "sqlite3 -header -column shop.db 'SELECT * FROM stores;'",
+  "text": "store_id  store_name        region\n--------  ----------------  ----------\nS01       Leeds Central     North\nS02       York Station      North\nS03       Bristol Harbour   South West\nS04       Bath Abbey        South West\nS05       Camden Lock       London\nS06       Greenwich         London\nS07       Cardiff Bay       Wales\nS08       Glasgow Merchant  Scotland"
+ },
+ "01-068": {
+  "cmd": "sqlite3 -header -column shop.db < revenue_by_region.sql",
+  "text": "region      sales  revenue\n----------  -----  ---------\nSouth West  36602  766659.49\nLondon      36504  765730.41\nNorth       36113  758693.36\nScotland    18225  383232.9\nWales       18063  375875.99"
+ },
+ "01-093": {
+  "cmd": "sbt \"runMain retail.ParallelDemo data 1\"",
+  "text": "Input split into 7 partitions; working with 1 core(s)\nrun 1: 8 stores summed in 8.38 s\nrun 2: 8 stores summed in 5.87 s\nrun 3: 8 stores summed in 5.90 s"
+ },
+ "01-094": {
+  "cmd": "sbt \"runMain retail.ParallelDemo data 2\"",
+  "text": "Input split into 7 partitions; working with 2 core(s)\nrun 1: 8 stores summed in 8.23 s\nrun 2: 8 stores summed in 4.23 s\nrun 3: 8 stores summed in 4.37 s"
+ },
+ "01-112": {
+  "cmd": "sbt \"runMain retail.GenerateData data\"",
+  "text": "Wrote 8 stores, 60 products and 1047860 sales over 7 days (6250 broken on purpose) to data"
+ },
+ "01-118": {
+  "cmd": "sbt \"runMain retail.RetailPipeline data\"",
+  "text": "1. bronze: raw files loaded          19.9 s\nException in thread \"main\" org.apache.spark.SparkDateTimeException: [CANNOT_PARSE_TIMESTAMP]\nText '2026-11-12 25:61' could not be parsed at index 10. Use `try_to_timestamp` to tolerate\ninvalid input string and return NULL instead.\n[error] nonzero exit code returned from runner: 1\n[error] (Compile / runMain) nonzero exit code returned from runner: 1",
+  "bad": 1
+ },
+ "01-122": {
+  "cmd": "sbt \"runMain retail.RetailPipeline data\"",
+  "text": "1. bronze: raw files loaded          20.6 s\n2. silver: cleaned and checked       23.1 s\n3. gold: business tables built        6.4 s\nRows arrived: 1,050,016  clean: 1,041,610  set aside: 6,263\n+-------------------------+-----+\n|problem                  |count|\n+-------------------------+-----+\n|quantity must be positive|3074 |\n|missing store            |2101 |\n|impossible date or time  |1088 |\n+-------------------------+-----+\nRevenue by region, first day of the week:\n+----------+----------+---------+-----+\n|day       |region    |revenue  |sales|\n+----------+----------+---------+-----+\n|2026-11-09|London    |763321.15|36381|\n|2026-11-09|North     |756574.54|36003|\n|2026-11-09|Scotland  |381782.73|18162|\n|2026-11-09|South West|763848.35|36479|\n|2026-11-09|Wales     |374745.07|18012|\n+----------+----------+---------+-----+"
+ },
+ "01-125": {
+  "cmd": "sbt \"runMain retail.SqlDemo data\"",
+  "text": "+----------+-----+---------+\n|    region|sales|  revenue|\n+----------+-----+---------+\n|South West|36479|763848.35|\n|    London|36381|763321.15|\n|     North|36003|756574.54|\n|  Scotland|18162|381782.73|\n|     Wales|18012|374745.07|\n+----------+-----+---------+"
+ },
+ "01-126": {
+  "cmd": "find data/lake -maxdepth 3 -type d | sort; du -sh data/landing data/lake/bronze data/lake/silver data/lake/gold",
+  "text": "data/lake\ndata/lake/bronze\ndata/lake/bronze/sales\ndata/lake/bronze/sales/_delta_log\ndata/lake/gold\ndata/lake/gold/daily_revenue_by_region\ndata/lake/gold/daily_revenue_by_region/_delta_log\ndata/lake/quarantine\ndata/lake/quarantine/sales\ndata/lake/quarantine/sales/_delta_log\ndata/lake/silver\ndata/lake/silver/sales\ndata/lake/silver/sales/_delta_log\n51M\tdata/landing\n16M\tdata/lake/bronze\n20M\tdata/lake/silver\n40K\tdata/lake/gold"
+ },
+ "01-127": {
+  "cmd": "ls data/lake/silver/sales/_delta_log/; ls data/lake/silver/sales | grep parquet | head -n 4",
+  "text": "00000000000000000000.crc\n00000000000000000000.json\n_staged_commits\npart-00000-a9345680-f480-4f37-94d7-4b67d24a81bc-c000.snappy.parquet\npart-00001-df4bf29e-52c7-4b8f-a549-97d98e405586-c000.snappy.parquet"
+ },
+ "01-129": {
+  "cmd": "sbt \"runMain retail.Peek data\"",
+  "text": "== Bronze: every column is text, plus where and when it came from\nroot\n |-- transaction_id: string (nullable = true)\n |-- sold_at: string (nullable = true)\n |-- store_id: string (nullable = true)\n |-- product_id: string (nullable = true)\n |-- customer_id: string (nullable = true)\n |-- quantity: string (nullable = true)\n |-- unit_price: string (nullable = true)\n |-- source_file: string (nullable = true)\n |-- ingested_at: timestamp (nullable = true)"
+ },
+ "01-130": {
+  "cmd": "",
+  "text": "== Silver: real types\nroot\n |-- transaction_id: string (nullable = true)\n |-- sold_at: timestamp (nullable = true)\n |-- store_id: string (nullable = true)\n |-- product_id: string (nullable = true)\n |-- customer_id: string (nullable = true)\n |-- quantity: integer (nullable = true)\n |-- unit_price: decimal(10,2) (nullable = true)\n |-- source_file: string (nullable = true)\n |-- ingested_at: timestamp (nullable = true)\n |-- amount: decimal(21,2) (nullable = true)"
+ },
+ "01-131": {
+  "cmd": "",
+  "text": "== Quarantine: one example of each problem\n+-------------------------+-------------------+--------+--------+--------------------+\n|problem                  |sold_at            |store_id|quantity|source_file         |\n+-------------------------+-------------------+--------+--------+--------------------+\n|impossible date or time  |NULL               |S01     |4       |sales_2026-11-09.csv|\n|missing store            |2026-11-09 20:18:51|NULL    |4       |sales_2026-11-09.csv|\n|quantity must be positive|2026-11-09 18:06:46|S06     |-2      |sales_2026-11-09.csv|\n+-------------------------+-------------------+--------+--------+--------------------+"
+ },
+ "01-132": {
+  "cmd": "",
+  "text": "== Duplicates in bronze: transaction ids that arrived more than once\n+--------------+----------+\n|ids_sent_twice|extra_rows|\n+--------------+----------+\n|          2156|      2156|\n+--------------+----------+\n== The silver table's history (its _delta_log)\n+-------+---------+-------------+\n|version|operation|numOutputRows|\n+-------+---------+-------------+\n|0      |WRITE    |1041610      |\n+-------+---------+-------------+"
+ },
+ "02-011": {
+  "cmd": "java -version",
+  "text": "openjdk version \"21.0.12.1\" 2026-08-18\nOpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode, sharing)"
+ },
+ "02-012": {
+  "cmd": "javac -version && which java",
+  "text": "javac 21.0.12.1\n/usr/lib/jvm/java-21-openjdk-amd64/bin/java"
+ },
+ "02-016": {
+  "cmd": "sbt about",
+  "text": "[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)\n[info] loading project definition from scala-basics/project\n[info] loading settings for project root from build.sbt...\n[info] set current project to scala-basics\n[info] This is sbt 1.13.1\n[info] The current project is built against Scala 2.13.18\n[info] sbt, sbt plugins, and build definitions are using Scala 2.12.21"
+ },
+ "02-022": {
+  "cmd": "pwd && ls -la",
+  "text": "/home/amara/projects/first\ntotal 8\ndrwxr-xr-x 2 amara amara 4096 Nov 28 02:55 .\ndrwxr-xr-x 6 amara amara 4096 Nov 28 02:55 .."
+ },
+ "02-024": {
+  "cmd": "mkdir -p hello-scala/src/main/scala hello-scala/project && cd hello-scala && find . -type d",
+  "text": ".\n./src\n./src/main\n./src/main/scala\n./project"
+ },
+ "02-028": {
+  "cmd": "find . -type f | sort",
+  "text": "./build.sbt\n./project/build.properties\n./src/main/scala/Hello.scala"
+ },
+ "02-040": {
+  "cmd": "sbt run",
+  "text": "[info] welcome to sbt 1.13.1 (Ubuntu Java 21.0.12.1)\n[info] loading settings for project root from build.sbt...\n[info] set current project to hello-scala\n[info] compiling 1 Scala source to target/scala-2.13/classes ...\n[info] done compiling\n[info] running (fork) Hello\nHello, Scala!\n[success] Total time: 5 s"
+ },
+ "02-044": {
+  "cmd": "sbt",
+  "text": "sbt:scala-basics> compile\n[success] Total time: 5 s\nsbt:scala-basics> runMain Values\n[info] running (fork) Values\nHours so far: 7.5\nHours now:    9.5\nPay:          175.75\n[success] Total time: 1 s\nsbt:scala-basics> exit\n[info] shutting down sbt server"
+ },
+ "02-045": {
+  "cmd": "sbt clean compile",
+  "text": "[success] Total time: 0 s\n[info] compiling 9 Scala sources to target/scala-2.13/classes ...\n[info] done compiling\n[success] Total time: 7 s"
+ },
+ "02-051": {
+  "cmd": "sbt \"runMain Values\"",
+  "text": "Hours so far: 7.5\nHours now:    9.5\nPay:          175.75"
+ },
+ "02-053": {
+  "cmd": "sbt compile",
+  "text": "[error] scala-basics/src/main/scala/ValReassign.scala:5:16: reassignment to val\n[error]     hourlyRate = 20.00\n[error]                ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed",
+  "bad": 1
+ },
+ "02-060": {
+  "cmd": "sbt \"runMain Types\"",
+  "text": "Long:       3000000000\nDouble:     21.7\nBigDecimal: 41250.00\nBoolean:    true\nChar:       B\nString:     Amara Okafor\nLargest Int:      2147483647\nLargest Int + 1:  -2147483648\n7 / 2 with Ints:  3\n7 / 2.0:          3.5"
+ },
+ "02-065": {
+  "cmd": "sbt \"runMain Strings\"",
+  "text": "[  amara OKAFOR  ] has 16 characters\n[amara OKAFOR] has 12 characters\nAMARA OKAFOR\namara okafor\ntrue\nList(amara, OKAFOR)\namara\namara Okafor\nLine one\nLine two\tafter a tab"
+ },
+ "02-068": {
+  "cmd": "sbt \"runMain Interpolation\"",
+  "text": "Amara worked 37.5 hours\nPay: 693.75\nPay: £693.75\nAmara     |  37.5|   18.50|\nFolder: C:\\new\\temp\nFolder: C:\\new\\temp"
+ },
+ "02-072": {
+  "cmd": "sbt \"runMain Arithmetic\"",
+  "text": "10 + 3 = 13\n10 - 3 = 7\n10 * 3 = 30\n10 / 3 = 3\n10 % 3 = 1\n10.0 / 3 = 3.3333333333333335\n2 + 3 * 4 = 14\n(2 + 3) * 4 = 20\nsqrt(2) = 1.4142135623730951, max = 9, 2^10 = 1024.0\nRounded half-up: 1234.57\nRounded half-even: 1234.56\nbalance = 120"
+ },
+ "02-074": {
+  "cmd": "sbt \"runMain Comparisons\"",
+  "text": "hours > 40:  true\nhours == 40: false\nhours != 40: true\nhours <= 40: false\ngets overtime: true\nneeds review:  false\na == \"payroll\": true"
+ },
+ "02-081": {
+  "cmd": "sbt \"runMain Inference\"",
+  "text": "total = 7.5, exact = 2.5\ntypes: int, long, double, double"
+ },
+ "02-084": {
+  "cmd": "sbt console",
+  "text": "scala> 1 + 2\nval res0: Int = 3\n\nscala> 7 / 2\nval res1: Int = 3\n\nscala> 7 / 2.0\nval res2: Double = 3.5\n\nscala> val name = \"Amara\"\nval name: String = Amara\n\nscala> name.length\nval res3: Int = 5\n\nscala> name.toUpperCase\nval res4: String = AMARA"
+ },
+ "02-085": {
+  "cmd": "",
+  "text": "scala> \"42\".toInt + 1\nval res5: Int = 43\n\nscala> 42.toString + \"!\"\nval res6: String = 42!\n\nscala> 3.99.toInt\nval res7: Int = 3\n\nscala> 'A'.toInt\nval res8: Int = 65\n\nscala> 66.toChar\nval res9: Char = B\n\nscala> Long.MaxValue\nval res10: Long = 9223372036854775807\n\nscala> 0.1 + 0.2\nval res11: Double = 0.30000000000000004",
+  "label": "In the REPL"
+ },
+ "02-086": {
+  "cmd": "",
+  "text": "scala> \"payroll\".startsWith(\"pay\")\nval res12: Boolean = true\n\nscala> \"a,b,,c\".split(\",\").toList\nval res13: List[String] = List(a, b, \"\", c)\n\nscala> \"Okafor\".padTo(10, '.')\nval res14: String = Okafor....\n\nscala> \"=\" * 12\nval res15: String = ============\n\nscala> \"amara\".capitalize\nval res16: String = Amara\n\nscala> \"   \".isEmpty\nval res17: Boolean = false\n\nscala> \"   \".trim.isEmpty\nval res18: Boolean = true",
+  "label": "In the REPL"
+ },
+ "02-087": {
+  "cmd": "",
+  "text": "scala> BigDecimal(10) / 3\nval res19: scala.math.BigDecimal = 3.333333333333333333333333333333333\n\nscala> -7 % 3\nval res20: Int = -1\n\nscala> math.round(2.5)\nval res21: Long = 3\n\nscala> math.round(-2.5)\nval res22: Long = -2\n\nscala> 0.1 + 0.2 == 0.3\nval res23: Boolean = false",
+  "label": "In the REPL"
+ },
+ "02-091": {
+  "cmd": "sbt \"runMain Greeter\"",
+  "text": "What is your name? Amara\nHow many hours did you work this week? forty\nException in thread \"main\" java.lang.NumberFormatException: For input string: \"forty\"\n\tat java.base/jdk.internal.math.FloatingDecimal.readJavaFormatString(FloatingDecimal.java:2054)\n\tat java.base/jdk.internal.math.FloatingDecimal.parseDouble(FloatingDecimal.java:110)\n\tat java.base/java.lang.Double.parseDouble(Double.java:792)\n\tat scala.collection.StringOps$.toDouble$extension(StringOps.scala:948)\n\tat Greeter$.main(Greeter.scala:9)\n\tat Greeter.main(Greeter.scala)",
+  "bad": 1
+ },
+ "02-098": {
+  "cmd": "sbt \"runMain Receipt\"",
+  "text": "NORTHWIND CORNER SHOPS\nItem: Bread roll\nPrice: 0.10\nQuantity: 3\n3 x Bread roll = 0.30000000000000004"
+ },
+ "02-100": {
+  "cmd": "sbt \"runMain Receipt\"",
+  "text": "NORTHWIND CORNER SHOPS\nItem: Bread roll\nPrice: 0.10\nQuantity: 3\n--------------------------------\n  3 x Bread roll   £    0.30\n--------------------------------"
+ },
+ "02-104": {
+  "cmd": "sbt compile",
+  "text": "[error] scala-basics/src/main/scala/TypeMismatch.scala:4:22: type mismatch;\n[error]  found   : String(\"forty\")\n[error]  required: Int\n[error]     val hours: Int = \"forty\"\n[error]                      ^\n[error] scala-basics/src/main/scala/TypeMismatch.scala:6:13: not found: value rat\n[error]     println(rat * 2)\n[error]             ^\n[error] two errors found",
+  "bad": 1
+ },
+ "02-106": {
+  "cmd": "sbt compile",
+  "text": "[error] scala-basics/src/main/scala/MissingBracket.scala:6:3: ')' expected but '}' found.\n[error]   }\n[error]   ^\n[error] one error found",
+  "bad": 1
+ },
+ "02-115": {
+  "cmd": "sbt run",
+  "text": "Employee name: Amara Okafor\nHourly rate (£): 18.50\nHours worked this week: 46\nMiles driven for work: 32\nMeal receipts (£): 31.40\n\n--------------------------------------------\nPAYSLIP  Amara Okafor\n--------------------------------------------\nNormal   40 h x £18.50           £    740.00\nOvertime 6 h x £27.75            £    166.50\nGross pay                        £    906.50\nTax (20% above £240.00)         -£    133.30\nPension (5%)                    -£     45.33\nNet pay                          £    727.87\nTravel   32 miles x £0.45        £     14.40\nMeals    up to £25.00            £     25.00\n--------------------------------------------\nTOTAL PAYMENT                    £    767.27\nOvertime this week: true"
+ },
+ "02-118": {
+  "cmd": "sbt run",
+  "text": "Employee name: Ben Hughes\nHourly rate (£): 12.60\nHours worked this week: 22.5\nMiles driven for work: 0\nMeal receipts (£): 0\n\n--------------------------------------------\nPAYSLIP  Ben Hughes\n--------------------------------------------\nNormal   22.5 h x £12.60         £    283.50\nOvertime 0 h x £18.90            £      0.00\nGross pay                        £    283.50\nTax (20% above £240.00)         -£      8.70\nPension (5%)                    -£     14.18\nNet pay                          £    260.62\nTravel   0 miles x £0.45         £      0.00\nMeals    up to £25.00            £         0\n--------------------------------------------\nTOTAL PAYMENT                    £    260.62\nOvertime this week: false"
+ },
+ "03-010": {
+  "cmd": "sbt \"runMain Decisions\"",
+  "text": "Warning: this withdrawal is larger than the balance\nAccount is in credit\nCredit score 640 is fair\nNeeds review: true"
+ },
+ "03-012": {
+  "cmd": "sbt compile",
+  "text": "[error] control-flow/src/main/scala/IfNoElse.scala:5:26: type mismatch;\n[error]  found   : Unit\n[error]  required: String\n[error]     val status: String = if (balance < 0) \"overdrawn\"\n[error]                          ^\n[error] one error found",
+  "bad": 1
+ },
+ "03-020": {
+  "cmd": "sbt \"runMain Matching\"",
+  "text": "WD means withdrawal\n2500 is medium\nan Int, doubled: 84\na String of length 2\na Double: 42.0\nsomething else: true\nweekend withdrawal: lower limit"
+ },
+ "03-022": {
+  "cmd": "sbt \"runMain NoMatch\"",
+  "text": "Exception in thread \"main\" scala.MatchError: XX (of class java.lang.String)\n\tat NoMatch$.main(NoMatch.scala:5)\n\tat NoMatch.main(NoMatch.scala)",
+  "bad": 1
+ },
+ "03-023": {
+  "cmd": "",
+  "text": "scala> \"Sunday\" match { case \"Saturday\" | \"Sunday\" => \"weekend\"; case _ => \"weekday\" }\nval res0: String = weekend\n\nscala> 42 match { case n if n % 2 == 0 => \"even\"; case _ => \"odd\" }\nval res1: String = even\n\nscala> (\"WD\", 650) match { case (\"WD\", a) if a > 500 => \"too big\"; case _ => \"ok\" }\nval res2: String = too big\n\nscala> \"72.40\".toDoubleOption\nval res3: Option[Double] = Some(72.4)\n\nscala> \"abc\".toDoubleOption\nval res4: Option[Double] = None",
+  "label": "In the REPL"
+ },
+ "03-028": {
+  "cmd": "sbt \"runMain Loops\"",
+  "text": "while: after 5 months the balance is 1104.08\nfor 1 to 3: i = 1\nfor 1 to 3: i = 2\nfor 1 to 3: i = 3\nfor 0 until 3: i = 0\nfor 0 until 3: i = 1\nfor 0 until 3: i = 2\nfor 10 to 0 by -5: i = 10\nfor 10 to 0 by -5: i = 5\nfor 10 to 0 by -5: i = 0\ntotal of the list: 174.99\n   1   2   3   4\n   2   4   6   8\n   3   6   9  12\nwith a 0.50 fee each: List(25.5, 140.5, 10.49)\namounts over 20: List(25.0, 140.0)"
+ },
+ "03-037": {
+  "cmd": "sbt \"runMain Functions\"",
+  "text": "Monthly interest              £6.00\nFee on £20.00                 £0.50\nFee on £400.00                £6.00\n£99.50\n€99.50\n$12.00\nan amount of £7.25\n7 transactions"
+ },
+ "03-039": {
+  "cmd": "sbt compile",
+  "text": "[error] control-flow/src/main/scala/NoResultType.scala:3:50: recursive method factorial needs result type\n[error]   def factorial(n: Int) = if (n <= 1) 1 else n * factorial(n - 1)\n[error]                                                  ^\n[error] control-flow/src/main/scala/NoResultType.scala:6:23: type mismatch;\n[error]  found   : String(\"5\")\n[error]  required: Int\n[error]     println(factorial(\"5\"))\n[error]                       ^\n[error] two errors found",
+  "bad": 1
+ },
+ "03-041": {
+  "cmd": "",
+  "text": "scala> def greet(name: String, greeting: String = \"Hello\") = s\"$greeting, $name!\"\ndef greet(name: String, greeting: String): String\n\nscala> greet(\"Amara\")\nval res1: String = Hello, Amara!\n\nscala> greet(greeting = \"Hi\", name = \"Chloe\")\nval res3: String = Hi, Chloe!\n\nscala> val double = (x: Int) => x * 2\nval double: Int => Int = $Lambda/0x00007f623d0fa120@5e9c72b4\n\nscala> double(21)\nval res4: Int = 42",
+  "label": "In the REPL"
+ },
+ "03-045": {
+  "cmd": "sbt \"runMain Scope\"",
+  "text": "NORTHWIND SAVINGS — STATEMENT FOR NOVEMBER\ninside the if block\ninner total = 99\nouter total = 10"
+ },
+ "03-049": {
+  "cmd": "sbt \"runMain Recursion\"",
+  "text": "5! = 120\n25! = 15511210043330985984000000\ndigits(2026) = 4\n£1000 at 1% a month for 12 months: £1126.83\ncountDownSafe(1000000) = 1000000\nException in thread \"main\" java.lang.StackOverflowError\n\tat Recursion$.countDown(Recursion.scala:21)\n\tat Recursion$.countDown(Recursion.scala:21)\n\tat Recursion$.countDown(Recursion.scala:21)\n\t…",
+  "bad": 1
+ },
+ "03-051": {
+  "cmd": "sbt \"runMain FolderSize src\"",
+  "text": "Folder: src\nFiles:  9\nBytes:  9478"
+ },
+ "03-052": {
+  "cmd": "find src -type f | wc -l; cat $(find src -type f) | wc -c",
+  "text": "9\n9478"
+ },
+ "03-062": {
+  "cmd": "sbt \"runMain Loan\"",
+  "text": "interest 10.0000, new balance 910.0000"
+ },
+ "03-064": {
+  "cmd": "sbt \"runMain Loan\"",
+  "text": "month  1  interest  10.00  balance   910.00\nmonth  2  interest   9.10  balance   819.10\nmonth  3  interest   8.19  balance   727.29\nmonth  4  interest   7.27  balance   634.56\nmonth  5  interest   6.35  balance   540.91\nmonth  6  interest   5.41  balance   446.32\nmonth  7  interest   4.46  balance   350.78\nmonth  8  interest   3.51  balance   254.29\nmonth  9  interest   2.54  balance   156.83\nmonth 10  interest   1.57  balance    58.40\nmonth 11  interest   0.58  balance   -41.02"
+ },
+ "03-066": {
+  "cmd": "sbt \"runMain Loan\"",
+  "text": "month  1  interest  10.00  payment  100.00  balance   910.00\nmonth  2  interest   9.10  payment  100.00  balance   819.10\nmonth  3  interest   8.19  payment  100.00  balance   727.29\nmonth  4  interest   7.27  payment  100.00  balance   634.56\nmonth  5  interest   6.35  payment  100.00  balance   540.91\nmonth  6  interest   5.41  payment  100.00  balance   446.32\nmonth  7  interest   4.46  payment  100.00  balance   350.78\nmonth  8  interest   3.51  payment  100.00  balance   254.29\nmonth  9  interest   2.54  payment  100.00  balance   156.83\nmonth 10  interest   1.57  payment  100.00  balance    58.40\nmonth 11  interest   0.58  payment   58.98  balance     0.00\nPaid off in 11 months; total interest £58.98"
+ },
+ "03-075": {
+  "cmd": "sbt run",
+  "text": "date        type          amount  result                                               balance\n------------------------------------------------------------------------------------------------\n2026-11-02  DEPOSIT      1850.00  accepted                                             2100.00\n2026-11-02  PAYMENT        72.40  accepted                                             2027.60\n2026-11-03  WITHDRAWAL    300.00  accepted                                             1727.60\n2026-11-03  WITHDRAWAL    350.00  REJECTED: over the daily withdrawal limit (600.00)   1727.60\n2026-11-04  PAYMENT        49.99  REJECTED: category GAMBLING is blocked               1727.60\n2026-11-05  PAYMENT       -20.00  REJECTED: amount must be positive                    1727.60\n2026-11-06  PAYMENT      1240.00  accepted                                              487.60\n2026-11-07  WITHDRAWAL    650.00  REJECTED: single withdrawal above 500.00              487.60\n2026-11-08  PAYMENT       610.00  accepted + fee 15.00                                 -137.40\n2026-11-09  TRANSFER       25.00  REJECTED: unknown transaction type TRANSFER          -137.40\n2026-11-10  PAYMENT       180.00  REJECTED: over the overdraft limit (200.00)          -137.40\n2026-11-12  DEPOSIT      7500.00  accepted (flagged for review)                        7362.60\n2026-11-12  PAYMENT          abc  REJECTED: amount is not a number                     7362.60\n------------------------------------------------------------------------------------------------\naccepted: 6   rejected: 7   fees charged: 15.00   closing balance: 7362.60"
+ },
+ "03-076": {
+  "cmd": "sbt \"run rules-relaxed.conf\"",
+  "text": "date        type          amount  result                                               balance\n------------------------------------------------------------------------------------------------\n2026-11-02  DEPOSIT      1850.00  accepted                                             2100.00\n2026-11-02  PAYMENT        72.40  accepted                                             2027.60\n2026-11-03  WITHDRAWAL    300.00  accepted                                             1727.60\n2026-11-03  WITHDRAWAL    350.00  accepted                                             1377.60\n2026-11-04  PAYMENT        49.99  accepted                                             1327.61\n2026-11-05  PAYMENT       -20.00  REJECTED: amount must be positive                    1327.61\n2026-11-06  PAYMENT      1240.00  accepted                                               87.61\n2026-11-07  WITHDRAWAL    650.00  REJECTED: single withdrawal above 500.00               87.61\n2026-11-08  PAYMENT       610.00  REJECTED: over the overdraft limit (200.00)            87.61\n2026-11-09  TRANSFER       25.00  REJECTED: unknown transaction type TRANSFER            87.61\n2026-11-10  PAYMENT       180.00  accepted + fee 15.00                                 -107.39\n2026-11-12  DEPOSIT      7500.00  accepted (flagged for review)                        7392.61\n2026-11-12  PAYMENT          abc  REJECTED: amount is not a number                     7392.61\n------------------------------------------------------------------------------------------------\naccepted: 8   rejected: 5   fees charged: 15.00   closing balance: 7392.61"
+ },
+ "03-078": {
+  "cmd": "sbt \"run rules-broken.conf\"",
+  "text": "Exception in thread \"main\" java.lang.IllegalArgumentException: rules.conf has no setting 'overdraft.fee'\n\tat BankCalculator$.setting(BankCalculator.scala:23)\n\tat BankCalculator$.money(BankCalculator.scala:27)\n\tat BankCalculator$.main(BankCalculator.scala:64)\n\tat BankCalculator.main(BankCalculator.scala)",
+  "bad": 1
+ }
+}

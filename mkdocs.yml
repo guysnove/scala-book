@@ -1,0 +1,94 @@
+site_name: "Scala, Spark and Data Engineering"
+site_description: "A free interactive book. Learn Scala from the first line, run it on the page, and build data pipelines with Apache Spark, from one file to a complete platform."
+site_author: Guysnove
+# Change these lines if you use another GitHub name or repository name.
+site_url: https://guysnove.github.io/scala-book/
+repo_url: https://github.com/guysnove/scala-book
+repo_name: guysnove/scala-book
+edit_uri: ""
+
+theme:
+  name: material
+  font: false
+  icon: { logo: material/database-arrow-right }
+  favicon: assets/icon.svg
+  features: [navigation.tabs, navigation.tabs.sticky, navigation.prune, navigation.top, navigation.footer, navigation.indexes, search.suggest, search.highlight, toc.follow]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Switch to dark }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Switch to light }
+
+hooks: [hooks.py]
+extra_css: [assets/css/book.css]
+extra_javascript: [assets/js/data.js, assets/js/lab.js, assets/js/sims.js, assets/js/book.js, assets/js/graph.js]
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.superfences
+  - pymdownx.highlight: { use_pygments: true, anchor_linenums: false }
+  - toc: { permalink: false, toc_depth: 3 }
+
+plugins:
+  - search
+
+# The menu below is long because every lesson has its own page.
+
+nav:
+  - Home: index.md
+  - The book:
+      - "Scala from zero":
+          - "1. Programming, Data and Big Data":
+              - chapters/ch01/index.md
+              - "One week at a small shop chain": chapters/ch01/1-one-week-at-a-small-shop-chain.md
+              - "How computers work": chapters/ch01/2-how-computers-work.md
+              - "What programming means": chapters/ch01/3-what-programming-means.md
+              - "From source code to a running program": chapters/ch01/4-from-source-code-to-a-running-program.md
+              - "Meet Scala": chapters/ch01/5-meet-scala.md
+              - "What data is": chapters/ch01/6-what-data-is.md
+              - "Databases": chapters/ch01/7-databases.md
+              - "What data engineers do": chapters/ch01/8-what-data-engineers-do.md
+              - "Spark, and how it all fits together": chapters/ch01/9-spark-and-how-it-all-fits-together.md
+              - "Your first pipeline, step by step": chapters/ch01/10-your-first-pipeline-step-by-step.md
+              - "Case studies and common mistakes": chapters/ch01/11-case-studies-and-common-mistakes.md
+              - "Practice": chapters/ch01/practice.md
+              - "Quiz and summary": chapters/ch01/quiz.md
+          - "2. Your Tools and Your First Scala":
+              - chapters/ch02/index.md
+              - "Installing the tools": chapters/ch02/1-installing-the-tools.md
+              - "Understanding the terminal": chapters/ch02/2-understanding-the-terminal.md
+              - "Your first sbt project": chapters/ch02/3-your-first-sbt-project.md
+              - "Values, variables and types": chapters/ch02/4-values-variables-and-types.md
+              - "Strings and operators": chapters/ch02/5-strings-and-operators.md
+              - "Type inference and the REPL": chapters/ch02/6-type-inference-and-the-repl.md
+              - "Input, output and a till receipt": chapters/ch02/7-input-output-and-a-till-receipt.md
+              - "Reading error messages": chapters/ch02/8-reading-error-messages.md
+              - "Project: a payroll calculator": chapters/ch02/9-project-a-payroll-calculator.md
+              - "Case study and common mistakes": chapters/ch02/10-case-study-and-common-mistakes.md
+              - "Practice": chapters/ch02/practice.md
+              - "Quiz and summary": chapters/ch02/quiz.md
+          - "3. Decisions, Loops and Functions":
+              - chapters/ch03/index.md
+              - "Thinking like a programmer": chapters/ch03/1-thinking-like-a-programmer.md
+              - "Making decisions": chapters/ch03/2-making-decisions.md
+              - "Loops": chapters/ch03/3-loops.md
+              - "Functions and scope": chapters/ch03/4-functions-and-scope.md
+              - "Recursion": chapters/ch03/5-recursion.md
+              - "Checking input, and debugging": chapters/ch03/6-checking-input-and-debugging.md
+              - "Project: a banking calculator": chapters/ch03/7-project-a-banking-calculator.md
+              - "Case study and common mistakes": chapters/ch03/8-case-study-and-common-mistakes.md
+              - "Practice": chapters/ch03/practice.md
+              - "Quiz and summary": chapters/ch03/quiz.md
+  - Experiments: experiments.md
+  - Questions: questions.md
+  - Your review: review.md
+  - About: about.md
