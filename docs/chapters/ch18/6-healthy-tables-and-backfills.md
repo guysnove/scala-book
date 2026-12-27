@@ -23,7 +23,7 @@ VACUUM deletes files that no version within the retention period needs; the defa
 
 {{code 18/claims-cdc/src/main/scala/cdc/Maintenance.scala 6-26}}
 
-The Maintenance program. DESCRIBE DETAIL gives a table’s number of files and size. Time travel: the same query with VERSION AS OF, here for one claim after the first batch, and now. OPTIMIZE the history table, ordering by claim id, since we look up claims by id. And VACUUM with zero hours retention. That needs a safety check switched off, which is exactly why it exists: in production, never do this, because a reader or writer may still be using those files. Here it shows the effect in one run.
+The Maintenance program. DESCRIBE DETAIL gives a table’s number of files and size. Time travel: the same query with VERSION AS OF, here for one claim after the first batch, and now. OPTIMIZE the history table, ordering by `claim_id`, since we look up claims by id. And VACUUM with zero hours retention. That needs a safety check switched off, which is exactly why it exists: in production, never do this, because a reader or writer may still be using those files. Here it shows the effect in one run.
 
 {{output 18-039}}
 

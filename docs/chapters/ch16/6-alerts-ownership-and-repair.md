@@ -33,7 +33,7 @@ Rule failure rates, batch 1 against batch 2, as percentages. Every rule got roug
 | CL0209835 | unknown provider, code format, unknown code, status | “P9999”, “dx res 1”, “PAYED” |
 | CL0213969 | member missing, code format, unknown code, service in the future | no `member_id`, “dx res 1”, service 2026-12-02 |
 
-The report also shows quarantine examples: the rows with the most reasons, four errors each. The first has no member id, a code in the wrong format, and status PAYED. The second, an unknown provider as well. The third, a service date in December. Every reason, and the original text exactly as sent: everything a producer needs to find and fix the row.
+The report also shows quarantine examples: the rows with the most reasons, four errors each. The first has no `member_id`, a code in the wrong format, and status PAYED. The second, an unknown provider as well. The third, a service date in December. Every reason, and the original text exactly as sent: everything a producer needs to find and fix the row.
 
 {{output 16-035}}
 
@@ -87,7 +87,7 @@ What happens to invalid records after validation? There are several options, and
 
 {{code 16/data-quality/src/main/scala/dq/Remediation.scala 56-63}}
 
-Release: after a person has reviewed a held batch and accepted it, its valid rows are published with a MERGE on the claim id, inserting only claims not already in silver. That makes the release idempotent: running it twice can’t duplicate anything. And the batch log gets a released row, so the history shows who decided what. And constraints: a Delta table with a CHECK constraint, paid no more than allowed, as in Chapter 13. We write batch 1’s payments to it, including the bad ones.
+Release: after a person has reviewed a held batch and accepted it, its valid rows are published with a MERGE on the `claim_id`, inserting only claims not already in silver. That makes the release idempotent: running it twice can’t duplicate anything. And the batch log gets a released row, so the history shows who decided what. And constraints: a Delta table with a CHECK constraint, paid no more than allowed, as in Chapter 13. We write batch 1’s payments to it, including the bad ones.
 
 {{output 16-042}}
 

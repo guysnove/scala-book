@@ -705,7 +705,7 @@
   - 'Gold: ready to use|totals and marts for one purpose|good'
 19-006:
   alt: 'The workflow starts with wait_for_file, then ingest, validate and decide. After decide there are two branches: transform, reconcile and report, or quarantine. Both branches lead to done.'
-  width: 150
+  box: 150
   gap: 44
   rows:
   - - w|wait_for_file
@@ -784,7 +784,7 @@
   - b2>d0
   - b2>d1
   - b2>d2
-  width: 118
+  box: 118
   gap: 16
 21-017:
   chain:
@@ -820,3 +820,88 @@
     - d|service_month=2026-10|1 file is read|good
   edges:
   - q>d
+22-002:
+  chain:
+  - Your code|SQL or DataFrame
+  - Parsed plan|names are only text
+  - Analyzed plan|tables, columns and types are known
+  - Optimized plan|rules make it cheaper|hot
+  - Physical plan|which join, where to shuffle; this one runs
+22-012:
+  alt: A Parquet file sorted by date has four row groups. The first has dates from 1 January to 31 March, the second from 1 April to 30 June, the third from 1 July to 30 September, the fourth from 1 October to 31 December. A filter for 1 October reads only the fourth. In an unsorted file, every group has dates from January to December, so all four are read.
+  rows:
+  - - s|Sorted by date||soft
+    - a|Jan–Mar|skipped
+    - b|Apr–Jun|skipped
+    - c|Jul–Sep|skipped
+    - d|Oct–Dec|read|good
+  - - u|Not sorted||soft
+    - e|Jan–Dec|read|bad
+    - f|Jan–Dec|read|bad
+    - g|Jan–Dec|read|bad
+    - h|Jan–Dec|read|bad
+22-025:
+  chain:
+  - First plan|from estimates
+  - Run one stage|up to a shuffle
+  - Measure|the real size of every partition|hot
+  - Plan the rest again|repeat until the end
+  - Final plan|isFinalPlan=true|good
+23-003:
+  alt: Card terminals and an app send events to the Kafka topic transactions. A fraud check and a Spark pipeline read the same events, each at its own speed. The Spark pipeline writes tables and dashboards.
+  rows:
+  - - a|Card terminals|send events
+  - - 'k|Kafka topic: transactions|a log that keeps the events|hot'
+  - - f|Fraud check|answers in milliseconds
+    - s|Spark pipeline|checks and adds up
+  - - '-'
+    - t|Tables, dashboards|
+  edges:
+  - a>k
+  - k>f
+  - k>s
+  - s>t
+23-017:
+  alt: At 10:00:00 the input table has 3 rows, and batch 1 processes them. At 10:00:05 it has 7 rows, and batch 2 processes only the 4 new ones. At 10:00:10 it has 9 rows, and batch 3 processes only the 2 new ones. Each batch updates the same result.
+  rows:
+  - - a|10:00:00|the table has 3 rows
+    - b|10:00:05|7 rows
+    - c|10:00:10|9 rows
+  - - x|Batch 1|3 rows|hot
+    - y|Batch 2|only the 4 new rows|hot
+    - z|Batch 3|only the 2 new rows|hot
+  - - r|Result||good
+    - s|Result, updated||good
+    - t|Result, updated||good
+  edges:
+  - a>x
+  - b>y
+  - c>z
+  - x>r
+  - y>s
+  - z>t
+  - r>s
+  - s>t
+23-023:
+  chain:
+  - 'offsets/5|written first: what batch 5 will read'
+  - Run batch 5|read, calculate, write|hot
+  - 'commits/5|written last: batch 5 is done|good'
+  - 'After a crash|offsets/5 without commits/5: do batch 5 again|bad'
+23-028:
+  alt: Kafka events are parsed and checked. Valid ones go to data/valid as Parquet, by event date. They are also added up per category in five-minute windows, which go to data/by_category. Invalid ones go to data/quarantine with the reason, the raw text and the offset.
+  rows:
+  - - '-'
+    - 'k|Kafka: transactions|3 partitions'
+    - '-'
+  - - '-'
+    - p|Parse and check|schema and rules; the first broken rule is the reason|hot
+    - '-'
+  - - v|data/valid|Parquet, by event date|good
+    - c|data/by_category|5-minute windows, 10-minute watermark|good
+    - q|data/quarantine|reason, raw text, offset|bad
+  edges:
+  - k>p
+  - p>v
+  - p>c
+  - p>q

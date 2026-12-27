@@ -298,6 +298,30 @@ nav:
               - "Case study: 60 TB at Facebook": chapters/ch21/9-case-study-60-tb-at-facebook.md
               - "Practice": chapters/ch21/practice.md
               - "Quiz and summary": chapters/ch21/quiz.md
+          - "22. Query Plans and Performance":
+              - chapters/ch22/index.md
+              - "Catalyst and query plans": chapters/ch22/1-catalyst-and-query-plans.md
+              - "Pushdown, pruning and folding": chapters/ch22/2-pushdown-pruning-and-folding.md
+              - "Statistics and join strategies": chapters/ch22/3-statistics-and-join-strategies.md
+              - "Adaptive Query Execution": chapters/ch22/4-adaptive-query-execution.md
+              - "Memory, caching and checkpoints": chapters/ch22/5-memory-caching-and-checkpoints.md
+              - "Out of memory": chapters/ch22/6-out-of-memory.md
+              - "Project: measure, improve, prove": chapters/ch22/7-project-measure-improve-prove.md
+              - "Case study: a benchmark nobody ran": chapters/ch22/8-case-study-a-benchmark-nobody-ran.md
+              - "Practice": chapters/ch22/practice.md
+              - "Quiz and summary": chapters/ch22/quiz.md
+          - "23. Kafka and Structured Streaming":
+              - chapters/ch23/index.md
+              - "Streaming fundamentals": chapters/ch23/1-streaming-fundamentals.md
+              - "Kafka: topics and producers": chapters/ch23/2-kafka-topics-and-producers.md
+              - "Consumers, groups and offsets": chapters/ch23/3-consumers-groups-and-offsets.md
+              - "Spark Structured Streaming": chapters/ch23/4-spark-structured-streaming.md
+              - "Event time, watermarks and output": chapters/ch23/5-event-time-watermarks-and-output.md
+              - "Project: checking transactions": chapters/ch23/6-project-checking-transactions.md
+              - "Recovering and monitoring": chapters/ch23/7-recovering-and-monitoring.md
+              - "Case study: why LinkedIn built a log": chapters/ch23/8-case-study-why-linkedin-built-a-log.md
+              - "Practice": chapters/ch23/practice.md
+              - "Quiz and summary": chapters/ch23/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

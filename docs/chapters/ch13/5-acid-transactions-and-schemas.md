@@ -52,7 +52,7 @@ One: rejected, a metadata mismatch. Delta’s schema enforcement refuses data th
 
 {{output 13-051}}
 
-The CHECK constraint was added, and Delta checked that existing rows satisfy it. Then a row with segment VIP was rejected, with the failing values in the message. NOT NULL: you can’t add it to an existing nullable column in Delta, so a null customer id got in. Declare NOT NULL when you create the table, and then a null is rejected. Finally ADD COLUMNS, with a comment documenting what the column means.
+The CHECK constraint was added, and Delta checked that existing rows satisfy it. Then a row with segment VIP was rejected, with the failing values in the message. NOT NULL: you can’t add it to an existing nullable column in Delta, so a null `customer_id` got in. Declare NOT NULL when you create the table, and then a null is rejected. Finally ADD COLUMNS, with a comment documenting what the column means.
 
 {{output 13-052}}
 

@@ -16,7 +16,7 @@ lesson: 6
 | bridge | a table that links many to many | a claim with several diagnoses (not in our data) |
 | mini-dimension | attributes that change often, kept apart | age band, risk score (not in our data) |
 
-A few more patterns that every warehouse uses. Conformed dimensions, shared by every fact and mart, we’ve met. A role playing dimension is one table used in several roles: our date dimension is the service date, the submitted date and the paid date of a claim. Degenerate dimensions are identifiers kept on the fact with no table of their own, like the claim id.
+A few more patterns that every warehouse uses. Conformed dimensions, shared by every fact and mart, we’ve met. A role playing dimension is one table used in several roles: our date dimension is the service date, the submitted date and the paid date of a claim. Degenerate dimensions are identifiers kept on the fact with no table of their own, like the `claim_id`.
 
 And a junk dimension gathers small flags, like status, network and weekend, into one tiny table with one key. Two more, as concepts. A bridge table handles many to many relationships, for example if a claim could carry several diagnoses. And a mini dimension splits off attributes that change often, like a risk score, so the main dimension doesn’t grow a new version every month.
 

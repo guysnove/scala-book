@@ -11,7 +11,7 @@ lesson: 7
 
 {{code 13/spark-lakehouse/src/main/scala/lake/DeltaMaintenance.scala 18-43}}
 
-`DeltaMaintenance`. Tables that receive many small writes, from streams or frequent batches, collect many small files, as we saw in Chapter 11. We simulate it: 30 small appends, each a commit of two files. OPTIMIZE compacts small files into larger ones, in a new version. And OPTIMIZE ZORDER BY customer id also sorts the data along that column, so each file covers a narrow range of customers. Then the minimum and maximum statistics in the log let a query skip files.
+`DeltaMaintenance`. Tables that receive many small writes, from streams or frequent batches, collect many small files, as we saw in Chapter 11. We simulate it: 30 small appends, each a commit of two files. OPTIMIZE compacts small files into larger ones, in a new version. And OPTIMIZE ZORDER BY `customer_id` also sorts the data along that column, so each file covers a narrow range of customers. Then the minimum and maximum statistics in the log let a query skip files.
 
 {{output 13-063}}
 

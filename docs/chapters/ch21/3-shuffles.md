@@ -33,7 +33,7 @@ The narrow query: one stage, 12 tasks, nothing shuffled. `groupBy` with a sum: t
 
 Why was the sum so cheap? Both queries with `groupBy` read 3 million rows on the map side, and both shuffled only 24,000 rows: 12 map tasks × 2,000 providers. Spark aggregates on the map side first: each task sums its own rows per provider, and only those partial results cross the shuffle. `collect_list` does the same, but its partial result is the list itself, so every amount still travels: 13 megabytes instead of half a megabyte.
 
-In the plan you can see it: a `HashAggregate` with partial count and partial sum, then the Exchange, hash partitioning by provider id into eight partitions, then the final `HashAggregate`. The Exchange is the shuffle. When you read a plan, look for Exchange first.
+In the plan you can see it: a `HashAggregate` with partial count and partial sum, then the Exchange, hash partitioning by `provider_id` into eight partitions, then the final `HashAggregate`. The Exchange is the shuffle. When you read a plan, look for Exchange first.
 
 ### Inside the shuffle
 
@@ -73,7 +73,7 @@ Two ways to change the number of partitions. `repartition` does a full shuffle: 
 
 It’s the right tool after a filter that left many nearly empty partitions, or to write fewer files. One trap: coalesce to one also reduces the parallelism of everything before it in the same stage, so a coalesce one at the end of a big job can make the whole job run on one core.
 
-We measure four: repartition to four, coalesce to four, repartition to 24 each from 12 input partitions. And repartition by provider id: hash partitioning, into our eight shuffle partitions. Then we count where the rows went.
+We measure four: repartition to four, coalesce to four, repartition to 24 each from 12 input partitions. And repartition by `provider_id`: hash partitioning, into our eight shuffle partitions. Then we count where the rows went.
 
 {{output 21-021}}
 
@@ -85,4 +85,4 @@ We measure four: repartition to four, coalesce to four, repartition to 24 each f
 
 {{output 21-022}}
 
-And where did the rows go? Hash partitioning sends each provider to partition hash of the id, modulo eight. Seven partitions got between 210 and 270,000 rows. Partition 7 got 1.27 million: P00001’s million, plus its share of everyone else. No setting changes this: all rows with one key must go to one partition, that’s the whole point of partitioning by key. This is data skew, and every join, group by and window on provider id will have it. The next section is about what that costs, and how to fix it.
+And where did the rows go? Hash partitioning sends each provider to partition hash of the id, modulo eight. Seven partitions got between 210 and 270,000 rows. Partition 7 got 1.27 million: P00001’s million, plus its share of everyone else. No setting changes this: all rows with one key must go to one partition, that’s the whole point of partitioning by key. This is data skew, and every join, group by and window on `provider_id` will have it. The next section is about what that costs, and how to fix it.

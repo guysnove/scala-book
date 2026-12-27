@@ -37,7 +37,7 @@ The exports are CSV files, one folder per table. A claim: who, which provider, w
 | business key | an identifier from the business | member `M00046` |
 | surrogate key | a number without meaning, made by the warehouse | `member_sk` 46 and 8010: two versions of one member |
 
-Relational design starts with entities: each kind of thing gets its own table. Members, providers, claims, and claim lines. A primary key identifies each row: unique, and never null. Sometimes it’s one column, like the claim id; sometimes two, like claim id plus line number. A foreign key points from one table to another’s primary key: each claim refers to a member. That’s how tables relate. Keys that come from the business, like a member id, are natural keys. And keys the warehouse invents, plain numbers with no meaning, are surrogate keys. We’ll see why the warehouse needs both.
+Relational design starts with entities: each kind of thing gets its own table. Members, providers, claims, and claim lines. A primary key identifies each row: unique, and never null. Sometimes it’s one column, like the `claim_id`; sometimes two, like `claim_id` plus line number. A foreign key points from one table to another’s primary key: each claim refers to a member. That’s how tables relate. Keys that come from the business, like a `member_id`, are natural keys. And keys the warehouse invents, plain numbers with no meaning, are surrogate keys. We’ll see why the warehouse needs both.
 
 ### The source as a diagram
 

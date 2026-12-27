@@ -19,7 +19,7 @@ The source keeps its promises: 8,000 members, 300,000 claims, 901,000 lines, all
 
 {{output 14-016}}
 
-The identity column numbered the rows one to four. Note that it happily accepted a second row for member 1: an identity column makes a unique row key, not a unique business key. Preventing unwanted duplicates is, again, the pipeline’s job. A hash key, xxhash 64 of the member id, gives the same number on every run and on every system, with no table needed to look it up. The trade off: hashes can, very rarely, collide, and identity numbers are smaller and readable. Both are common.
+The identity column numbered the rows one to four. Note that it happily accepted a second row for member 1: an identity column makes a unique row key, not a unique business key. Preventing unwanted duplicates is, again, the pipeline’s job. A hash key, xxhash 64 of the `member_id`, gives the same number on every run and on every system, with no table needed to look it up. The trade off: hashes can, very rarely, collide, and identity numbers are smaller and readable. Both are common.
 
 ## Advanced SQL
 

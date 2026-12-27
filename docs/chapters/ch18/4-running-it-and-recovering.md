@@ -19,7 +19,7 @@ Batch 2. 7,636 ready, and 267 held back: they belong to transactions whose other
 
 {{code 18/claims-cdc/src/main/scala/cdc/ClaimsCdc.scala 86-87}}
 
-The reconciliation: the source’s snapshot for that day, claim id, status and amount; silver’s live claims, not deleted, the same columns; and `EXCEPT ALL` in both directions. Rows only in the source are changes we’re missing; rows only in silver are states the source has moved past. Both should be zero once everything has arrived.
+The reconciliation: the source’s snapshot for that day, `claim_id`, status and amount; silver’s live claims, not deleted, the same columns; and `EXCEPT ALL` in both directions. Rows only in the source are changes we’re missing; rows only in silver are states the source has moved past. Both should be zero once everything has arrived.
 
 ## Recovering from an interrupted batch
 

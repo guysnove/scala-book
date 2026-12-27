@@ -35,7 +35,7 @@ WHEN NOT MATCHED, insert. And we take the counts from MERGE’s own result. A fi
 
 {{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 96-115}}
 
-For the erasure, `DELETE` and `UPDATE` can’t be used here: Delta doesn’t accept a subquery in their condition. MERGE does the same job with a join: WHEN MATCHED THEN DELETE removes the customer’s record, and a second MERGE unlinks their orders, so revenue totals stay correct. The checks: one row per order id, no missing amounts, and the gold report’s total equals silver’s count. If not, the program fails with an error, so a scheduler would alert someone.
+For the erasure, `DELETE` and `UPDATE` can’t be used here: Delta doesn’t accept a subquery in their condition. MERGE does the same job with a join: WHEN MATCHED THEN DELETE removes the customer’s record, and a second MERGE unlinks their orders, so revenue totals stay correct. The checks: one row per `order_id`, no missing amounts, and the gold report’s total equals silver’s count. If not, the program fails with an error, so a scheduler would alert someone.
 
 ## Step 4: gold
 

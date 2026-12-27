@@ -13,7 +13,7 @@ You inherit a pipeline: a monthly report for 2026, claims and paid per month, re
 
 The slow version, with each problem numbered in the comments. Session settings first: someone turned off adaptive query execution during an incident last year, and set the broadcast threshold to minus one after an out of memory error once. Settings like these outlive their reasons. Then: one, it reads the flat claims folder, all 22 months, with no layout to prune. Two, `repartition(200)`, because “more partitions must mean more parallel”.
 
-Three, a sort merge join on the skewed provider id. Four, a count for the log, which is a separate action: the whole join runs twice. Five, count distinct of claim id, a unique key, so an ordinary count gives the same number without an extra aggregation step. Six, the write, partitioned by month, from eight tasks, each writing a file into every month it holds.
+Three, a sort merge join on the skewed `provider_id`. Four, a count for the log, which is a separate action: the whole join runs twice. Five, count distinct of `claim_id`, a unique key, so an ordinary count gives the same number without an extra aggregation step. Six, the write, partitioned by month, from eight tasks, each writing a file into every month it holds.
 
 {{output 21-054}}
 

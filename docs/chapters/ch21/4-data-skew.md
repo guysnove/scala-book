@@ -15,11 +15,11 @@ A stage isn’t finished until its last task is, so a stage is as slow as its sl
 
 {{diagram 21-024}}
 
-The classic repair is called salting. Our join key is provider id, and P00001 has over a million claims, all destined for one task. We add a salt: a random number from zero to seven on every claim. The join key becomes provider id and salt, so the hot provider’s claims split into eight groups of about 130,000, which hash to different partitions. The other side must match every salt, so each provider row is copied eight times, once per salt. The small side grows eightfold, the hot key’s work is spread over eight tasks, and the join result is exactly the same.
+The classic repair is called salting. Our join key is `provider_id`, and P00001 has over a million claims, all destined for one task. We add a salt: a random number from zero to seven on every claim. The join key becomes `provider_id` and salt, so the hot provider’s claims split into eight groups of about 130,000, which hash to different partitions. The other side must match every salt, so each provider row is copied eight times, once per salt. The small side grows eightfold, the hot key’s work is spread over eight tasks, and the join result is exactly the same.
 
 {{code 21/skew/src/main/scala/perf/Skew.scala 10-39}}
 
-`salted` takes both sides and the number of salts. Claims get a salt column: rand, with a fixed seed, times n, cast to an integer. Providers get one row per salt, by exploding a sequence from zero to n minus one. Then join on provider id and salt, and drop the salt. To see the problem first, plain switches off adaptive query execution, which re-plans queries at run time, and sets the automatic broadcast threshold to minus one, as if providers were too big to broadcast. That’s the situation with a large dimension table, millions of rows.
+`salted` takes both sides and the number of salts. Claims get a salt column: rand, with a fixed seed, times n, cast to an integer. Providers get one row per salt, by exploding a sequence from zero to n minus one. Then join on `provider_id` and salt, and drop the salt. To see the problem first, plain switches off adaptive query execution, which re-plans queries at run time, and sets the automatic broadcast threshold to minus one, as if providers were too big to broadcast. That’s the situation with a large dimension table, millions of rows.
 
 ## Four ways to join
 
@@ -59,7 +59,7 @@ If you know the one or two hot keys, process them separately and union the resul
 
 {{output 21-030}}
 
-The two physical plans. `SortMergeJoin`: both sides go through an Exchange, hash partitioning by provider id into eight partitions, then a Sort, then the `SortMergeJoin`. Two shuffles and two sorts. `BroadcastHashJoin`: only one side, the providers, goes through a `BroadcastExchange`: it’s collected to the driver, built into a hash table, and sent to every executor. The claims side has no Exchange at all: it’s scanned, filtered, and probed against the hash table in the same stage. `BuildRight` means the right side, providers, is the one that’s built.
+The two physical plans. `SortMergeJoin`: both sides go through an Exchange, hash partitioning by `provider_id` into eight partitions, then a Sort, then the `SortMergeJoin`. Two shuffles and two sorts. `BroadcastHashJoin`: only one side, the providers, goes through a `BroadcastExchange`: it’s collected to the driver, built into a hash table, and sent to every executor. The claims side has no Exchange at all: it’s scanned, filtered, and probed against the hash table in the same stage. `BuildRight` means the right side, providers, is the one that’s built.
 
 ### Four kinds of join
 

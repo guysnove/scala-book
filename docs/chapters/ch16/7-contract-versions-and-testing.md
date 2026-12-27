@@ -30,7 +30,7 @@ These need a major version, 2.0, agreed in advance, usually with both versions d
 
 {{output 16-046}}
 
-`ContractCheck`. Version 1: ten fields, five rules, six checks, owned by the claims platform team, keyed on claim id. Version 1.1 adds an optional field, `claim_type`: compatible. Version 2 is the producer’s proposal behind batch 3: `member_id` removed or renamed, billed changed from a decimal to a string, and a new required field, `patient_id`. Not compatible, with three reasons. If this had run when the producer proposed the change, the conversation would have happened before the release, not after a broken batch. That’s the whole idea of a contract: move the discovery of breaking changes earlier.
+`ContractCheck`. Version 1: ten fields, five rules, six checks, owned by the claims platform team, keyed on `claim_id`. Version 1.1 adds an optional field, `claim_type`: compatible. Version 2 is the producer’s proposal behind batch 3: `member_id` removed or renamed, billed changed from a decimal to a string, and a new required field, `patient_id`. Not compatible, with three reasons. If this had run when the producer proposed the change, the conversation would have happened before the release, not after a broken batch. That’s the whole idea of a contract: move the discovery of breaking changes earlier.
 
 ## Testing the framework
 
@@ -45,7 +45,7 @@ These need a major version, 2.0, agreed in advance, usually with both versions d
 
 {{code 16/data-quality/src/test/scala/dq/ValidatorSpec.scala 1-25}}
 
-The framework itself is code, and code needs tests. `ValidatorSpec` uses `ScalaTest`, with tiny inputs and known answers. Thresholds: 0.98 must fail, 0.995 must warn, and 1 must pass. The schema check must find a renamed field: given claim id and patient id, it must report member id missing and patient id unexpected. And compatibility: version 1.1 compatible, version 2 not. If someone changes the framework and breaks one of these behaviors, the build fails.
+The framework itself is code, and code needs tests. `ValidatorSpec` uses `ScalaTest`, with tiny inputs and known answers. Thresholds: 0.98 must fail, 0.995 must warn, and 1 must pass. The schema check must find a renamed field: given `claim_id` and `patient_id`, it must report `member_id` missing and `patient_id` unexpected. And compatibility: version 1.1 compatible, version 2 not. If someone changes the framework and breaks one of these behaviors, the build fails.
 
 {{output 16-049}}
 

@@ -9,11 +9,11 @@ lesson: 2
 
 {{code 20/framework/conf/pipelines/insurance.json 4-34}}
 
-The pipeline specification, `conf/pipelines/insurance.json`. Its first dataset, policies. The source: type jdbc, a URL from the environment, the table, and a watermark column, `UPDATED_AT`, so each run reads only rows changed since the last one. The user and password are secrets, written as placeholders; their values never appear in this file. The mapping: for each target column, a type and a SQL expression over the source columns. This is schema mapping as data. A rule: `monthly_premium` must be positive, severity error. And the target: `silver.policies`, mode merge on the policy id.
+The pipeline specification, `conf/pipelines/insurance.json`. Its first dataset, policies. The source: type jdbc, a URL from the environment, the table, and a watermark column, `UPDATED_AT`, so each run reads only rows changed since the last one. The user and password are secrets, written as placeholders; their values never appear in this file. The mapping: for each target column, a type and a SQL expression over the source columns. This is schema mapping as data. A rule: `monthly_premium` must be positive, severity error. And the target: `silver.policies`, mode merge on the `policy_id`.
 
 {{code 20/framework/conf/pipelines/insurance.json 35-52}}
 
-The second dataset, payments, depends on policies: it runs after it, and is skipped if policies fails. Its source is CSV files in the landing folder, matching a pattern; the framework reads only files it hasn’t loaded before. A transformation module: lookup, joining silver policies on the policy id, and setting a flag, `_policy_known`. And dynamic rules, all as SQL: amount positive, a valid date, and a known policy, with the flag of the lookup, as errors; and an unusually large payment as a warning, recorded but not rejected. A business analyst can read, and propose changes to, every rule here.
+The second dataset, payments, depends on policies: it runs after it, and is skipped if policies fails. Its source is CSV files in the landing folder, matching a pattern; the framework reads only files it hasn’t loaded before. A transformation module: lookup, joining silver policies on the `policy_id`, and setting a flag, `_policy_known`. And dynamic rules, all as SQL: amount positive, a valid date, and a known policy, with the flag of the lookup, as errors; and an unusually large payment as a warning, recorded but not rejected. A business analyst can read, and propose changes to, every rule here.
 
 {{code 20/framework/src/main/scala/fw/Spec.scala 1-31}}
 

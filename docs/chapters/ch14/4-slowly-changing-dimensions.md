@@ -34,7 +34,7 @@ When we load facts, each claim gets the surrogate key of the version in force on
 
 {{code 14/claims-warehouse/src/main/scala/dw/Scd.scala 32-59}}
 
-Then comes a well-known trick: prepare each change twice. Once with a merge key, the member id, which will match the current row; once with a null merge key, which can never match. Then one MERGE does both jobs in one transaction. The rows that match the current version close it: is current false, effective to the day before. The rows with the null key don’t match, so they’re inserted as the new current version. The identity column gives each new version its own surrogate key.
+Then comes a well-known trick: prepare each change twice. Once with a merge key, the `member_id`, which will match the current row; once with a null merge key, which can never match. Then one MERGE does both jobs in one transaction. The rows that match the current version close it: is current false, effective to the day before. The rows with the null key don’t match, so they’re inserted as the new current version. The identity column gives each new version its own surrogate key.
 
 {{output 14-033}}
 

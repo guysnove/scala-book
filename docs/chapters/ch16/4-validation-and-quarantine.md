@@ -25,7 +25,7 @@ Take one bad row. It arrives as text: no member, and paid 1500 where only a thou
 
 The validate function, in order. Exact duplicates first: `dropDuplicates` over every column keeps one copy, and we count how many were removed, so they’re reported rather than silently lost. Then each field, as the raw text and a typed column: `try_cast` to the contract’s type. References: for each one, a broadcast left join to the reference keys. A match sets the reference column to true.
 
-A left join, so no claim is lost. The arrays of failed errors and failed warnings, built as we just saw. And the split, valid and invalid. Before it, conflicting duplicates: the same claim id with different content. We can’t know which copy is right, so every copy gets the error conflicting duplicate, and goes to quarantine for the producer to resolve.
+A left join, so no claim is lost. The arrays of failed errors and failed warnings, built as we just saw. And the split, valid and invalid. Before it, conflicting duplicates: the same `claim_id` with different content. We can’t know which copy is right, so every copy gets the error conflicting duplicate, and goes to quarantine for the producer to resolve.
 
 ## Three kinds of duplicate
 

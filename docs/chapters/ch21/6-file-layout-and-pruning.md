@@ -9,7 +9,7 @@ lesson: 6
 
 {{diagram 21-037}}
 
-`partitionBy`, when writing, creates one directory per value of a column, here service month, and writes the column’s value in the directory name instead of in the files. A query that filters on that column can then skip whole directories, before opening a single file: partition pruning. A filter on any other column must open every file, though Parquet can still skip row groups using their min and max statistics. Choose a partition column that queries filter on, with a moderate number of values: dates or months, regions. Never a high cardinality column like a customer id, which creates millions of directories of tiny files.
+`partitionBy`, when writing, creates one directory per value of a column, here service month, and writes the column’s value in the directory name instead of in the files. A query that filters on that column can then skip whole directories, before opening a single file: partition pruning. A filter on any other column must open every file, though Parquet can still skip row groups using their min and max statistics. Choose a partition column that queries filter on, with a moderate number of values: dates or months, regions. Never a high cardinality column like a `customer_id`, which creates millions of directories of tiny files.
 
 {{code 21/skew/src/main/scala/perf/Layout.scala 9-38}}
 

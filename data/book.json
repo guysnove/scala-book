@@ -890,7 +890,7 @@
    [
     "3-shuffles.md",
     "Shuffles",
-    8
+    7
    ],
    [
     "4-data-skew.md",
@@ -926,11 +926,93 @@
  },
  "22": {
   "title": "Query Plans and Performance",
-  "lessons": []
+  "lessons": [
+   [
+    "1-catalyst-and-query-plans.md",
+    "Catalyst and query plans",
+    6
+   ],
+   [
+    "2-pushdown-pruning-and-folding.md",
+    "Pushdown, pruning and folding",
+    4
+   ],
+   [
+    "3-statistics-and-join-strategies.md",
+    "Statistics and join strategies",
+    7
+   ],
+   [
+    "4-adaptive-query-execution.md",
+    "Adaptive Query Execution",
+    3
+   ],
+   [
+    "5-memory-caching-and-checkpoints.md",
+    "Memory, caching and checkpoints",
+    9
+   ],
+   [
+    "6-out-of-memory.md",
+    "Out of memory",
+    5
+   ],
+   [
+    "7-project-measure-improve-prove.md",
+    "Project: measure, improve, prove",
+    5
+   ],
+   [
+    "8-case-study-a-benchmark-nobody-ran.md",
+    "Case study: a benchmark nobody ran",
+    3
+   ]
+  ]
  },
  "23": {
   "title": "Kafka and Structured Streaming",
-  "lessons": []
+  "lessons": [
+   [
+    "1-streaming-fundamentals.md",
+    "Streaming fundamentals",
+    3
+   ],
+   [
+    "2-kafka-topics-and-producers.md",
+    "Kafka: topics and producers",
+    6
+   ],
+   [
+    "3-consumers-groups-and-offsets.md",
+    "Consumers, groups and offsets",
+    3
+   ],
+   [
+    "4-spark-structured-streaming.md",
+    "Spark Structured Streaming",
+    5
+   ],
+   [
+    "5-event-time-watermarks-and-output.md",
+    "Event time, watermarks and output",
+    3
+   ],
+   [
+    "6-project-checking-transactions.md",
+    "Project: checking transactions",
+    4
+   ],
+   [
+    "7-recovering-and-monitoring.md",
+    "Recovering and monitoring",
+    6
+   ],
+   [
+    "8-case-study-why-linkedin-built-a-log.md",
+    "Case study: why LinkedIn built a log",
+    3
+   ]
+  ]
  },
  "24": {
   "title": "Stateful and Reliable Streaming",

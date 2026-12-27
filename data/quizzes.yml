@@ -1868,3 +1868,181 @@
   read:
   - 6-file-layout-and-pruning.md
   - File layout and pruning
+22:
+- question: Which plan first knows the type of every column?
+  options:
+  - the physical plan
+  - the parsed plan
+  - none
+  - the analyzed plan
+  right: 3
+  why: The parsed plan knows only words. The analyzer looks them up in the catalog.
+  read:
+  - 1-catalyst-and-query-plans.md
+  - Catalyst and query plans
+- question: 1 + 1 = 2 in a WHERE clause disappeared from the optimized plan. Which rules did that?
+  options:
+  - column pruning
+  - constant folding and boolean simplification
+  - predicate pushdown
+  - AQE
+  right: 1
+  why: First `1 + 1 = 2` became `true`, and then “and true” was removed.
+  read:
+  - 2-pushdown-pruning-and-folding.md
+  - Pushdown, pruning and folding
+- question: Pushdown read 13,966 rows instead of 3,000,000. What made that possible?
+  options:
+  - the file was sorted by date, so row-group min/max could skip data
+  - caching
+  - a broadcast
+  - more partitions
+  right: 0
+  why: Each part of the file knows its smallest and largest date. That helps only if similar dates are together.
+  read:
+  - 2-pushdown-pruning-and-folding.md
+  - Pushdown, pruning and folding
+- question: Before ANALYZE TABLE, Spark estimated a filtered table at its full file size. What does CBO need?
+  options:
+  - more memory
+  - a broadcast hint
+  - 'statistics: row counts, column min/max, distinct counts'
+  - AQE
+  right: 2
+  why: Without them, Spark can only use the size of the files.
+  read:
+  - 3-statistics-and-join-strategies.md
+  - Statistics and join strategies
+- question: AQE turned a sort-merge join into a broadcast hash join. When did it decide?
+  options:
+  - never
+  - after a shuffle stage ran and it saw the real size
+  - when the table was saved
+  - at parse time
+  right: 1
+  why: Only a finished shuffle shows how large the data really is.
+  read:
+  - 3-statistics-and-join-strategies.md
+  - Statistics and join strategies
+- question: 'The same 3M rows: 109 MB as a cached DataFrame, 800 MB as an RDD of objects. Why?'
+  options:
+  - objects carry headers and separate strings; DataFrames store compact columnar bytes
+  - DataFrames drop columns
+  - Kryo
+  - the RDD was duplicated
+  right: 0
+  why: Every object has a header, and every text is an object of its own.
+  read:
+  - 5-memory-caching-and-checkpoints.md
+  - Memory, caching and checkpoints
+- question: What does checkpoint() do that cache() doesn’t?
+  options:
+  - speeds up joins
+  - compresses data
+  - 'cuts the lineage: the plan restarts from the saved data'
+  - stores data in memory
+  right: 2
+  why: '`cache` keeps the whole history, in case a part gets lost.'
+  read:
+  - 5-memory-caching-and-checkpoints.md
+  - Memory, caching and checkpoints
+- question: collect() of 3M rows failed with OutOfMemoryError. The best fix for a big result?
+  options:
+  - Kryo
+  - more partitions
+  - a bigger driver
+  - write it out from the executors, or aggregate first
+  right: 3
+  why: The driver never needs to see all the rows.
+  read:
+  - 6-out-of-memory.md
+  - Out of memory
+23:
+- question: Kafka guarantees order…
+  options:
+  - within a consumer group
+  - across the whole topic
+  - within a partition
+  - never
+  right: 2
+  why: Events of one account need the same key, and then they stay in order.
+  read:
+  - 2-kafka-topics-and-producers.md
+  - 'Kafka: topics and producers'
+- question: A topic has 3 partitions. How many consumers in one group can read in parallel?
+  options:
+  - unlimited
+  - '1'
+  - '3'
+  - '6'
+  right: 2
+  why: Each partition is read by exactly one member of the group. A fourth member would wait.
+  read:
+  - 2-kafka-topics-and-producers.md
+  - 'Kafka: topics and producers'
+- question: What does a consumer group commit?
+  options:
+  - the records
+  - the topic’s schema
+  - the broker’s id
+  - the next offset to read, per partition
+  right: 3
+  why: The records stay where they are. Only the position moves.
+  read:
+  - 4-spark-structured-streaming.md
+  - Spark Structured Streaming
+- question: Trigger.AvailableNow() means…
+  options:
+  - run forever
+  - one record at a time
+  - process everything available now, in micro-batches, then stop
+  - only new data from now on
+  right: 2
+  why: That is a good choice for a job that starts every hour.
+  read:
+  - 4-spark-structured-streaming.md
+  - Spark Structured Streaming
+- question: In append mode, when is a window written?
+  options:
+  - when the watermark passes its end
+  - every batch
+  - immediately
+  - never
+  right: 0
+  why: Before that, a late event could still change the window.
+  read:
+  - 5-event-time-watermarks-and-output.md
+  - Event time, watermarks and output
+- question: The quarantine query crashed with offsets/5 written but no commits/5. On restart, Spark…
+  options:
+  - re-runs batch 5 with the same offsets
+  - fails
+  - skips batch 5
+  - starts from the beginning
+  right: 0
+  why: The plan for the batch was already written, so exactly the same records are read.
+  read:
+  - 7-recovering-and-monitoring.md
+  - Recovering and monitoring
+- question: Why were there no duplicates after the re-run?
+  options:
+  - luck
+  - replayable source + checkpoint + the file sink’s metadata log
+  - the listener
+  - Kafka deleted them
+  right: 1
+  why: 'Each of the three does its part: read again, remember, and ignore what is already there.'
+  read:
+  - 4-spark-structured-streaming.md
+  - Spark Structured Streaming
+- question: A streaming query’s state keeps growing. First suspect?
+  options:
+  - a missing or too long watermark
+  - Kafka retention
+  - too many partitions
+  - the trigger
+  right: 0
+  why: Without a watermark, Spark must keep every window forever.
+  read:
+  - 4-spark-structured-streaming.md
+  - Spark Structured Streaming

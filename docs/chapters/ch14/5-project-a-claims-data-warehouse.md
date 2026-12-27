@@ -35,7 +35,7 @@ Step 2 applies the source’s changes. Member plan and region changes: type 2. P
 
 {{code 14/claims-warehouse/src/main/scala/dw/ClaimsWarehouse.scala 87-113}}
 
-Step 3, the facts. `fact` claim line, at the declared grain: one row per claim line. The claim id and line number stay as degenerate dimensions: identifiers with no dimension table of their own. Then the dimension keys, and the measures. The key lines: the member and provider are joined as of the service date: the business key matches, and the service date falls between effective from and effective to. That’s where history becomes correct.
+Step 3, the facts. `fact` claim line, at the declared grain: one row per claim line. The `claim_id` and line number stay as degenerate dimensions: identifiers with no dimension table of their own. Then the dimension keys, and the measures. The key lines: the member and provider are joined as of the service date: the business key matches, and the service date falls between effective from and effective to. That’s where history becomes correct.
 
 {{code 14/claims-warehouse/src/main/scala/dw/ClaimsWarehouse.scala 114-130}}
 
