@@ -174,3 +174,4 @@ select,input,.md-typeset code,.md-typeset pre,.mono,.con,.vars,.ed,.ed pre,.ed t
 .md-typeset .sim ol.try{margin:.3rem 0 .8rem 1.3rem;font-size:.95em}.sim tr.now{background:var(--goodbg)}.bits button[aria-pressed=true]{background:var(--violet);color:var(--page)}.contents li.later{color:var(--soft)}.md-typeset .sim .btn{margin:0}
 .md-typeset ol.lessons li span{white-space:nowrap}
 .md-typeset .count{font:800 1.7rem var(--mono);margin:.4rem 0;overflow-wrap:anywhere}.pile{display:flex;flex-direction:column;gap:.25rem;align-items:flex-start;min-height:9rem;justify-content:flex-end;border-bottom:4px solid var(--ink);padding:.4rem 0;margin:.6rem 0}.pile .blk{min-width:11rem;text-align:left}
+.md-typeset .tryspark{border-top:4px solid var(--ink);margin:1.6rem 0;padding-top:.6rem}

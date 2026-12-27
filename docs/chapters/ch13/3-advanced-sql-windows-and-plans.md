@@ -43,6 +43,8 @@ And the parameters. The hostile value matched no country: zero rows, and our cus
 
 `SqlWindows`: the window functions of Chapter 12, in SQL. OVER, PARTITION BY and ORDER BY define the window. `rank` per year, by revenue, and QUALIFY keeps the top three. Monthly revenue: a running total for the year, using a frame from unbounded preceding to the current row; lag for the change from the previous month; and the month’s share of the year, dividing by a sum over the whole year’s window. `NTILE(4)` splits customers into four equal groups by spend. And a named WINDOW clause: define the window once, and reuse it with OVER w.
 
+{{spark 13/SparkSql | A CTE, a rank and `QUALIFY`, in the SQL of Spark. Change `RANK` to `DENSE_RANK`, or change the amounts so that two customers have the same total.}}
+
 {{output 13-031}}
 
 The UK, Germany and France are the top three in both years.

@@ -47,12 +47,19 @@ def code(arg):
     ls = lines(path); whole = a == 1 and b >= len([x for x in ls if x]) - 1
     kind = lab(path); S["used"].add(path)
     body = "".join(f'<span class="l" data-n="{n}">{ls[n-1]}\n</span>' for n in range(a, min(b, len(ls)) + 1))
-    shown = re.sub(r"\.scala\.txt$", ".scala", path.split("/", 1)[1])
+    shown = re.sub(r"\.scala\.txt$", ".scala", path.split("/", 1)[1]) if not path.startswith("spark/") else path.split("/")[-1]
     btn = {"run": '<button type="button" data-act="run">Run this program</button>', "sql": '<button type="button" data-act="sql">Try it in the SQL box</button>'}.get(kind, "")
     db = f' data-db="{S["sqlruns"][path]}"' if kind == "sql" else ""
     where = "" if whole else f'<span class="span">lines {a} to {b}</span>'
     return (f'<figure class="code" data-path="{esc(path)}"{db} data-from="{a}" data-to="{b}"><figcaption><span class="path">{esc(shown)}</span>{where}'
             f'<button type="button" class="copy" data-act="copy">Copy</button></figcaption><pre tabindex="0" style="--w:{len(str(b))}"><code>{body}</code></pre>' + (f'<div class="acts">{btn}</div>' if btn else "") + "</figure>")
+
+
+def spark(arg):
+    """A small Spark program that the reader can run on the page, with what it printed."""
+    where, text = (x.strip() for x in arg.split("|", 1)); n = len((CODE / f"spark/{where}.scala").read_text(encoding="utf-8").splitlines())
+    return (f'<section class="tryspark"><p><strong>Run Spark on this page.</strong> {inline(text)}</p>{code(f"spark/{where}.scala 1-{n}")}{output("spark-" + where.split("/")[1])}'
+            '<p class="small">This is real Spark, on a free server of the Scala Center. The first start can take 20 to 30 seconds. After that, change the program and run it again.</p></section>')
 
 
 def output(arg):
@@ -251,7 +258,7 @@ def sqlbox_(arg):
     return f'<section class="sqlbox one" data-db="{db.strip()}" data-sql="{esc(q, True)}"><h3>Try it yourself</h3><noscript>This part needs JavaScript.</noscript></section>'
 
 
-MARK = re.compile(r"^\{\{(code|output|diagram|picture|lessons|quiz|ask|exercise|sim|sqlbox|words|contents|taskflow|glossary|graph)(?: (.*?))?\}\}$", re.M)
+MARK = re.compile(r"^\{\{(code|output|spark|diagram|picture|lessons|quiz|ask|exercise|sim|sqlbox|words|contents|taskflow|glossary|graph)(?: (.*?))?\}\}$", re.M)
 
 
 def tidy(md, n):
@@ -273,7 +280,7 @@ def on_page_markdown(md, page, config, files):
 
     def one(m):
         kind, arg = m[1], m[2] or ""
-        h = {"code": lambda: code(arg), "output": lambda: output(arg), "diagram": lambda: diagram(arg), "picture": lambda: picture(arg, up), "lessons": lambda: lessons(n, up), "quiz": lambda: quiz(n), "ask": lambda: ask(arg), "exercise": lambda: exercise(arg),
+        h = {"code": lambda: code(arg), "spark": lambda: spark(arg), "output": lambda: output(arg), "diagram": lambda: diagram(arg), "picture": lambda: picture(arg, up), "lessons": lambda: lessons(n, up), "quiz": lambda: quiz(n), "ask": lambda: ask(arg), "exercise": lambda: exercise(arg),
              "sim": lambda: f'<section class="sim" data-sim="{arg}"><noscript>This part needs JavaScript.</noscript></section>', "sqlbox": lambda: sqlbox_(arg),
              "words": lambda: words_of(n), "contents": lambda: contents(up), "taskflow": taskflow, "glossary": glossary, "graph": lambda: graph(up)}[kind]()
         page.slots.append(h)

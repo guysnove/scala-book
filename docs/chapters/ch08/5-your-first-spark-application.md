@@ -25,6 +25,8 @@ The master comes from the command line: `local[1]` or `local[2]`, that is, one o
 
 Chapter 10 covers DataFrames properly; for now, read it like a description of the data. How many partitions did Spark split the input into? Then the calculation: `groupBy` category, sum the amounts and count the rows, ordered by category. One line; no loops, no threads, no network code. And collect, an action: run the job, and bring the six result rows back to the driver to print. Only six rows: always collect small results only.
 
+{{spark 08/FirstSpark | Two numbers from a small table: how many sales, and how much money, for each category. Change the category of a sale, or add one, and run it again.}}
+
 {{output 08-036}}
 
 There are three input partitions, because Spark splits the 260 megabytes into chunks of about 128 megabytes, just like HDFS blocks. The totals match the single machine program exactly: same data, same answer. And the time: about 16 and a half seconds, with one task slot.

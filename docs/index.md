@@ -41,7 +41,7 @@ object Hello {
 - **Stuck?** Look at the [common questions](questions.md), such as “What does this error mean?”
 - **Take the quiz** at the end of each chapter. [Your review](review.md) then shows which questions to repeat.
 
-Spark programs need a real computer, because Spark is large. For those, the lessons show the real results, and you can run the same code on your own machine.
+Small Spark programs run on the page too. The first start takes 20 to 30 seconds, because Spark is large. The big Spark programs need your own computer. For those, the lessons show the real results.
 
 ## Chapters { #chapters }
 

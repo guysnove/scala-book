@@ -73,6 +73,8 @@ Spark’s CSV and JSON readers have three modes for lines that don’t fit the s
 
 PERMISSIVE: we add a column called `_corrupt_record` to the schema, and name it in the options. Spark puts the raw text of any line that failed to parse into it. And we cache the result: Spark refuses to filter raw files on the corrupt column alone, and caching makes every column parsed once. DROPMALFORMED, counted twice: once directly, and once after caching. The output below shows why. And FAILFAST, inside a try, with collect. We print the root cause of the failure.
 
+{{spark 11/BadLines | Five lines, and four of them have a problem. Compare what the two modes give you. Then add the mode `FAILFAST` to the last read, and see how the job stops.}}
+
 {{output 11-014}}
 
 PERMISSIVE: all 3004 lines, three of them corrupt. And for each, the raw line, exactly as it was in the file: abc in the quantity, the short line, and the impossible date. That’s what you put in quarantine. Notice the NA line isn’t corrupt: a missing value is not a malformed line. DROPMALFORMED, a real surprise: count says 3,004. Nothing dropped! `count` needs no columns, so Spark didn’t parse the columns at all, and never noticed they were bad.

@@ -82,3 +82,5 @@ Utilization: about 220 metabolic claims per thousand member months in the North,
 {{output 14-049}}
 
 And the history test. Paid by plan as it was: gold 33.3 million. By today’s plan: 38.4 million: 5.1 million more. Bronze and silver lose the same amount. Members moved into gold over time, so attributing old claims to their current plan overstates gold’s costs and understates the others’. A type 1 plan column would silently give the second answer. The type 2 dimension gives the right one, with a plain join.
+
+{{spark 14/WhichPlan | One member, two plans, two claims. The first answer uses the plan of the service date. The second uses the plan of today.}}

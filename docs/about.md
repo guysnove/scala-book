@@ -22,7 +22,7 @@ All shops, banks, members, claims and payments are made up. The book contains no
 
 Programs that use only Scala run on the page. Your browser sends the program to [Scastie](https://scastie.scala-lang.org), the free Scala playground of the Scala Center, which compiles and runs it and sends the result back. So do not put anything private into a program here. A program is stopped after about 30 seconds.
 
-SQL questions run in a small database inside this page. Spark, Kafka, Airflow and Databricks need a real computer or a cloud account. For those, copy the code and follow the lesson.
+SQL questions run in a small database inside this page. Small Spark programs run on the page too, on the same free server as the Scala programs, with Spark 4.2.1. That server gives a program 30 seconds and 1 GB of memory, so the large programs of this book, and everything with Delta Lake, Kafka, Airflow or Databricks, need your own computer or a cloud account. For those, the lessons show what they really printed, and you can copy the code.
 
 ## Versions
 

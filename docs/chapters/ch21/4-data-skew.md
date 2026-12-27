@@ -17,6 +17,8 @@ A stage isn’t finished until its last task is, so a stage is as slow as its sl
 
 The classic repair is called salting. Our join key is `provider_id`, and P00001 has over a million claims, all destined for one task. We add a salt: a random number from zero to seven on every claim. The join key becomes `provider_id` and salt, so the hot provider’s claims split into eight groups of about 130,000, which hash to different partitions. The other side must match every salt, so each provider row is copied eight times, once per salt. The small side grows eightfold, the hot key’s work is spread over eight tasks, and the join result is exactly the same.
 
+{{spark 21/Skew | The program asks each partition how many rows it holds, before and after salting. Change the 8 to 2 or 32, and compare the largest partitions.}}
+
 {{code 21/skew/src/main/scala/perf/Skew.scala 10-39}}
 
 `salted` takes both sides and the number of salts. Claims get a salt column: rand, with a fixed seed, times n, cast to an integer. Providers get one row per salt, by exploding a sequence from zero to n minus one. Then join on `provider_id` and salt, and drop the salt. To see the problem first, plain switches off adaptive query execution, which re-plans queries at run time, and sets the automatic broadcast threshold to minus one, as if providers were too big to broadcast. That’s the situation with a large dimension table, millions of rows.

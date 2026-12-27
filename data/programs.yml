@@ -76,3 +76,15 @@
 - 06/advanced-scala/src/main/scala/ParallelSpeed.scala
 - 06/advanced-scala/src/main/scala/ThreadSafety.scala
 - 06/advanced-scala/src/main/scala/Variance.scala
+- spark/08/FirstSpark.scala
+- spark/09/Lazy.scala
+- spark/10/ThreeApis.scala
+- spark/11/BadLines.scala
+- spark/12/Joins.scala
+- spark/12/LatestVersion.scala
+- spark/13/SparkSql.scala
+- spark/14/WhichPlan.scala
+- spark/21/Skew.scala
+- spark/22/Plans.scala
+- spark/23/LateEvents.scala
+- spark/25/TestAFunction.scala

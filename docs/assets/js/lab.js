@@ -33,8 +33,16 @@
   const API = "https://scastie.scala-lang.org/api/", MAX = 40000;
   const lit = s => '"' + s.replace(/[\\"$\u007f-\uffff]/g, c => c === "$" ? "$" : c === "\\" || c === '"' ? "\\" + c : "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")).replace(/\n/g, "\\n").replace(/\t/g, "\\t") + '"';
   const mainOf = t => { const p = (t.match(/^\s*package\s+([\w.]+)/m) || [])[1], all = [...t.matchAll(/^[ \t]*(?:private\s+)?object\s+(\w+)([^\n]*)/gm)]; for (const [i, m] of all.entries()) { const body = t.slice(m.index, i + 1 < all.length ? all[i + 1].index : t.length); if (/\bextends\s+App\b/.test(m[2]) || /\bdef\s+main\s*\(/.test(body)) return (p ? p + "." : "") + m[1]; } return ""; };
+  /* Spark needs a library, no web page of its own, and silence in its log. Everything else is the same as for plain Scala. */
+  const isSpark = t => /\borg\.apache\.spark\b/.test(t);
+  const SPARK_START = `    val quiet = java.nio.file.Files.createTempFile("log4j2", ".properties")
+    java.nio.file.Files.write(quiet, "rootLogger.level = off\\nrootLogger.appenderRef.a.ref = a\\nappender.a.type = Console\\nappender.a.name = a\\nappender.a.target = SYSTEM_ERR\\nappender.a.layout.type = PatternLayout\\n".getBytes("UTF-8"))
+    List("log4j2.configurationFile" -> quiet.toString, "spark.ui.enabled" -> "false", "spark.sql.shuffle.partitions" -> "2", "spark.driver.host" -> "127.0.0.1", "spark.driver.bindAddress" -> "127.0.0.1", "spark.sql.session.timeZone" -> "UTC").foreach { case (k, v) => System.setProperty(k, v) }
+`, SPARK_END = `
+    org.apache.spark.sql.SparkSession.getDefaultSession.foreach(_.stop())`;
+  const NOISE = /^(\[?(info|warn|error)\]? .*|\d\d\/\d\d\/\d\d \d\d:\d\d:\d\d (INFO|WARN|ERROR) .*|WARNING: .*|Using Spark's default log4j.*|SLF4J.*)$/;
   function wrapUp(code, jobs) {
-    const go = jobs.map((j, i) => `    __run(${i}, List[String](${(j.type || []).map(lit).join(", ")})) { ${j.call} }`).join("\n");
+    const sp = isSpark(code), go = (sp ? SPARK_START : "") + jobs.map((j, i) => `    __run(${i}, List[String](${(j.type || []).map(lit).join(", ")})) { ${j.call} }`).join("\n") + (sp ? SPARK_END : "");
     return code.replace(/\s*$/, "\n") + `
 object BookRun {
   private class NeedInput extends RuntimeException
@@ -61,11 +69,11 @@ ${go}
 `;
   }
   async function scastie(code) {
-    const post = await fetch(API + "run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ SbtInputs: { isWorksheetMode: false, code, target: { Scala2: { scalaVersion: "2.13.18" } }, libraries: [], librariesFromList: [], sbtConfigExtra: 'scalacOptions ++= Seq("-deprecation", "-encoding", "UTF-8", "-feature")\nCompile / run / mainClass := Some("BookRun")', sbtConfigSaved: null, sbtPluginsConfigExtra: "", sbtPluginsConfigSaved: null, isShowingInUserProfile: false, forked: null } }) });
+    const post = await fetch(API + "run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ SbtInputs: { isWorksheetMode: false, code, target: { Scala2: { scalaVersion: "2.13.18" } }, libraries: [], librariesFromList: [], sbtConfigExtra: (isSpark(code) ? 'libraryDependencies += "org.apache.spark" %% "spark-sql" % "4.2.1"\n' : "") + 'scalacOptions ++= Seq("-deprecation", "-encoding", "UTF-8", "-feature")\nCompile / run / mainClass := Some("BookRun")', sbtConfigSaved: null, sbtPluginsConfigExtra: "", sbtPluginsConfigSaved: null, isShowingInUserProfile: false, forked: null } }) });
     if (!post.ok) throw new Error("busy"); const { base64UUID: key } = await post.json();
     return new Promise((ok, no) => {
       const es = new EventSource(API + "progress-sse/" + key), out = [], problems = [], seen = new Set(); let build = "";
-      const end = x => { clearTimeout(t); es.close(); x instanceof Error ? no(x) : ok(x); }, t = setTimeout(() => end(new Error("slow")), 60000);
+      const end = x => { clearTimeout(t); es.close(); x instanceof Error ? no(x) : ok(x); }, t = setTimeout(() => end(new Error("slow")), isSpark(code) ? 120000 : 60000);
       es.onmessage = e => {
         const d = JSON.parse(e.data); if (seen.has(d.id)) return; seen.add(d.id);
         if (d.userOutput) out.push([d.id, d.userOutput.line]);
@@ -77,12 +85,12 @@ ${go}
     });
   }
   /* files: { name: text }. jobs: [{ call, type }]. The answer has one text for each job. */
-  async function runScala(files, jobs) {
+  async function runScala(files, jobs, note = () => {}) {
     const names = Object.keys(files); let code = "", start = [], at = 1; names.forEach(f => { start.push([at, f]); const t = files[f].replace(/\s*$/, "\n"); code += t; at += t.split("\n").length - 1; });
-    let r; try { r = await scastie(wrapUp(code, jobs)); } catch (e) { throw new Error(e.message === "slow" ? "The program ran for too long, so it was stopped. It may have a loop that never ends." : "The Scala service did not answer. Check your connection and try again in a minute. You can also copy the program and run it at scastie.scala-lang.org."); }
+    const sp = isSpark(code), full = wrapUp(code, jobs); let r; try { r = await scastie(full); if (sp && r.timeout && !r.problems.some(p => p.error)) { note("The first start took too long. Starting once more…"); r = await scastie(full); } } catch (e) { throw new Error(e.message === "slow" ? "The program ran for too long, so it was stopped. It may have a loop that never ends." : "The Scala service did not answer. Check your connection and try again in a minute. You can also copy the program and run it at scastie.scala-lang.org."); }
     r.problems.forEach(p => { p.own = p.line < at; if (p.own && names.length > 1) { const [s, f] = start.filter(x => x[0] <= p.line).pop() || [1, names[0]]; p.line -= s - 1; p.file = f; } else p.file = ""; });
-    const errs = r.problems.filter(p => p.error); if (r.timeout && !errs.length) throw new Error("The program ran for more than 30 seconds, so it was stopped. It probably has a loop that never ends. Look at the condition of each loop: what makes it become false?");
-    const parts = {}; r.text.split("\u0006").slice(1).forEach(x => { const i = x.indexOf("\u0007"); parts[+x.slice(0, i)] = x.slice(i + 1).replace(/^\n/, "").replace(/\n+$/, "").replace(/\u0002\n+/g, "\u0002\n"); });
+    const errs = r.problems.filter(p => p.error); if (r.timeout && !errs.length) throw new Error(sp ? "Spark needed more than 30 seconds, so the free server stopped it. This happens when the server is busy. Try again in a minute. If it happens again, use less data, or run the program on your own computer." : "The program ran for more than 30 seconds, so it was stopped. It probably has a loop that never ends. Look at the condition of each loop: what makes it become false?");
+    if (sp) r.text = r.text.split("\n").filter(l => !NOISE.test(l)).join("\n"); const parts = {}; r.text.split("\u0006").slice(1).forEach(x => { const i = x.indexOf("\u0007"); parts[+x.slice(0, i)] = x.slice(i + 1).replace(/^\n/, "").replace(/\n+$/, "").replace(/\u0002\n+/g, "\u0002\n"); });
     return { problems: r.problems, texts: jobs.map((_, i) => (parts[i] || "").slice(0, MAX)), build: r.build };
   }
   const HELP = [[/^not found: (value|type) /, "Scala does not know this name. Check the spelling and the capital letters. Was it created before this line, and inside the same curly brackets?"], [/^type mismatch/, "The value has a different type from the one that is needed here. “found” is what you gave, “required” is what Scala needs."], [/^reassignment to val/, "A val never changes. Use var if the value really must change."], [/is not a member of/, "This type has nothing with that name. Check the spelling, or look at what type the value has."], [/expected but/, "A sign is missing, or there is one too many. Count the brackets on this line and the line above."], [/unclosed string literal/, "A text was opened with a quote but not closed on the same line."], [/^match may not be exhaustive/, "One of the possible cases is missing. It is only a warning, so the program still runs."], [/^not enough arguments/, "The method needs more values than you gave it."], [/^too many arguments/, "You gave the method more values than it takes."], [/^overloaded method/, "The method exists, but not for values of these types."], [/^missing argument list/, "This is a method. Call it with round brackets and its values."], [/is already defined as/, "There is already something with this name here."]];
@@ -102,8 +110,8 @@ ${go}
     async function go() {
       const t = ++tick, main = mainOf(files[ed.cur]) || Object.values(files).map(mainOf).find(Boolean); probs.replaceChildren(); ed.mark({});
       if (!main) { con.replaceChildren(el("span", "boom", "There is no main method here, so Scala does not know where to start. A program needs an object with def main(args: Array[String]): Unit.")); return; }
-      run.disabled = true; if (!answers.length) con.replaceChildren(el("span", "hint", "Running. This usually takes a few seconds."));
-      let r; try { r = await runScala(files, [{ call: `${main}.main(Array[String](${(o.args || []).map(lit).join(", ")}))`, type: answers }]); } catch (e) { con.replaceChildren(el("span", "boom", e.message)); } run.disabled = false; if (!r || t !== tick) return;
+      run.disabled = true; if (!answers.length) con.replaceChildren(el("span", "hint", Object.values(files).some(isSpark) ? "Spark is starting. The first time can take 20 to 30 seconds." : "Running. This usually takes a few seconds."));
+      let r; try { r = await runScala(files, [{ call: `${main}.main(Array[String](${(o.args || []).map(lit).join(", ")}))`, type: answers }], x => con.replaceChildren(el("span", "hint", x))); } catch (e) { con.replaceChildren(el("span", "boom", e.message)); } run.disabled = false; if (!r || t !== tick) return;
       const errs = r.problems.filter(p => p.error), warns = r.problems.filter(p => !p.error && p.own);
       if (errs.length) { if (errs[0].file && errs[0].file !== ed.cur) ed.show(errs[0].file); con.replaceChildren(el("span", "hint", "The program did not run, because the compiler found a mistake. Fix the first one, then run it again.")); ed.mark({ err: errs.filter(p => !p.file || p.file === ed.cur).map(p => p.line) }); probs.append(problems(errs)); return; }
       if (warns.length) probs.append(problems(warns, "warn")); const text = r.texts[0], needs = text.includes("\u0005"); screen(con, text);

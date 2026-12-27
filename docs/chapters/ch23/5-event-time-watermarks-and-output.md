@@ -30,6 +30,8 @@ Events older than the watermark may be dropped; windows that end before it are f
 
 To see output modes precisely, we use a memory stream, a test source we feed by hand, so every batch is deterministic. The aggregation: a ten minute watermark, five minute windows, count and total per category. The same aggregation is started three times, in append, update and complete mode, each with `foreachBatch`, which records exactly what the mode emits for each micro batch.
 
+{{spark 23/LateEvents | A small stream in memory, without Kafka. Events arrive one at a time, and a window is printed only when it is final. The last event, from 10:04, is too late, so its 100 is not counted.}}
+
 {{output 23-027}}
 
 Batch 1: events at 10:01 and 10:03. Append emits nothing: it only emits a window once it’s final. Update emits the window as it is now: two events, 30. Complete emits the whole result table. The watermark: 9:53, the latest event minus ten minutes. Batch 2: 10:07, and a late 10:02. Late, but within ten minutes of the latest event, so it counts: the 10:00 window now has three events. Update emits both windows that changed. Batch 3: 10:21. The watermark jumps to 10:11, so the 10:00 and 10:05 windows are final: append emits them now, once and for all.

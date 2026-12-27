@@ -31,6 +31,8 @@ All column expressions. It’s a def, so every run builds a fresh query; otherwi
 
 The typed Dataset version: a filter lambda on Sale objects, `joinWith`, a map to region and revenue, and `groupByKey` with `reduceGroups`. Fully type checked. The Dataset with column expressions: still a `Dataset[Sale]`, but the work is done with columns. To measure, the program runs every version once to warm up, so the Java JIT compiler and the operating system’s file cache are ready. Then three timed runs each, the shuffle bytes from a listener, and a check that every version returns the same answer.
 
+{{spark 10/ThreeApis | The same question with an RDD, a DataFrame and a Dataset. Change `quantity` to `quantty` in part 2 and run it. Then do the same in part 3. Which mistake does the compiler find?}}
+
 ## Results with CSV
 
 {{output 10-054}}

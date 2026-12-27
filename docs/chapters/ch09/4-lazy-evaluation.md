@@ -22,6 +22,8 @@ Every operation in Spark is one of two kinds. Transformations, like filter, sele
 
 This is called lazy evaluation. Spark doesn’t do anything until an action asks for a result. Then it looks at all the steps together, and plans them as a whole. Think of a restaurant. The waiter doesn’t run to the kitchen after each dish you name. They write down the whole order first, so the chef can plan: start the slow dish first, use one pan for two things, skip the side you canceled. Because Spark sees the whole plan, it can skip columns you never use, filter before it reads more than it needs, and combine steps into one pass over the data.
 
+{{spark 09/Lazy | The program counts how many rows Spark really looks at. `map` and `filter` look at none. Each action looks at all 12 again, until the result is kept with `cache`.}}
+
 ## Count the jobs
 
 {{code 09/spark-internals/src/main/scala/internals/Lazy.scala 1-31}}

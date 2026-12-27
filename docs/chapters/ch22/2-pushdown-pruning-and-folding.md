@@ -17,6 +17,8 @@ Catalyst’s rules, one at a time. First, the filter `amount > 10 * 100 AND true
 
 Folding. In the analyzed plan: `amount > cast(10 * 100)`, and `true`. In the optimized plan: `amount > 1000`, and `isnotnull`. The multiplication was done once, at planning time, instead of 3 million times, and the true disappeared. Pushdown. As written, the filter sits above the join. After optimization, the region condition is on the providers scan’s data filters, and the service date condition on the claims scan, both before the join. Pruning: the group by’s scan reads exactly two columns, amount and category, out of nine. You didn’t ask for any of this; Catalyst does it to every query.
 
+{{spark 22/Plans | Print the plan that you wrote and the plan that Catalyst made of it. In the last plan, the filter on the date is hidden in a UDF.}}
+
 ## Skip parts of a file
 
 {{diagram 22-012}}

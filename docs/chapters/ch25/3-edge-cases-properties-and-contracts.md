@@ -11,6 +11,8 @@ lesson: 3
 
 The latest function: one row per claim. A window per `claim_id`, ordered by version descending, then `updated_at` descending, then source file descending; keep row number 1. Why three columns? Version alone isn’t a total order: two rows can have the same version. Then row number picks one of them, and which one depends on how Spark happened to partition the data that day. That was a real kind of bug, filed here as BUG-17: the same input, a different answer on a different run. And gold: claims and paid amount per member per month; only paid claims count toward paid.
 
+{{spark 25/TestAFunction | Four small tests for one function. Remove `col("updated").desc` from the function and run them again. Does a test notice?}}
+
 ## A test with the name of a bug
 
 {{code 25/claims-pipeline/src/test/scala/pipe/TransformSpec.scala 61-90}}

@@ -46,6 +46,8 @@ For the claims of member 8 in date order: the running total grows row by row, an
 
 And the latest record: one row per claim. Claim 1, version 2. Claim 5, version 3, VOID. Claim 11, version 3, PAID. But claim 97: version 2, with its negative amount. The latest record isn’t necessarily a valid one. In the project, we validate first, then choose the latest valid version.
 
+{{spark 12/LatestVersion | `lag` looks one row back, and `row_number` finds the latest version. Add a version 3 for claim `C1`.}}
+
 ## Rows are not days
 
 {{code 12/spark-transform/src/main/scala/claims/RollingWindows.scala 1-26}}

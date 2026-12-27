@@ -19,6 +19,8 @@ Two joins that don’t add columns at all. A left semi join keeps the left rows 
 
 The same tables in code, and a loop over six join types: inner, left, right, full, left semi and left anti. A trap: duplicate keys. If member M1 has two plans, a claim for M1 matches twice. Another trap: null keys. Does a null member match a null member? Then real data: system A’s claims, left joined to members, and to providers with a broadcast hint, because the providers table is tiny. An anti join to find claim versions with an unknown member, and a semi join to count members who have at least one claim.
 
+{{spark 12/Joins | Four claims and three members, joined in five ways. Give member `M1` a second plan, and count the rows again.}}
+
 {{output 12-025}}
 
 The results match the experiment. Inner: two rows. Left: four, with nulls for member M9 and the missing member. Right: every member, with a null claim for member M3. Full: five rows.
