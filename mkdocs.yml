@@ -274,6 +274,30 @@ nav:
               - "Case study: alerts nobody acted on": chapters/ch19/8-case-study-alerts-nobody-acted-on.md
               - "Practice": chapters/ch19/practice.md
               - "Quiz and summary": chapters/ch19/quiz.md
+          - "20. A Reusable Data Engineering Framework":
+              - chapters/ch20/index.md
+              - "Design principles and architecture": chapters/ch20/1-design-principles-and-architecture.md
+              - "Pipelines as configuration": chapters/ch20/2-pipelines-as-configuration.md
+              - "Reusable components": chapters/ch20/3-reusable-components.md
+              - "Running it, and failing safely": chapters/ch20/4-running-it-and-failing-safely.md
+              - "Tests, documents and trade-offs": chapters/ch20/5-tests-documents-and-trade-offs.md
+              - "Case study: two systems, two units": chapters/ch20/6-case-study-two-systems-two-units.md
+              - "Practice": chapters/ch20/practice.md
+              - "Quiz and summary": chapters/ch20/quiz.md
+      - "Performance and streaming":
+          - "21. Partitions, Shuffles and Skew":
+              - chapters/ch21/index.md
+              - "How Spark runs your code": chapters/ch21/1-how-spark-runs-your-code.md
+              - "Partitions and parallel work": chapters/ch21/2-partitions-and-parallel-work.md
+              - "Shuffles": chapters/ch21/3-shuffles.md
+              - "Data skew": chapters/ch21/4-data-skew.md
+              - "Spilling to disk": chapters/ch21/5-spilling-to-disk.md
+              - "File layout and pruning": chapters/ch21/6-file-layout-and-pruning.md
+              - "Finding the slow stage": chapters/ch21/7-finding-the-slow-stage.md
+              - "Project: fix a skewed pipeline": chapters/ch21/8-project-fix-a-skewed-pipeline.md
+              - "Case study: 60 TB at Facebook": chapters/ch21/9-case-study-60-tb-at-facebook.md
+              - "Practice": chapters/ch21/practice.md
+              - "Quiz and summary": chapters/ch21/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

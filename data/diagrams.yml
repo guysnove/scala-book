@@ -730,3 +730,93 @@
   - r>p
   - p>e
   - q>e
+20-004:
+  chain:
+  - Read|only new data
+  - Map|columns and types
+  - Transform|your modules, in order
+  - Validate|good rows go on, bad rows to quarantine|hot
+  - Write|safe to repeat
+  - Reconcile|every row is counted
+  - Commit|save the progress, last|good
+  - Audit|a record and log lines
+21-002:
+  chain:
+  - Action|collect, count, a write
+  - Job|one for each action, sometimes more
+  - Stages|cut at every shuffle|hot
+  - Tasks|one for each partition
+  - Cores|one task at a time on each
+21-013:
+  alt: 'Narrow: partition 0 of the input goes only to partition 0 of the output, and so on. Wide: every input partition sends rows to every key group, so the arrows cross. That is a shuffle.'
+  rows:
+  - - a0|partition 0||good
+    - a1|partition 1||good
+    - a2|partition 2||good
+    - '-'
+    - b0|partition 0||hot
+    - b1|partition 1||hot
+    - b2|partition 2||hot
+  - - c0|partition 0||good
+    - c1|partition 1||good
+    - c2|partition 2||good
+    - '-'
+    - d0|key group 0||hot
+    - d1|key group 1||hot
+    - d2|key group 2||hot
+  - - '-'
+    - n|Narrow|filter, select, withColumn
+    - '-'
+    - '-'
+    - '-'
+    - w|Wide|groupBy, join, orderBy
+    - '-'
+  edges:
+  - a0>c0
+  - a1>c1
+  - a2>c2
+  - b0>d0
+  - b0>d1
+  - b0>d2
+  - b1>d0
+  - b1>d1
+  - b1>d2
+  - b2>d0
+  - b2>d1
+  - b2>d2
+  width: 118
+  gap: 16
+21-017:
+  chain:
+  - Map task|calculate, and add up first
+  - Shuffle write|sort by target, save one file on the local disk|hot
+  - Shuffle read|every reduce task fetches its block from every file
+  - Reduce task|merge, and finish
+21-024:
+  alt: The claims of P00001 get a random salt from 0 to 7. So one key with 1,051,251 claims becomes eight keys with about 131,000 claims each, which go to different partitions. The row of the provider is copied eight times, once for each salt, so that every claim finds its partner.
+  rows:
+  - - a|P00001|1,051,251 claims, one task|bad
+  - - b|P00001, salt 0|about 131,000|good
+    - c|P00001, salt 1|about 131,000|good
+    - d|…|
+    - e|P00001, salt 7|about 131,000|good
+  - - f|providers|the row of P00001, copied 8 times, once for each salt
+  edges:
+  - a>b
+  - a>c
+  - a>d
+  - a>e
+  - f>b
+  - f>c
+  - f>d
+  - f>e
+21-037:
+  alt: The folder claims_by_month has one folder for each month, from service_month=2025-01 to service_month=2026-10. A query with the filter service_month = 2026-10 opens only the last folder and skips the other 21.
+  rows:
+  - - q|WHERE service_month = '2026-10'||hot
+  - - a|service_month=2025-01|skipped|soft
+    - b|service_month=2025-02|skipped|soft
+    - c|… 19 more|skipped|soft
+    - d|service_month=2026-10|1 file is read|good
+  edges:
+  - q>d

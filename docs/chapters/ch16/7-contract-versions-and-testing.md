@@ -49,7 +49,7 @@ The framework itself is code, and code needs tests. `ValidatorSpec` uses `ScalaT
 
 {{output 16-049}}
 
-Three tests, all passed, in seconds, with no real data. In a team, these run in continuous integration on every change, together with `ContractCheck` whenever a contract file changes. Chapter 21 builds that pipeline.
+Three tests, all passed, in seconds, with no real data. In a team, these run in continuous integration on every change, together with `ContractCheck` whenever a contract file changes. Chapter 28 builds that pipeline.
 
 ## The tool landscape
 

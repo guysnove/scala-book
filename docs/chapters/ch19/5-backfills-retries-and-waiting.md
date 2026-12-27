@@ -19,6 +19,8 @@ A backfill creates runs for a range of past logical dates and runs them like sch
 
 The same test showed something else: by default, a backfill runs several dates at once. Two of our Spark jobs started together, collided on the embedded metastore, and a validate task failed twice. That’s why the DAG now uses the pool `spark_jobs`, and why `--max-active-runs` is 1. Concurrency limits are part of a workflow’s design, not an afterthought.
 
+{{output 19-028}}
+
 The backfill command’s log: it created a run for each logical date, here the last two, 5 and 6 November, all belonging to backfill 1.
 
 {{output 19-029}}

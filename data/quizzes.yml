@@ -1690,3 +1690,181 @@
   read:
   - 3-airflow-and-schedules.md
   - Airflow and schedules
+20:
+- question: In this framework, what is configuration and what is code?
+  options:
+  - what to load, map, validate and write is config; how is code
+  - everything is code
+  - everything is config
+  - only SQL is config
+  right: 0
+  why: New datasets need a new description, and not a new program.
+  read:
+  - 2-pipelines-as-configuration.md
+  - Pipelines as configuration
+- question: Why validate the whole specification before running?
+  options:
+  - Spark requires it
+  - it’s faster
+  - to save memory
+  - to find every configuration error before any dataset writes data
+  right: 3
+  why: A typing mistake is found in a second, before a single row was written.
+  read:
+  - 2-pipelines-as-configuration.md
+  - Pipelines as configuration
+- question: Where does the database password come from?
+  options:
+  - an environment variable filled from a secret store
+  - the README
+  - the environment JSON
+  - the pipeline JSON
+  right: 0
+  why: The file only says which secret is needed, never its value.
+  read:
+  - 2-pipelines-as-configuration.md
+  - Pipelines as configuration
+- question: Policies fails. What happens to payments, which depends on it?
+  options:
+  - it fails too
+  - the whole run is rolled back
+  - it runs anyway
+  - it is SKIPPED
+  right: 3
+  why: Payments would look up policies that aren’t up to date.
+  read:
+  - 4-running-it-and-failing-safely.md
+  - Running it, and failing safely
+- question: Why is the watermark committed only after the write?
+  options:
+  - to save storage
+  - Delta requires it
+  - for speed
+  - so a failed run re-reads the same input next time
+  right: 3
+  why: If the write fails, the old watermark is still there.
+  read:
+  - 1-design-principles-and-architecture.md
+  - Design principles and architecture
+- question: Reprocessing payments inserted 0 and updated 0. Why?
+  options:
+  - the files were skipped
+  - it failed
+  - Delta was read-only
+  - 'the merge compares row hashes: identical input changes nothing'
+  right: 3
+  why: The hash of every row was the same as before.
+  read:
+  - 4-running-it-and-failing-safely.md
+  - Running it, and failing safely
+- question: How did the masking transform get into the pipeline?
+  options:
+  - by editing the framework
+  - a SQL view
+  - a class implementing Transform, named in the spec
+  - a fork
+  right: 2
+  why: The framework loads the class by its name, so nobody has to change the framework.
+  read:
+  - 5-tests-documents-and-trade-offs.md
+  - Tests, documents and trade-offs
+- question: What does an ADR record?
+  options:
+  - run logs
+  - the data catalog
+  - 'one decision: its context, the decision, and its consequences'
+  - test results
+  right: 2
+  why: In two years, someone will ask why. The answer is in the ADR.
+  read:
+  - 1-design-principles-and-architecture.md
+  - Design principles and architecture
+21:
+- question: A stage has 12 tasks and the machine has 2 cores. How do they run?
+  options:
+  - 'in waves: 2 at a time'
+  - Spark refuses to run
+  - all 12 at once
+  - one after another on one core
+  right: 0
+  why: Two cores can run two tasks at a time, so there are six rounds.
+  read:
+  - 7-finding-the-slow-stage.md
+  - Finding the slow stage
+- question: Which of these causes a shuffle?
+  options:
+  - select
+  - groupBy
+  - filter
+  - withColumn
+  right: 1
+  why: All rows with the same key must come together.
+  read:
+  - 3-shuffles.md
+  - Shuffles
+- question: Why did groupBy + sum shuffle 0.5 MB, but groupBy + collect_list 13 MB?
+  options:
+  - different shuffle partitions
+  - sum is a faster function
+  - 'partial aggregation: sums combine on the map side; a list keeps every value'
+  - collect_list disables the shuffle
+  right: 2
+  why: One sum per provider and task is small. A list still contains every value.
+  read:
+  - 3-shuffles.md
+  - Shuffles
+- question: You need fewer output files after a big filter. Which is cheaper?
+  options:
+  - orderBy
+  - repartition(n)
+  - cache
+  - coalesce(n)
+  right: 3
+  why: '`coalesce` joins neighboring partitions, without moving every row.'
+  read:
+  - 3-shuffles.md
+  - Shuffles
+- question: In the Spark UI, which pattern signals skew?
+  options:
+  - many skipped stages
+  - all tasks equally slow
+  - zero shuffle
+  - max records far above the median, quartiles close together
+  right: 3
+  why: The median is normal, and only one task is far larger.
+  read:
+  - 7-finding-the-slow-stage.md
+  - Finding the slow stage
+- question: Why did the broadcast join have no skew?
+  options:
+  - it used more memory
+  - it sorted the data
+  - AQE split it
+  - the big side wasn’t shuffled, so no partition gathered the hot key
+  right: 3
+  why: Each task joined its own claims, wherever they were.
+  read:
+  - 4-data-skew.md
+  - Data skew
+- question: With spark.memory.fraction = 0.05, what happened to the 1-partition sort?
+  options:
+  - it spilled ~90 MB to disk and finished
+  - it used the network
+  - nothing
+  - it failed with out of memory
+  right: 0
+  why: It got slower, but it did not fail.
+  read:
+  - 5-spilling-to-disk.md
+  - Spilling to disk
+- question: Filtering on service_month read 1 file instead of 12. Why?
+  options:
+  - a broadcast
+  - Parquet compression
+  - caching
+  - 'partition pruning: the data was partitioned by service_month'
+  right: 3
+  why: Spark only needed the folder of that month.
+  read:
+  - 6-file-layout-and-pruning.md
+  - File layout and pruning

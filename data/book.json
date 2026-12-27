@@ -841,11 +841,88 @@
  },
  "20": {
   "title": "A Reusable Data Engineering Framework",
-  "lessons": []
+  "lessons": [
+   [
+    "1-design-principles-and-architecture.md",
+    "Design principles and architecture",
+    6
+   ],
+   [
+    "2-pipelines-as-configuration.md",
+    "Pipelines as configuration",
+    6
+   ],
+   [
+    "3-reusable-components.md",
+    "Reusable components",
+    7
+   ],
+   [
+    "4-running-it-and-failing-safely.md",
+    "Running it, and failing safely",
+    6
+   ],
+   [
+    "5-tests-documents-and-trade-offs.md",
+    "Tests, documents and trade-offs",
+    5
+   ],
+   [
+    "6-case-study-two-systems-two-units.md",
+    "Case study: two systems, two units",
+    3
+   ]
+  ]
  },
  "21": {
   "title": "Partitions, Shuffles and Skew",
-  "lessons": []
+  "lessons": [
+   [
+    "1-how-spark-runs-your-code.md",
+    "How Spark runs your code",
+    5
+   ],
+   [
+    "2-partitions-and-parallel-work.md",
+    "Partitions and parallel work",
+    4
+   ],
+   [
+    "3-shuffles.md",
+    "Shuffles",
+    8
+   ],
+   [
+    "4-data-skew.md",
+    "Data skew",
+    8
+   ],
+   [
+    "5-spilling-to-disk.md",
+    "Spilling to disk",
+    3
+   ],
+   [
+    "6-file-layout-and-pruning.md",
+    "File layout and pruning",
+    4
+   ],
+   [
+    "7-finding-the-slow-stage.md",
+    "Finding the slow stage",
+    6
+   ],
+   [
+    "8-project-fix-a-skewed-pipeline.md",
+    "Project: fix a skewed pipeline",
+    5
+   ],
+   [
+    "9-case-study-60-tb-at-facebook.md",
+    "Case study: 60 TB at Facebook",
+    3
+   ]
+  ]
  },
  "22": {
   "title": "Query Plans and Performance",
