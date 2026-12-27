@@ -1,0 +1,45 @@
+---
+chapter: 30
+lesson: 2
+---
+
+# Bronze, silver and gold
+
+## The layers and their tables
+
+| Layer | Table | What it holds |
+|---|---|---|
+| bronze | claims_raw | every row as received, all text; source system, file, fingerprint, load day |
+| bronze | member_plans_raw | each day’s extract of the enrollment system, as received |
+| silver | claims | valid claims, latest version only (merged) |
+| silver | claims_history | every valid version of every claim |
+| silver | claims_quarantine | invalid rows, with every rule they broke |
+| silver | member_plans | plan history: valid from, valid to, current |
+| gold | member_month, paid_by_plan_month, ops_daily | reports: by member, by plan, and how each day went |
+| ops | file_log, run_log, health, alerts, stage_metrics | the platform’s own records |
+
+Bronze keeps everything as received, as text, with lineage: which system, which file, which fingerprint, which day. If anything goes wrong later, bronze is where we rebuild from. Silver holds clean data: the latest version of each valid claim; a new history table with every version; the quarantine of invalid rows, with their reasons; and members’ plans with their history. Gold holds the reports: per member, per plan, and an operations table, one row per day. And the ops schema keeps the platform’s own records, from Chapters 28 and 29, plus the new file log.
+
+## Keep every version of a claim
+
+{{code 30/claims-platform/src/main/scala/cloud/CloudPipeline.scala 51-65}}
+
+Silver’s merge keeps only the latest version of a claim. That’s what reports want, but it forgets. So after the merge, every valid version is also merged into a history table, matched on the claim, its version and its update time, and only inserted, never updated. A rerun inserts nothing new. That’s historical data management at its simplest: never overwrite what was true.
+
+## The enrollment system
+
+{{output 30-012}}
+
+The third source needs a system to extract from. A small tool plays the part of the enrollment system: it writes 20,000 synthetic member plans into the Azure SQL database, over JDBC, with the password from Databricks’ secret scope, never in the code. The database is on the free offer and was paused; it woke up on the first connection.
+
+## Keep every plan of a member
+
+{{code 30/claims-platform/src/main/scala/platform/Enrollment.scala 21-48}}
+
+The enrollment system only knows each member’s current plan. We keep the history ourselves, as a slowly changing dimension, type 2. Each day, we compare the extract with our open rows: a member we’ve never seen is NEW; a different plan is CHANGED. Then two statements. Close the open row of every changed member, ending the day before the change. And open a new row for every new or changed plan, valid until further notice. Nothing is ever deleted: on any date, we know which plan was valid.
+
+## The plan of the day of service
+
+{{code 30/claims-platform/src/main/scala/platform/Gold.scala 14-19}}
+
+And that’s what gold uses. Paid by plan by month prices each claim by the plan valid on its service date: a point-in-time join. Equality on the member, so Spark can use a hash join, and the date range as a condition. The plan table is small, so it’s broadcast to every task: no shuffle of the claims at all. Test 9 measures what that is worth.

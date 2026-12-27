@@ -345,6 +345,71 @@ nav:
               - "Case study: a limit nobody tested": chapters/ch25/7-case-study-a-limit-nobody-tested.md
               - "Practice": chapters/ch25/practice.md
               - "Quiz and summary": chapters/ch25/quiz.md
+          - "26. Azure Databricks and the Cloud":
+              - chapters/ch26/index.md
+              - "The cloud, and its costs": chapters/ch26/1-the-cloud-and-its-costs.md
+              - "Storage and secure access": chapters/ch26/2-storage-and-secure-access.md
+              - "Unity Catalog and environments": chapters/ch26/3-unity-catalog-and-environments.md
+              - "Compute, runtimes and the build": chapters/ch26/4-compute-runtimes-and-the-build.md
+              - "Deploying the Scala JAR": chapters/ch26/5-deploying-the-scala-jar.md
+              - "Tables, SQL and notebooks": chapters/ch26/6-tables-sql-and-notebooks.md
+              - "Azure SQL over JDBC": chapters/ch26/7-azure-sql-over-jdbc.md
+              - "Cloud performance and cost": chapters/ch26/8-cloud-performance-and-cost.md
+              - "Case study: a cloud misconfiguration": chapters/ch26/9-case-study-a-cloud-misconfiguration.md
+              - "Practice": chapters/ch26/practice.md
+              - "Quiz and summary": chapters/ch26/quiz.md
+          - "27. Governance and Security":
+              - chapters/ch27/index.md
+              - "Governance fundamentals": chapters/ch27/1-governance-fundamentals.md
+              - "Classification and privacy": chapters/ch27/2-classification-and-privacy.md
+              - "Governance as code": chapters/ch27/3-governance-as-code.md
+              - "Access control": chapters/ch27/4-access-control.md
+              - "Masking and de-identification": chapters/ch27/5-masking-and-de-identification.md
+              - "Metadata, scanning and lineage": chapters/ch27/6-metadata-scanning-and-lineage.md
+              - "Auditing, encryption and secrets": chapters/ch27/7-auditing-encryption-and-secrets.md
+              - "Retention, quality and compliance": chapters/ch27/8-retention-quality-and-compliance.md
+              - "Case study: Anthem, 2015": chapters/ch27/9-case-study-anthem-2015.md
+              - "Practice": chapters/ch27/practice.md
+              - "Quiz and summary": chapters/ch27/quiz.md
+          - "28. CI/CD and Infrastructure as Code":
+              - chapters/ch28/index.md
+              - "From development to deployment": chapters/ch28/1-from-development-to-deployment.md
+              - "Build, test and publish": chapters/ch28/2-build-test-and-publish.md
+              - "Bundles: the job as code": chapters/ch28/3-bundles-the-job-as-code.md
+              - "Infrastructure as code": chapters/ch28/4-infrastructure-as-code.md
+              - "Least privilege for CI/CD": chapters/ch28/5-least-privilege-for-ci-cd.md
+              - "GitHub Actions": chapters/ch28/6-github-actions.md
+              - "Release, approval and rollback": chapters/ch28/7-release-approval-and-rollback.md
+              - "Case study: Knight Capital, 2012": chapters/ch28/8-case-study-knight-capital-2012.md
+              - "Practice": chapters/ch28/practice.md
+              - "Quiz and summary": chapters/ch28/quiz.md
+          - "29. Observability, Reliability and Cost":
+              - chapters/ch29/index.md
+              - "Logs and metrics": chapters/ch29/1-logs-and-metrics.md
+              - "Targets and checks": chapters/ch29/2-targets-and-checks.md
+              - "Monitoring the pipeline": chapters/ch29/3-monitoring-the-pipeline.md
+              - "Incident 1: find it": chapters/ch29/4-incident-1-find-it.md
+              - "Incident 1: fix it": chapters/ch29/5-incident-1-fix-it.md
+              - "Incident 2: retries and repair": chapters/ch29/6-incident-2-retries-and-repair.md
+              - "Performance and capacity": chapters/ch29/7-performance-and-capacity.md
+              - "What it costs": chapters/ch29/8-what-it-costs.md
+              - "Reliability, and a case study": chapters/ch29/9-reliability-and-a-case-study.md
+              - "Practice": chapters/ch29/practice.md
+              - "Quiz and summary": chapters/ch29/quiz.md
+      - "Capstone":
+          - "30. Capstone: A Healthcare Claims Platform":
+              - chapters/ch30/index.md
+              - "The platform and its sources": chapters/ch30/1-the-platform-and-its-sources.md
+              - "Bronze, silver and gold": chapters/ch30/2-bronze-silver-and-gold.md
+              - "Production engineering": chapters/ch30/3-production-engineering.md
+              - "Tests 1, 2, 4 and 5: a new day": chapters/ch30/4-tests-1-2-4-and-5-a-new-day.md
+              - "Tests 3, 6 and 7: failures": chapters/ch30/5-tests-3-6-and-7-failures.md
+              - "Test 8: rebuild everything": chapters/ch30/6-test-8-rebuild-everything.md
+              - "Test 9: a slow Spark operation": chapters/ch30/7-test-9-a-slow-spark-operation.md
+              - "Test 10: into production": chapters/ch30/8-test-10-into-production.md
+              - "Cost, and a case study": chapters/ch30/9-cost-and-a-case-study.md
+              - "Practice": chapters/ch30/practice.md
+              - "Quiz and summary": chapters/ch30/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

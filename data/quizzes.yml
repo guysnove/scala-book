@@ -2224,3 +2224,448 @@
   read:
   - 4-integration-tests-and-ci.md
   - Integration tests, and CI
+26:
+- question: Why does the cloud build mark Spark as `provided`?
+  options:
+  - only tests need it
+  - faster compile
+  - Databricks forbids Spark JARs
+  - the cluster supplies Spark; packaging ours would put two Sparks on the class path
+  right: 3
+  why: The cluster brings its own Spark, so a second one in the JAR would only cause conflicts.
+  read:
+  - 4-compute-runtimes-and-the-build.md
+  - Compute, runtimes and the build
+- question: The cluster runs Spark 4.1.0; the book used 4.2.1 locally. What do we compile against?
+  options:
+  - 4.2.1
+  - Maven’s latest
+  - either
+  - 4.1.0
+  right: 3
+  why: Compile for what really runs in production, not for the newest version.
+  read:
+  - 4-compute-runtimes-and-the-build.md
+  - Compute, runtimes and the build
+- question: How does Databricks reach ADLS Gen2 with no keys?
+  options:
+  - public blob access
+  - SAS token
+  - account key in the job
+  - a managed identity via a Unity Catalog storage credential
+  right: 3
+  why: Azure keeps and changes the credentials of a managed identity, so there is no secret that can leak.
+  read:
+  - 2-storage-and-secure-access.md
+  - Storage and secure access
+- question: What separates dev from prod?
+  options:
+  - nothing
+  - the catalog and its storage folder, passed as parameters; same JAR
+  - Spark versions
+  - code branches
+  right: 1
+  why: 'Only the parameters are different: the catalog, its folder and the job. The code is the same.'
+  read:
+  - 3-unity-catalog-and-environments.md
+  - Unity Catalog and environments
+- question: Run 1 finished green but quarantined a third of the rows. Why?
+  options:
+  - Spark bug
+  - permissions
+  - the warehouse
+  - the generator produced service dates after the file day
+  right: 3
+  why: The pipeline was right to refuse them. The query on the quarantine table showed the reason.
+  read:
+  - 5-deploying-the-scala-jar.md
+  - Deploying the Scala JAR
+- question: Which change made the JDBC publish about 50× faster?
+  options:
+  - moving the database
+  - no encryption
+  - bulk copy, 20,000-row batches, 4 connections
+  - a bigger cluster
+  right: 2
+  why: Each change alone helped little or nothing. Together they wrote about 23,000 rows a second.
+  read:
+  - 7-azure-sql-over-jdbc.md
+  - Azure SQL over JDBC
+- question: Why was the first workspace deleted and recreated?
+  options:
+  - no Unity Catalog
+  - an always-on NAT gateway (~$33/month) that can’t be removed later
+  - wrong region
+  - trial expired
+  right: 1
+  why: The gateway belongs to a setting that can’t be changed after the workspace was created.
+  read:
+  - 1-the-cloud-and-its-costs.md
+  - The cloud, and its costs
+- question: Silver’s version 5 is a MERGE with 0 inserted, 0 updated. What does it show?
+  options:
+  - 'the day-3 re-run changed nothing: the load is idempotent'
+  - OptimizE removed rows
+  - a failed job
+  - data loss
+  right: 0
+  why: The same rows arrived again, and the MERGE had nothing to do.
+  read:
+  - 5-deploying-the-scala-jar.md
+  - Deploying the Scala JAR
+27:
+- question: What does a new role identity get in Unity Catalog by default?
+  options:
+  - whatever the 'users' group has
+  - read access to non-restricted tables
+  - read access to its workspace’s catalogs
+  - 'nothing: access must be granted'
+  right: 3
+  why: Unity Catalog denies everything that nobody granted.
+  read:
+  - 4-access-control.md
+  - Access control
+- question: Which is a quasi-identifier?
+  options:
+  - an email address
+  - a member id
+  - a date of birth
+  - a phone number
+  right: 2
+  why: Many people share a date of birth, but together with ZIP code and sex it can point to one person.
+  read:
+  - 2-classification-and-privacy.md
+  - Classification and privacy
+- question: Why a keyed HMAC rather than a plain SHA-256 of the member id?
+  options:
+  - 20,000 ids can be hashed and looked up by anyone; without the key HMAC can’t
+  - SHA-256 is broken
+  - HMAC is faster
+  - HMAC is reversible for the owner
+  right: 0
+  why: There are only 20,000 ids, so anyone can hash them all. The secret key prevents that.
+  read:
+  - 5-masking-and-de-identification.md
+  - Masking and de-identification
+- question: Under HIPAA Safe Harbor, our member-level share with keyed pseudonyms is…
+  options:
+  - de-identified
+  - 'pseudonymized, not de-identified: its codes derive from member ids'
+  - anonymous
+  - public
+  right: 1
+  why: Safe Harbor allows no code that is derived from information about the person.
+  read:
+  - 5-masking-and-de-identification.md
+  - Masking and de-identification
+- question: The policy apply only grants. What finds a stale grant?
+  options:
+  - the audit logs
+  - the unit tests
+  - the scanner
+  - a drift check comparing wanted and held grants
+  right: 3
+  why: Only a comparison of the wanted and the real grants shows a right that is left over.
+  read:
+  - 5-masking-and-de-identification.md
+  - Masking and de-identification
+- question: Why doesn’t the members table have CHECK constraints?
+  options:
+  - bad practice
+  - masks replace constraints
+  - constraints are slower
+  - Unity Catalog doesn’t support column masks together with CHECK constraints
+  right: 3
+  why: The first run failed because of exactly this, and now a rule in the policy prevents it.
+  read:
+  - 3-governance-as-code.md
+  - Governance as code
+- question: Where do our audit events go?
+  options:
+  - cluster logs
+  - a separate storage account, readable but not changeable by the platform team
+  - the data lake
+  - system tables
+  right: 1
+  why: A separate account keeps the logs away from the people they are about.
+  read:
+  - 7-auditing-encryption-and-secrets.md
+  - Auditing, encryption and secrets
+- question: An engineer inserts a negative amount in dev, bypassing the pipeline. What stops it?
+  options:
+  - the CHECK constraint
+  - quarantine
+  - nothing
+  - the column mask
+  right: 0
+  why: The rule is in the table, so it holds for every tool that writes.
+  read:
+  - 3-governance-as-code.md
+  - Governance as code
+28:
+- question: Continuous delivery here means…
+  options:
+  - every passing commit is deployed to dev and QA, so main is always releasable
+  - nightly builds
+  - careful manual deploys
+  - prod on every commit
+  right: 0
+  why: So `main` has always been tested in both environments, and a release can come at any time.
+  read:
+  - 1-from-development-to-deployment.md
+  - From development to deployment
+- question: Why build the JAR once and deploy the same file everywhere?
+  options:
+  - what you tested must be exactly what you release
+  - bundles can’t build
+  - speed
+  - GitHub requires it
+  right: 0
+  why: A second build can differ, for example in a library. Then you would release something that nobody tested.
+  read:
+  - 7-release-approval-and-rollback.md
+  - Release, approval and rollback
+- question: What does `tofu plan` do?
+  options:
+  - formats code
+  - shows what would change, changing nothing
+  - creates resources
+  - deletes state
+  right: 1
+  why: It compares the files with what exists and only shows the difference.
+  read:
+  - 4-infrastructure-as-code.md
+  - Infrastructure as code
+- question: The CI identity couldn’t create clusters. What did we do?
+  options:
+  - all-purpose cluster
+  - 'a cluster policy: one fixed cluster shape, ≤ 2 DBU/h'
+  - allow-cluster-create
+  - workspace admin
+  right: 1
+  why: 'A policy allows exactly what is needed: one kind of small job cluster.'
+  read:
+  - 5-least-privilege-for-ci-cd.md
+  - Least privilege for CI/CD
+- question: Where is the production Databricks secret?
+  options:
+  - GitHub’s prod environment, behind an approval
+  - databricks.yml
+  - the repository
+  - local.env
+  right: 0
+  why: Only a job that uses this environment gets the secret, and that job waits for a person.
+  read:
+  - 7-release-approval-and-rollback.md
+  - Release, approval and rollback
+- question: The first CI deploy showed failure although the run succeeded. Why?
+  options:
+  - the policy
+  - a failing log copy in the EXIT trap became the exit code under `set -e`
+  - GitHub outage
+  - tests failed
+  right: 1
+  why: Copying the log came after the real work, and its error replaced the good result.
+  read:
+  - 6-github-actions.md
+  - GitHub Actions
+- question: Why was release v1.2.0 first rejected for prod?
+  options:
+  - no approval
+  - wrong version
+  - tests
+  - the environment’s v* rule was a branch rule, not a tag rule
+  right: 3
+  why: The gate refused what nobody had allowed. The rule for tags was missing.
+  read:
+  - 7-release-approval-and-rollback.md
+  - Release, approval and rollback
+- question: How were dev and QA rolled back to 1.2.0?
+  options:
+  - git revert + push; CI rebuilt and redeployed with every check
+  - deleted catalogs
+  - edited by hand
+  - a backup
+  right: 0
+  why: The old code went through the same build, tests and checks as every other change.
+  read:
+  - 6-github-actions.md
+  - GitHub Actions
+29:
+- question: The load succeeded, but the day’s amounts were 100× too large. What caught it?
+  options:
+  - the CHECK constraints
+  - the monitor’s mean_amount check, comparing with earlier days
+  - the job’s exit code
+  - nothing
+  right: 1
+  why: Every single value was a good number. Only the comparison with other days showed the problem.
+  read:
+  - 7-performance-and-capacity.md
+  - Performance and capacity
+- question: 'Why does the monitor task use `run_if: ALL_DONE`?'
+  options:
+  - it’s faster
+  - to retry the load
+  - so it runs even when the load failed
+  - Databricks requires it
+  right: 2
+  why: After a failed load, you need the monitor most.
+  read:
+  - 6-incident-2-retries-and-repair.md
+  - 'Incident 2: retries and repair'
+- question: Why didn’t re-running day 4 with the corrected file fix silver?
+  options:
+  - the monitor stopped it
+  - the file was still wrong
+  - silver was locked
+  - the merge only updates a claim with a higher version or a later update time
+  right: 3
+  why: The corrected rows had the same version and the same time as the bad ones, so the merge ignored them.
+  read:
+  - 5-incident-1-fix-it.md
+  - 'Incident 1: fix it'
+- question: How was silver recovered?
+  options:
+  - RESTORE to the version before the bad load, then reload the day
+  - deleted and rebuilt by hand
+  - the monitor fixed it
+  - a backup from last week
+  right: 0
+  why: Delta keeps old versions of a table, so silver could go back to the last good one.
+  read:
+  - 5-incident-1-fix-it.md
+  - 'Incident 1: fix it'
+- question: The retry started 1 second after the failure, not 2 minutes. Why?
+  options:
+  - a bug in Databricks
+  - max_retries was 0
+  - the cluster was warm
+  - the interval counts from the start of the failed attempt
+  right: 3
+  why: The first try had started 7 minutes earlier, so the 2 minutes were already over.
+  read:
+  - 6-incident-2-retries-and-repair.md
+  - 'Incident 2: retries and repair'
+- question: The first repair of day 5 was green. What was wrong?
+  options:
+  - it skipped the monitor
+  - it used the job parameter’s default day and loaded day 4
+  - it loaded day 5 twice
+  - nothing
+  right: 1
+  why: The repair used the default of the parameter, not the day of the run.
+  read:
+  - 6-incident-2-retries-and-repair.md
+  - 'Incident 2: retries and repair'
+- question: What was 89% of this book’s Databricks bill?
+  options:
+  - storage
+  - the dashboard
+  - the serverless SQL warehouse
+  - the job clusters
+  right: 2
+  why: It stayed awake for 5 minutes after every short query, and that time costs money.
+  read:
+  - 8-what-it-costs.md
+  - What it costs
+- question: The duration WARNING on daily loads was…
+  options:
+  - a slow disk
+  - a cold run compared with warm runs
+  - a code regression in 1.4
+  - too much data
+  right: 1
+  why: Every daily load starts on a new cluster, but the comparison used runs on a warm one.
+  read:
+  - 7-performance-and-capacity.md
+  - Performance and capacity
+30:
+- question: The same file was sent twice under two names. How did the platform know?
+  options:
+  - by its size
+  - by the SHA-256 of its bytes
+  - it didn’t
+  - by the file name
+  right: 1
+  why: The bytes were the same, so the fingerprint was the same. The name didn’t matter.
+  read:
+  - 1-the-platform-and-its-sources.md
+  - The platform and its sources
+- question: Why does a file cut off in transfer fail before any row is loaded?
+  options:
+  - bronze rejects it
+  - the monitor stops it
+  - validation reads the whole file before loading
+  - Spark refuses gzip
+  right: 2
+  why: The check reads the compressed file to its end, and there the end was missing.
+  read:
+  - 1-the-platform-and-its-sources.md
+  - The platform and its sources
+- question: Where is version 1 of an updated claim kept?
+  options:
+  - 'nowhere: it’s overwritten'
+  - in silver.claims
+  - in silver.claims_history
+  - in gold
+  right: 2
+  why: Silver has only the latest version. The history table keeps them all.
+  read:
+  - 2-bronze-silver-and-gold.md
+  - Bronze, silver and gold
+- question: How is a claim priced by plan when the member changed plan?
+  options:
+  - by the first plan
+  - by the current plan
+  - it’s left out
+  - by the plan valid on the service date (SCD2, point in time)
+  right: 3
+  why: The history of the plans says which plan was valid on each day.
+  read:
+  - 2-bronze-silver-and-gold.md
+  - Bronze, silver and gold
+- question: Run A’s first failure was AZURE_QUOTA_EXCEEDED. What was it?
+  options:
+  - 'a capacity limit: 4 cores, already used by QA’s deployment'
+  - bad data
+  - a code bug
+  - a missing file
+  right: 0
+  why: The subscription allowed 4 cores, and another job was using all of them.
+  read:
+  - 4-tests-1-2-4-and-5-a-new-day.md
+  - 'Tests 1, 2, 4 and 5: a new day'
+- question: Why did listing files work locally but fail on Databricks?
+  options:
+  - a firewall
+  - the files were missing
+  - the Hadoop FileSystem API gets no Unity Catalog credentials; Spark’s readers do
+  - a typo
+  right: 2
+  why: Only Spark’s own readers get the rights for the storage. On your computer, nobody asks for rights.
+  read:
+  - 4-tests-1-2-4-and-5-a-new-day.md
+  - 'Tests 1, 2, 4 and 5: a new day'
+- question: How do we know the full reprocessing was correct?
+  options:
+  - someone looked
+  - it’s idempotent
+  - it compared counts and totals before and after, and fails if they differ
+  - the job succeeded
+  right: 2
+  why: The job compares the totals itself, and it fails when they are different.
+  read:
+  - 4-tests-1-2-4-and-5-a-new-day.md
+  - 'Tests 1, 2, 4 and 5: a new day'
+- question: Which change made the biggest difference in the experiments?
+  options:
+  - broadcast join
+  - AQE skew join
+  - 8 shuffle partitions instead of 200
+  - built-in expressions
+  right: 2
+  why: 9.7 seconds became 2.1. That saved 7.5 seconds, more than any of the other changes.
+  read:
+  - 7-test-9-a-slow-spark-operation.md
+  - 'Test 9: a slow Spark operation'

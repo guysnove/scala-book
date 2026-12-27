@@ -950,3 +950,100 @@
   - 3. Make it small|the fewest rows that still fail|hot
   - 4. Write a test|it fails; name it after the bug|bad
   - 5. Repair|now the test passes|good
+26-002:
+  chain:
+  - 'tenant|Microsoft Entra ID: users, service principals|'
+  - 'subscription|the billing boundary: $200 credit|hot'
+  - resource group|rg-scala-spark-course|soft
+  - resources|storage, Databricks, SQL…|
+  - data|files, tables, rows|good
+26-014:
+  chain:
+  - managed identity|access connector|
+  - storage credential|adls_course|hot
+  - external locations|landing · lake|soft
+  - catalogs|claims_dev · claims_prod|
+  - tables|catalog.schema.table|good
+26-026:
+  chain:
+  - sbt package|cloud-claims-1.0.4.jar|
+  - UC volume|/Volumes/…/ops/artifacts|hot
+  - job|tasks + one job cluster|soft
+  - cluster driver|loads the JAR, calls main()|
+  - outputs|Delta tables, logs in a volume|good
+27-011:
+  chain:
+  - Policy.scala|owners, levels, tags, masks, access|
+  - 'Rules + tests|sbt test: no unmasked identifier, no leak…|good'
+  - gov.Render|compiles to Unity Catalog SQL|soft
+  - 40-governance.sh|applies it, idempotently|hot
+  - Unity Catalog|tags, masks, grants, constraints|
+27-021:
+  alt: A metastore holds catalogs. A catalog holds schemas. A schema holds tables, views, functions and volumes.
+  rows:
+  - - m|metastore|one for each region
+    - c|catalog|claims_dev, claims_prod
+    - s|schema|bronze, silver, gold, share, ops, gov|soft
+    - t|table or view|silver.members…|good
+  - - '-'
+    - '-'
+    - v|volume|ops.artifacts, ops.logs|hot
+    - f|function|gov.mask_phone…|hot
+  edges:
+  - m>c
+  - c>s
+  - s>t
+  - s>f
+  - s>v
+28-002:
+  chain:
+  - commit|push to main|
+  - build + test|sbt test, package|
+  - dev|deploy, run, check|good
+  - QA|deploy, run, check|good
+  - release|tag vX.Y.Z + approval|hot
+  - prod|deploy, run, check|soft
+28-010:
+  chain:
+  - build job|sbt package
+  - GitHub artifact|claims-platform-jar
+  - Unity Catalog volume|one for each environment|hot
+  - job|runs exactly this file|good
+29-004:
+  chain:
+  - load|structured logs + Spark metrics|
+  - monitor|7 checks against SLOs|good
+  - ops tables|health · alerts · stage_metrics|hot
+  - dashboard|a person sees the state|soft
+  - runbook|what to do about it|
+30-002:
+  alt: A clearinghouse sends CSV files and a provider portal sends JSON files. Both go to the ingest step, then to bronze and silver. An enrollment system in Azure SQL feeds the plans of the members. Silver and the plans together make gold. The monitor checks gold.
+  rows:
+  - - c|clearinghouse|CSV, CSV.gz
+    - i|ingest|fingerprint, check, decide|hot
+    - b|bronze|raw rows and their file
+    - s|silver|valid, latest, history
+  - - p|provider portal|JSON lines
+    - e|enrollment|Azure SQL, over JDBC
+    - m|member plans|with their history|soft
+    - g|gold|by member, by plan|good
+  - - '-'
+    - '-'
+    - '-'
+    - o|monitor|7 checks|good
+  edges:
+  - c>i
+  - p>i
+  - i>b
+  - b>s
+  - e>m
+  - m>g
+  - s>g
+  - g>o
+30-043:
+  chain:
+  - push 2.0.1|build + 64 tests|
+  - dev|deploy, run, 7 checks|good
+  - QA|deploy, run, 7 checks|good
+  - release v2.0.1|the author, on GitHub|hot
+  - prod|approved; deploy, run, check|soft

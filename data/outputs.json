@@ -2292,5 +2292,627 @@
  "10-061": {
   "cmd": "cat out/plans/parquet/dataset-columns.txt",
   "text": "AdaptiveSparkPlan isFinalPlan=true\n+- == Final Plan ==\n   ResultQueryStage 2\n   +- *(3) HashAggregate(keys=[region#7], functions=[sum((cast(quantity#4 as double) * price#5))], output=[region#7, revenue#759])\n      +- AQEShuffleRead coalesced\n         +- ShuffleQueryStage 1\n            +- Exchange hashpartitioning(region#7, 200), ENSURE_REQUIREMENTS, [plan_id=3320]\n               +- *(2) HashAggregate(keys=[region#7], functions=[partial_sum((cast(quantity#4 as double) * price#5))], output=[region#7, sum#819])\n                  +- *(2) Project [quantity#4, price#5, region#7]\n                     +- *(2) BroadcastHashJoin [store#2], [store#6], Inner, BuildRight, false, false\n                        :- *(2) Filter ((isnotnull(quantity#4) AND (quantity#4 > 0)) AND isnotnull(store#2))\n                        :  +- *(2) ColumnarToRow\n                        :     +- FileScan parquet [store#2,quantity#4,price#5] Batched: true, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0), isnotnull(store#2)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:spark-apis/data/sales_parquet], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0), IsNotNull(store)], ReadSchema: struct<store:string,quantity:int,price:double>\n                        +- BroadcastQueryStage 0\n                           +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=3263]\n                              +- *(1) Filter isnotnull(store#6)\n                                 +- FileScan csv [store#6,region#7] Batched: false, DataFilters: [isnotnull(store#6)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:spark-apis/data/stores], PartitionFilters: [], PushedFilters: [IsNotNull(store)], ReadSchema: struct<store:string,region:string>\n+- == Initial Plan =="
+ },
+ "27-004": {
+  "cmd": "sql.sh \"SHOW GRANTS ON CATALOG claims_prod\"",
+  "text": "Principal  ActionType  ObjectType  ObjectKey\n---------  ----------  ----------  ---------\n(0 rows)"
+ },
+ "27-005": {
+  "cmd": "sql_as.sh claims-analyst \"SELECT count(*) FROM claims_prod.gold.member_month\"",
+  "text": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-analyst' does not have USE CATALOG on Catalog 'claims_prod'. SQLSTATE: 42501"
+ },
+ "27-009": {
+  "cmd": "task make_members: driver output",
+  "text": "{\"event\":\"members\",\"table\":\"claims_prod.silver.members\",\"rows\":20000}"
+ },
+ "27-010": {
+  "cmd": "sql.sh \"SELECT member_id, first_name, last_name, birth_date, zip, phone, email, plan FROM claims_prod.silver.members ORDER BY member_id LIMIT 3\"",
+  "text": "member_id  first_name  last_name  birth_date  zip    phone         email                        plan\n---------  ----------  ---------  ----------  -----  ------------  ---------------------------  ------------------\nM00000     Sam         Kowalski   1973-12-10  64358  871-555-0196  sam.kowalski.0@example.com   MEDICARE_ADVANTAGE\nM00001     Casey       Silva      1971-01-27  56869  720-555-0167  casey.silva.1@example.com    COMMERCIAL\nM00002     Jordan      Mensah     1982-12-09  14445  496-555-0178  jordan.mensah.2@example.com  COMMERCIAL\n(3 rows)"
+ },
+ "27-017": {
+  "cmd": "sbt \"testOnly gov.*\"",
+  "text": "PolicySpec:\n- the claims policy keeps every rule\n- a direct identifier without a mask is a violation\n- giving analysts gold (member-level, confidential) is a violation\n- write access in prod is a violation: only the pipeline writes\n- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply)\n- analysts get the aggregate share in prod and nothing else\n- masks and the row filter are compiled for the members table only\n- quotes in comments are escaped\nMakeMembersSpec:\n- one row per member id M00000-M19999\n- only fictional contact details: 555-01xx phones, example.com emails\n- about 1% restricted members, and the same data every time (seeded)\nDetectSpec:\n- values are recognised by their shape\n- a few matches are not enough (80% of the non-empty samples must match)\n- names and dates of birth are found by the column name; amounts are not sensitive\n- empty and null samples are ignored\n- verdicts\nDeidentifySpec:\n- paid bands, including members with no paid claims\nPseudonymSpec:\n- HMAC-SHA256 matches RFC 4231 test case 2 (first 12 bytes)\n- same key and id: same pseudonym; another key: another pseudonym\nTests: succeeded 19, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "27-018": {
+  "cmd": "sbt \"runMain gov.Render claims_prod prod ops/roles.txt\"",
+  "text": "99 statements\n5:CREATE OR REPLACE FUNCTION claims_prod.gov.mask_phone(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = '3e53\n28:COMMENT ON TABLE claims_prod.silver.members IS 'Synthetic member directory (no real people)'\n41:ALTER TABLE claims_prod.silver.members ALTER COLUMN phone SET TAGS ('pii' = 'direct')\n67:ALTER TABLE claims_prod.silver.claims ADD CONSTRAINT amount_not_negative CHECK (amount >= 0)\n81:ALTER TABLE claims_prod.silver.members ALTER COLUMN phone SET MASK claims_prod.gov.mask_phone\n83:ALTER TABLE claims_prod.silver.members SET ROW FILTER claims_prod.gov.hide_restricted_members ON (restricted)\n94:GRANT USE SCHEMA ON SCHEMA claims_prod.share TO `claims-analyst`"
+ },
+ "27-019": {
+  "cmd": "infra/40-governance.sh prod",
+  "text": "policy rules: passed; 99 statements for claims_prod\n  ok      CREATE SCHEMA IF NOT EXISTS claims_prod.gov COMMENT 'Governance functions: masks and row filters'\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_text(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner'\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_birth_date(v DATE) RETURNS DATE RETURN CASE WHEN current_user() = 'claims-data-owner\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_zip(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner' \n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_phone(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.mask_email(v STRING) RETURNS STRING RETURN CASE WHEN current_user() = 'claims-data-owner\n  ok      CREATE OR REPLACE FUNCTION claims_prod.gov.hide_restricted_members(restricted BOOLEAN) RETURNS BOOLEAN RETURN current_user() = 'claims-data-owner\n  …\n  ok      GRANT BROWSE ON CATALOG claims_prod TO `claims-auditor`\n  ok      GRANT USE SCHEMA ON SCHEMA claims_prod.ops TO `claims-auditor`\n  ok      GRANT SELECT ON SCHEMA claims_prod.ops TO `claims-auditor`\nclaims_prod: 99 statements applied, 0 skipped (table or schema not in this catalog), 0 failed\n== drift: grants held but no longer in the policy (revoke with ops/drift.sh prod --fix)\nclaims_prod: 16 grants wanted, 16 held\n  no drift"
+ },
+ "27-025": {
+  "cmd": "infra/35-roles.sh",
+  "text": "claims-engineer  exists   application id 91cd9113-0000-0000-0000-000000000000\nclaims-analyst   exists   application id 810efe89-0000-0000-0000-000000000000\nclaims-auditor   exists   application id 9df42969-0000-0000-0000-000000000000\n== warehouse permission: CAN_USE for each role (run queries; not manage or stop it)\n  claims-analyst     CAN_USE\n  users              CAN_USE\n  claims-engineer    CAN_USE\n  claims-auditor     CAN_USE\n  admins             CAN_MANAGE"
+ },
+ "27-027": {
+  "cmd": "sql.sh \"SHOW GRANTS ON SCHEMA claims_prod.share\"",
+  "text": "Principal       ActionType  ObjectType  ObjectKey\n--------------  ----------  ----------  -----------------\nclaims-analyst  USE SCHEMA  SCHEMA      claims_prod.share\n(1 row)"
+ },
+ "27-028": {
+  "cmd": "sql_as.sh claims-analyst \"SELECT month, paid_band, members, paid, suppressed FROM claims_prod.share.paid_by_month ORDER BY month, paid_band\"",
+  "text": "month    paid_band       members  paid          suppressed\n-------  --------------  -------  ------------  ----------\n2026-08  1k-5k           11561    35162397.39   false\n2026-08  5k-20k          6193     43496096.43   false\n2026-08  no paid claims  780      None          false\n2026-08  under 1k        1443     756531.01     false\n2026-09  1k-5k           2515     9099281.72    false\n2026-09  20k+            168      3643414.66    false\n2026-09  5k-20k          17228    173544293.65  false\n2026-09  no paid claims  11       None          false\n2026-09  under 1k        78       48155.11      false\n2026-10  1k-5k           2353     8651745.77    false\n2026-10  20k+            213      4642521.85    false\n2026-10  5k-20k          17361    177931048.80  false\n2026-10  no paid claims  12       None          false\n2026-10  under 1k        61       36715.59      false\n2026-11  1k-5k           3046     5844431.00    false\n2026-11  5k-20k          13       77148.32      false\n2026-11  no paid claims  3590     None          false\n2026-11  under 1k        1744     866155.16     false\n(18 rows)"
+ },
+ "27-029": {
+  "cmd": "sql_as.sh claims-analyst \"SELECT count(*) FROM claims_prod.gold.member_month\"",
+  "text": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-analyst' does not have USE SCHEMA on Schema 'claims_prod.gold'. SQLSTATE: 42501"
+ },
+ "27-030": {
+  "cmd": "sql_as.sh claims-auditor \"SHOW TABLES IN claims_prod.silver\"",
+  "text": "database  tableName          isTemporary\n--------  -----------------  -----------\nsilver    claims             false\nsilver    claims_quarantine  false\nsilver    members            false\n(3 rows)"
+ },
+ "27-031": {
+  "cmd": "sql_as.sh claims-auditor \"SELECT count(*) FROM claims_prod.silver.claims\"",
+  "text": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-auditor' does not have USE SCHEMA on Schema 'claims_prod.silver'. SQLSTATE: 42501"
+ },
+ "27-032": {
+  "cmd": "sql_as.sh claims-engineer \"DELETE FROM claims_prod.silver.claims WHERE claim_id = 'C00000001'\"",
+  "text": "FAILED: PERMISSION_DENIED: Principal 'claims-engineer' does not have MODIFY on Table 'claims_prod.silver.claims'."
+ },
+ "27-034": {
+  "cmd": "sql_as.sh claims-engineer \"SELECT member_id, first_name, last_name, birth_date, zip, phone, email, plan FROM claims_prod.silver.members ORDER BY member_id LIMIT 3\"",
+  "text": "member_id  first_name  last_name  birth_date  zip    phone         email            plan\n---------  ----------  ---------  ----------  -----  ------------  ---------------  ------------------\nM00000     ***         ***        1973-01-01  643**  ***-***-0196  ***@example.com  MEDICARE_ADVANTAGE\nM00001     ***         ***        1971-01-01  568**  ***-***-0167  ***@example.com  COMMERCIAL\nM00002     ***         ***        1982-01-01  144**  ***-***-0178  ***@example.com  COMMERCIAL\n(3 rows)"
+ },
+ "27-035": {
+  "cmd": "sql.sh \"SELECT count(*) AS members, count_if(restricted) AS restricted FROM claims_prod.silver.members\"",
+  "text": "members  restricted\n-------  ----------\n20000    199\n(1 row)"
+ },
+ "27-036": {
+  "cmd": "sql_as.sh claims-engineer \"SELECT count(*) AS members, count_if(restricted) AS restricted FROM claims_prod.silver.members\"",
+  "text": "members  restricted\n-------  ----------\n19801    0\n(1 row)"
+ },
+ "27-037": {
+  "cmd": "grep remoteFilteringId …/1205-062204-wou9p70b/driver/log4j-active.log",
+  "text": "26/12/05 06:32:07 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-0000-0000-0000-000000000000,remoteFilteringId: ad56a309-0000-0000-0000-000000000000\n26/12/05 06:32:18 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-0000-0000-0000-000000000000,remoteFilteringId: 26c22d9a-0000-0000-0000-000000000000\n26/12/05 06:32:37 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-0000-0000-0000-000000000000,remoteFilteringId: bd81f2a0-0000-0000-0000-000000000000\n26/12/05 06:32:44 INFO EmbeddedSparkConnectClientImpl: Used clientSessionId: 8d3737b2-0000-0000-0000-000000000000,remoteFilteringId: 6c5d7571-0000-0000-0000-000000000000\n…  (11 lines)"
+ },
+ "27-041": {
+  "cmd": "task deidentify: driver output",
+  "text": "{\"event\":\"deidentify\",\"member_rows\":68370,\"cells\":18,\"suppressed_cells\":0,\"min_cell\":11}"
+ },
+ "27-042": {
+  "cmd": "sql.sh \"SELECT member_key, month, claims, paid FROM claims_prod.share.member_month_deid ORDER BY member_key, month LIMIT 5\"",
+  "text": "member_key                month    claims  paid\n------------------------  -------  ------  --------\n000210bad6735797716aceed  2026-08  6       3722.82\n000210bad6735797716aceed  2026-09  18      16284.57\n000210bad6735797716aceed  2026-10  21      6154.69\n0002cfd02da5f3ca518c208d  2026-08  5       3552.45\n0002cfd02da5f3ca518c208d  2026-09  16      8632.04\n(5 rows)"
+ },
+ "27-044": {
+  "cmd": "sbt \"testOnly gov.PolicySpec\"",
+  "text": "PolicySpec:\n- the claims policy keeps every rule *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\") did not equal List() (PolicySpec.scala:10)\n- a direct identifier without a mask is a violation *** FAILED ***\n  List(\"silver.members.phone: direct identifier without a mask\", \"prod: claims-analyst can read confidential table share.member_month_deid\") did not equal List(\"silver.members.phone: direct identifier\n- giving analysts gold (member-level, confidential) is a violation *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\", \"prod: claims-analyst can read confidential table gold.member_month\") did not equal List(\"prod: claims-analyst can re\n- write access in prod is a violation: only the pipeline writes *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\", \"prod: claims-engineer can modify data (only the pipeline may)\") did not equal List(\"prod: claims-engineer can modify\n- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply) *** FAILED ***\n  List(\"prod: claims-analyst can read confidential table share.member_month_deid\", \"silver.members: column masks and CHECK constraints can't be combined\") did not equal List(\"silver.members: column ma\n- analysts get the share schema in prod and nothing else\n- masks and the row filter are compiled for the members table only\n- quotes in comments are escaped\nTests: succeeded 3, failed 5, canceled 0, ignored 0, pending 0"
+ },
+ "27-045": {
+  "cmd": "sbt \"testOnly gov.PolicySpec\"",
+  "text": "PolicySpec:\n- the claims policy keeps every rule\n- a direct identifier without a mask is a violation\n- giving analysts gold (member-level, confidential) is a violation\n- write access in prod is a violation: only the pipeline writes\n- masks and CHECK constraints on one table is a violation (a Unity Catalog limitation found on the first apply)\n- analysts get the aggregate share in prod and nothing else\n- masks and the row filter are compiled for the members table only\n- quotes in comments are escaped\nTests: succeeded 8, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "27-046": {
+  "cmd": "ops/drift.sh prod",
+  "text": "claims_prod: 16 grants wanted, 17 held\n  EXTRA    claims-analyst|SELECT|claims_prod.share"
+ },
+ "27-047": {
+  "cmd": "ops/drift.sh prod --fix",
+  "text": "claims_prod: 16 grants wanted, 17 held\n  EXTRA    claims-analyst|SELECT|claims_prod.share\n  revoked  claims-analyst|SELECT|claims_prod.share  OK\n\n$ ops/drift.sh prod\nclaims_prod: 16 grants wanted, 16 held\n  no drift"
+ },
+ "27-048": {
+  "cmd": "sql_as.sh claims-analyst \"SELECT count(*) FROM claims_prod.share.member_month_deid\"",
+  "text": "FAILED: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal 'claims-analyst' does not have SELECT on Table 'claims_prod.share.member_month_deid'. SQLSTATE: 42501"
+ },
+ "27-049": {
+  "cmd": "sql.sh \"SELECT schema_name, table_name, tag_name, tag_value FROM claims_prod.information_schema.table_tags WHERE tag_name IN ('classification', 'steward', 'retention') ORDER BY schema_name, table_name, tag_name\"",
+  "text": "schema_name  table_name           tag_name        tag_value\n-----------  -------------------  --------------  ---------------------------\nbronze       claims_raw           classification  restricted\nbronze       claims_raw           retention       7 years\nbronze       claims_raw           steward         claims operations\ngold         member_month         classification  confidential\ngold         member_month         retention       7 years\ngold         member_month         steward         finance analytics\nops          classification_scan  classification  internal\nops          classification_scan  retention       2 years\nops          classification_scan  steward         platform\nops          run_log              classification  internal\nops          run_log              retention       2 years\nops          run_log              steward         platform\nshare        member_month_deid    classification  confidential\nshare        member_month_deid    retention       3 years\nshare        member_month_deid    steward         finance analytics\nshare        paid_by_month        classification  internal\nshare        paid_by_month        retention       3 years\nshare        paid_by_month        steward         finance analytics\nsilver       claims               classification  restricted\nsilver       claims               retention       7 years\nsilver       claims               steward         claims operations\nsilver       claims_quarantine    classification  restricted\nsilver       claims_quarantine    retention       90 days\nsilver       claims_quarantine    steward         data quality\nsilver       members              classification  restricted\nsilver       members              retention       7 years after coverage ends\nsilver       members              steward         member services\n(27 rows)"
+ },
+ "27-050": {
+  "cmd": "sql.sh \"SELECT schema_name, table_name, column_name, tag_name, tag_value FROM claims_prod.information_schema.column_tags ORDER BY schema_name, table_name, column_name, tag_name\"",
+  "text": "schema_name  table_name         column_name   tag_name  tag_value\n-----------  -----------------  ------------  --------  ---------\nbronze       claims_raw         member_id     phi       true\nbronze       claims_raw         member_id     pii       direct\nbronze       claims_raw         service_date  phi       true\ngold         member_month       member_id     phi       true\ngold         member_month       member_id     pii       direct\nshare        member_month_deid  member_key    pii       pseudonym\nsilver       claims             member_id     phi       true\nsilver       claims             member_id     pii       direct\nsilver       claims             service_date  phi       true\nsilver       claims_quarantine  member_id     phi       true\nsilver       claims_quarantine  member_id     pii       direct\nsilver       members            birth_date    phi       true\nsilver       members            birth_date    pii       quasi\nsilver       members            email         pii       direct\nsilver       members            first_name    pii       direct\nsilver       members            last_name     pii       direct\nsilver       members            member_id     phi       true\nsilver       members            member_id     pii       direct\nsilver       members            phone         pii       direct\nsilver       members            zip           pii       quasi\n(20 rows)"
+ },
+ "27-051": {
+  "cmd": "sql.sh \"DESCRIBE TABLE claims_prod.silver.members\"",
+  "text": "col_name                  data_type  comment                                                           \n------------------------  ---------  ------------------------------------------------------------------\nmember_id                 string     Health plan member identifier                                     \nfirst_name                string     Given name                                                        \nlast_name                 string     Family name                                                       \nbirth_date                date       Date of birth                                                     \nzip                       string     5-digit ZIP code                                                  \nphone                     string     Phone number                                                      \nemail                     string     Email address                                                     \nplan                      string     Line of business                                                  \nrestricted                boolean    Confidential member (e.g. a plan employee): hidden by a row filter"
+ },
+ "27-055": {
+  "cmd": "databricks jobs get-run 925861379625278 --include-history",
+  "text": "run 925861379625278  claims-governance-prod\ntask           start (UTC-5)        setup    run  result\nmake_members   2026-12-05 00:47:52   562 s   77 s  SUCCESS\ndeidentify     2026-12-05 00:58:32     1 s   26 s  SUCCESS\nscan           2026-12-05 00:59:00     1 s   35 s  FAILED\nscan           2026-12-05 01:22:03   562 s  101 s  SUCCESS"
+ },
+ "27-056": {
+  "cmd": "task scan (first run): error and driver output",
+  "text": "ERROR: IllegalStateException: 11 sensitive column(s) not tagged: bronze.claims_raw.member_id, silver.claims.member_id, silver.claims_quarantine.member_id, silver.members.member_id, silver.members.first_name, silver.members.last_name, silver.members.birth_date, silver.members.zip, silver.members.phone, silv\n{\"event\":\"scan\",\"column\":\"silver.members.member_id\",\"detected\":\"member_id\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.first_name\",\"detected\":\"name\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.last_name\",\"detected\":\"name\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.birth_date\",\"detected\":\"birth_date\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.zip\",\"detected\":\"zip\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.phone\",\"detected\":\"phone\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan\",\"column\":\"silver.members.email\",\"detected\":\"email\",\"tagged\":false,\"verdict\":\"UNTAGGED\"}\n{\"event\":\"scan_done\",\"columns\":50,\"sensitive\":11,\"untagged\":11}"
+ },
+ "27-057": {
+  "cmd": "task scan (repair run, after the policy was applied): driver output",
+  "text": "{\"event\":\"scan\",\"column\":\"silver.members.member_id\",\"detected\":\"member_id\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.first_name\",\"detected\":\"name\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.last_name\",\"detected\":\"name\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.birth_date\",\"detected\":\"birth_date\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.zip\",\"detected\":\"zip\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.phone\",\"detected\":\"phone\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan\",\"column\":\"silver.members.email\",\"detected\":\"email\",\"tagged\":true,\"verdict\":\"OK (tagged)\"}\n{\"event\":\"scan_done\",\"columns\":50,\"sensitive\":11,\"untagged\":0}"
+ },
+ "27-058": {
+  "cmd": "python3 ops/lineage.py claims_prod.gold.member_month",
+  "text": "built from  claims_prod.silver.claims             by claims-pipeline-prod\nused by     (no table)                            by claims-governance-prod, claims-pipeline-prod, notebook 2430899399413357\nused by     claims_prod.share.paid_by_month       by claims-governance-prod\nused by     claims_prod.share.member_month_deid   by claims-governance-prod"
+ },
+ "27-059": {
+  "cmd": "python3 ops/lineage.py claims_prod.share.paid_by_month paid; … gold.member_month paid",
+  "text": "claims_prod.share.paid_by_month.paid  <-  claims_prod.gold.member_month.paid   (recorded 2026-12-05 05:58)\nclaims_prod.gold.member_month.paid  <-  claims_prod.silver.claims.amount   (recorded 2026-12-01 19:27)\nclaims_prod.gold.member_month.paid  <-  claims_prod.silver.claims.status   (recorded 2026-12-01 19:27)"
+ },
+ "27-061": {
+  "cmd": "infra/46-audit-logs.sh",
+  "text": "== audit storage account stauditdemo01 (separate from the data lake; LRS; logs are small: cents per month)\n== retention: audit logs are deleted after 365 days (lifecycle rule)\n== diagnostic setting on the workspace: which event categories are kept\n{\n  \"categories\": \"unityCatalog, databrickssql, secrets, accounts, jobs, clusters, notebook, workspace, sqlPermissions\",\n  \"destination\": \"…/resourceGroups/rg-scala-spark-course/providers/Microsoft.Storage/storageAccounts/stauditdemo01\",\n  \"name\": \"audit-to-storage\"\n}\n== who may read the audit logs: the platform team (here the deploy identity), read-only\nStorage Blob Data Reader -> deploying service principal (no write, no delete: logs can't be altered by the reader)"
+ },
+ "27-062": {
+  "cmd": "python3 ops/audit.py --who claims-analyst,claims-engineer,claims-auditor --denied",
+  "text": "time (UTC)            who              category      action                            object                 status  error\n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T06:17:59Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T06:18:20Z  claims-engineer  unityCatalog  generateTemporaryTableCredential                         403   no MODIFY on Table 'claims_prod.si\n2026-12-05T06:18:21Z  claims-engineer  unityCatalog  generateTemporaryTableCredential                         403   no MODIFY on Table 'claims_prod.si\n2026-12-05T06:36:28Z  claims-analyst   secrets       getSecret                         claims-kv  pseudo-key  1004  no secret-scopes.secrets/get permi\n2026-12-05T06:36:34Z  claims-engineer  secrets       getSecret                         claims-kv  pseudo-key  1004  no secret-scopes.secrets/get permi\n2026-12-05T07:44:46Z  claims-engineer  unityCatalog  generateTemporaryTableCredential                         403   no MODIFY on Table 'claims_prod.si\n2026-12-05T07:44:46Z  claims-engineer  unityCatalog  generateTemporaryTableCredential                         403   no MODIFY on Table 'claims_prod.si\n2026-12-05T07:44:53Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T07:44:53Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T07:44:53Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T07:44:53Z  claims-analyst   unityCatalog  getSchema                         claims_prod.gold       403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T07:44:55Z  claims-analyst   unityCatalog  getSchema                         claims_prod.silver     403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T07:44:55Z  claims-analyst   unityCatalog  getSchema                         claims_prod.silver     403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T07:44:55Z  claims-analyst   unityCatalog  getSchema                         claims_prod.silver     403   no BROWSE on Catalog 'claims_prod'\n2026-12-05T07:44:55Z  claims-analyst   unityCatalog  getSchema                         claims_prod.silver     403   no BROWSE on Catalog 'claims_prod'\n(18 of 2440 events)"
+ },
+ "27-065": {
+  "cmd": "az storage account show -n stscalacoursedemo01 (encryption); az sql db tde show -d claims; az sql server show (TLS)",
+  "text": "{\n  \"account\": \"stscalacoursedemo01\",\n  \"blob\": true,\n  \"file\": true,\n  \"httpsOnly\": true,\n  \"infrastructureEncryption\": null,\n  \"keySource\": \"Microsoft.Storage\",\n  \"minTls\": \"TLS1_2\"\n}\ndatabase claims:\n{\n  \"transparentDataEncryption\": \"Enabled\"\n}\n{\n  \"minimalTlsVersion\": \"1.2\",\n  \"sqlServer\": \"sql-scala-course-demo01-centralus\"\n}"
+ },
+ "27-067": {
+  "cmd": "infra/45-key-vault.sh",
+  "text": "== key vault kv-scala-course-demo01 (standard tier: billed per operation, about $0.03 per 10,000)\nName                    Sku       SoftDelete    SoftDeleteDays    PublicNetwork\n----------------------  --------  ------------  ----------------  ---------------\nkv-scala-course-demo01  standard  True          7                 Enabled\n== pseudonymisation key: 32 random bytes, generated here and written straight to the vault\nSecret      Enabled    Purpose\n----------  ---------  ----------------\npseudo-key  True       pseudonymisation\n== a Key Vault-backed secret scope (Databricks reads the vault directly)\n  scope claims DATABRICKS\n  scope claims-kv AZURE_KEYVAULT\n== who may read secrets (scope ACLs; workspace admins can always manage scopes)\n  claims     claims-data-owner    MANAGE\n  claims-kv  claims-data-owner    MANAGE\nSecrets in 'claims-kv' are read from kv-scala-course-demo01; Databricks holds get/list on the vault (access policy added when the scope was created):\nObjectId                              Secrets\n------------------------------------  -------------------\n3691030f-0000-0000-0000-000000000000  get,list,set,delete\n72096c2e-0000-0000-0000-000000000000  get,list"
+ },
+ "27-068": {
+  "cmd": "as.sh claims-analyst secrets list-scopes; as.sh claims-analyst secrets get-secret claims-kv pseudo-key",
+  "text": "Scope      Backend Type\nclaims     DATABRICKS\nclaims-kv  AZURE_KEYVAULT\nError: User claims-analyst does not have secret-scopes.secrets/get permission on scope claims-kv to perform this action.",
+  "bad": 1
+ },
+ "27-070": {
+  "cmd": "infra/47-retention.sh",
+  "text": "== lifecycle rule on the landing container\nRule                    Prefix           Cool_after_days    Delete_after_days\n----------------------  ---------------  -----------------  -------------------\nlanding-claims-7-years  landing/claims/  30.0               2555.0\n== quarantine: rows older than 90 days (dry run: count only; the scheduled job runs the DELETE)\nrows_due  oldest_load_day  cutoff    \n--------  ---------------  ----------\n0         None             2026-09-06\n(1 row)\n== Delta time travel window and VACUUM (dry run lists the files it would delete)\nkey                                                       value                                                       \n--------------------------------------------------------  ------------------------------------------------------------\ndelta.deletedFileRetentionDuration                        interval 7 days                                             \ndelta.logRetentionDuration                                interval 30 days                                            \npath\n----\n(0 rows)"
+ },
+ "27-071": {
+  "cmd": "sql.sh \"SHOW TBLPROPERTIES claims_prod.silver.claims\"",
+  "text": "key                                                       value\n--------------------------------------------------------  ------------------------------------------------------------\ndelta.constraints.amount_not_negative                     amount >= 0\ndelta.constraints.status_known                            status IN ('SUBMITTED', 'APPROVED', 'PAID', 'DENIED')"
+ },
+ "27-072": {
+  "cmd": "sql_as.sh claims-engineer \"INSERT INTO claims_dev.silver.claims (claim_id, version, member_id, service_date, amount, status, updated_at, source_file) VALUES ('C-TEST', 1, 'M00001', DATE'2026-11-01', -5.00, 'PAID', current_timestamp(), 'manual')\"",
+  "text": "FAILED: [DELTA_VIOLATE_CONSTRAINT_WITH_VALUES] CHECK constraint amount_not_negative (amount >= 0) violated by row with values:\n - amount : -5.00."
+ },
+ "27-074": {
+  "cmd": "sql_as.sh claims-auditor \"SELECT run_id, verdict, count(*) AS columns FROM claims_prod.ops.classification_scan WHERE detected <> '' GROUP BY run_id, verdict ORDER BY run_id\"",
+  "text": "run_id           verdict      columns\n---------------  -----------  -------\n925861379625278  OK (tagged)  11\n925861379625278  UNTAGGED     11\n(2 rows)"
+ },
+ "28-006": {
+  "cmd": "git log --oneline --decorate -9 -- part-05-production/chapter-28/code .github/workflows; git ls-remote --tags origin",
+  "text": "746a80a (HEAD -> main) Roll back to claims-platform 1.2.0 (revert 17bbd33): keep the Python ops helpers; dev and QA return to the released version\n17bbd33 claims-platform 1.3.0: no Python. Ops tools rewritten in Scala (tools.Lineage, tools.Audit, tools.RecordRun, unit-tested), shell JSON handling with jq, render.py/30-deploy.sh/runjob.sh replaced by the bundle; bundle uploads only what jobs need; 35-roles.sh keeps other roles.txt lines\n37a9fba (tag: v1.2.0) ci_deploy: the log copy can no longer change the deployment's result (first CI run: a successful deploy reported as failed)\ne7f32ad Chapter 28: GitHub Actions workflow (build, test, deploy dev -> QA, approved prod on tags); deployment logs kept in the log volume\na78f9c5 Chapter 28 (in progress): bundle, QA environment as code (OpenTofu), cluster policy, CI/CD identities, deploy checks\n\ntags on GitHub:\nv1.2.0"
+ },
+ "28-007": {
+  "cmd": "sbt test",
+  "text": "PipelineRoleSpec  PolicySpec  LatestSpec  MakeMembersSpec  DetectSpec  DeidentifySpec  ReplaceSpec  GoldSpec  \nValidateSpec  PseudonymSpec  ParseSpec  Tests:succeeded 39, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "28-008": {
+  "cmd": "sbt \"show libraryDependencies\"",
+  "text": "org.scala-lang:scala-library:2.13.16\norg.apache.spark:spark-sql:4.1.0:provided\norg.scalatest:scalatest:3.2.19:test"
+ },
+ "28-009": {
+  "cmd": "sbt package; ls -l target/*.jar; jar tf target/claims-platform-1.2.0.jar",
+  "text": "153451 target/claims-platform-1.2.0.jar\nclasses: 68   org/apache/spark: 0\ncloud/\ngov/"
+ },
+ "28-015": {
+  "cmd": "databricks bundle validate -t prod --var version=1.2.0",
+  "text": "  in databricks.yml:41:3\n\nAdd a top-level permission so this identity can access deployed files and resources:\n  permissions:\n    - service_principal_name: 9000130e-0000-0000-0000-000000000000\n      level: CAN_VIEW\n\nName: claims-platform\nTarget: prod\nWorkspace:\n  Host: https://adb-1234567890123456.7.azuredatabricks.net\n  User: 3e53c245-0000-0000-0000-000000000000\n  Path: /Workspace/Users/9000130e-0000-0000-0000-000000000000/.bundle/claims-platform/prod\n\nFound 1 warning"
+ },
+ "28-016": {
+  "cmd": "as.sh claims-pipeline@prod bundle plan -t prod --var version=1.2.0",
+  "text": "Databricks CLI v1.30.0\nupdate jobs.claims_pipeline\n\nPlan: 0 to add, 1 to change, 0 to delete, 0 unchanged\n\n# what exactly would change:\nupdate  tasks[task_key='day_1'].spark_jar_task.run_as_repl   (in Databricks: true)\nupdate  tasks[task_key='day_2'].spark_jar_task.run_as_repl   (in Databricks: true)\nupdate  tasks[task_key='day_3'].spark_jar_task.run_as_repl   (in Databricks: true)\nupdate  tasks[task_key='probe'].spark_jar_task.run_as_repl   (in Databricks: true)"
+ },
+ "28-017": {
+  "cmd": "databricks jobs get … (claims-platform-dev, -qa, -prod)",
+  "text": "job                   version  runs as              JAR from\n--------------------  -------  -------------------  ----------------------------------\nclaims-platform-dev   1.2.0    claims-cicd-nonprod  /Volumes/claims_dev/ops/artifacts\nclaims-platform-qa    1.2.0    claims-cicd-nonprod  /Volumes/claims_qa/ops/artifacts\nclaims-platform-prod  1.2.0    claims-cicd-prod     /Volumes/claims_prod/ops/artifacts"
+ },
+ "28-021": {
+  "cmd": "tofu plan -var env=qa -out qa.tfplan   (5 Dec)",
+  "text": "  # databricks_catalog.env will be created\n  + resource \"databricks_catalog\" \"env\" {\n      + catalog_type                   = (known after apply)\n      + comment                        = \"Claims platform, qa environment (managed by OpenTofu: infra/tofu)\"\n      + name                           = \"claims_qa\"\n      + storage_root                   = \"abfss://lake@stscalacoursedemo01.dfs.core.windows.net/claims_qa\"\n  # databricks_schema.layer[\"bronze\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Claim records exactly as received\"\n      + name                           = \"bronze\"\n  # databricks_schema.layer[\"gold\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Aggregates for reporting\"\n      + name                           = \"gold\"\n  # databricks_schema.layer[\"ops\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Run logs, environment facts, scan results, artifacts and cluster logs\"\n      + name                           = \"ops\"\n  # databricks_schema.layer[\"silver\"] will be created\n      + catalog_name                   = \"claims_qa\"\n      + comment                        = \"Validated, deduplicated claims and members\"\n      + name                           = \"silver\"\n  # databricks_volume.ops[\"artifacts\"] will be created\n      + catalog_name = \"claims_qa\"\n      + comment      = \"Versioned JARs deployed by CI/CD\"\n      + name         = \"artifacts\"\n  # databricks_volume.ops[\"logs\"] will be created\n      + catalog_name = \"claims_qa\"\n      + comment      = \"Cluster logs delivered by Databricks\"\n      + name         = \"logs\"\nPlan: 7 to add, 0 to change, 0 to destroy.\n  + catalog = \"claims_qa\""
+ },
+ "28-022": {
+  "cmd": "tofu apply qa.tfplan   (5 Dec)",
+  "text": "databricks_catalog.env: Creation complete after 4s [id=claims_qa]\ndatabricks_schema.layer[\"silver\"]: Creation complete after 0s [id=claims_qa.silver]\ndatabricks_schema.layer[\"ops\"]: Creation complete after 0s [id=claims_qa.ops]\ndatabricks_schema.layer[\"gold\"]: Creation complete after 0s [id=claims_qa.gold]\ndatabricks_schema.layer[\"bronze\"]: Creation complete after 0s [id=claims_qa.bronze]\ndatabricks_volume.ops[\"artifacts\"]: Creation complete after 1s [id=claims_qa.ops.artifacts]\ndatabricks_volume.ops[\"logs\"]: Creation complete after 1s [id=claims_qa.ops.logs]\nApply complete! Resources: 7 added, 0 changed, 0 destroyed."
+ },
+ "28-023": {
+  "cmd": "tofu plan -var env=qa",
+  "text": "databricks_catalog.env: Refreshing state... [id=claims_qa]\ndatabricks_schema.layer[\"silver\"]: Refreshing state... [id=claims_qa.silver]\ndatabricks_schema.layer[\"gold\"]: Refreshing state... [id=claims_qa.gold]\ndatabricks_schema.layer[\"bronze\"]: Refreshing state... [id=claims_qa.bronze]\ndatabricks_schema.layer[\"ops\"]: Refreshing state... [id=claims_qa.ops]\ndatabricks_volume.ops[\"artifacts\"]: Refreshing state... [id=claims_qa.ops.artifacts]\ndatabricks_volume.ops[\"logs\"]: Refreshing state... [id=claims_qa.ops.logs]\nNo changes. Your infrastructure matches the configuration."
+ },
+ "28-026": {
+  "cmd": "databricks api get \"/api/2.0/preview/accounts/access-control/rule-sets?name=accounts/<account>/servicePrincipals/30b2a00f-…/ruleSets/default&etag=\"",
+  "text": "\"grant_rules\": [ { \"principals\": [\"servicePrincipals/3e53c245-0000-0000-0000-000000000000\"], \"role\": \"roles/servicePrincipal.manager\" } ]",
+  "bad": 1
+ },
+ "28-027": {
+  "cmd": "ops/ci_deploy.sh dev 1.2.0",
+  "text": "run 980234721079400: INTERNAL_ERROR FAILED\nTask probe failed with message: Unexpected user error while preparing the cluster for the job. Cause: PERMISSION_DENIED: You are not authorized to create clusters. Please contact your administrator. This caused all downstream tasks to get skipped."
+ },
+ "28-029": {
+  "cmd": "infra/55-cluster-policy.sh",
+  "text": "updated policy claims-job-policy (00119F831ADD386B)\n  claims-cicd-prod     CAN_USE\n  claims-cicd-nonprod  CAN_USE\n  admins               CAN_USE\n  cluster_type                                   {'type': 'fixed', 'value': 'job'}\n  spark_version                                  {'type': 'fixed', 'value': '18.x-scala2.13'}\n  node_type_id                                   {'type': 'fixed', 'value': 'Standard_D4ds_v5'}\n  num_workers                                    {'type': 'fixed', 'value': 0}\n  spark_conf.spark.databricks.cluster.profile    {'type': 'fixed', 'value': 'singleNode'}\n  data_security_mode                             {'type': 'fixed', 'value': 'SINGLE_USER'}\n  azure_attributes.availability                  {'type': 'fixed', 'value': 'ON_DEMAND_AZURE'}\n  custom_tags.ResourceClass                      {'type': 'fixed', 'value': 'SingleNode'}\n  custom_tags.cost_center                        {'type': 'fixed', 'value': 'claims-platform'}\n  dbus_per_hour                                  {'type': 'range', 'maxValue': 2}"
+ },
+ "28-030": {
+  "cmd": "ops/ci_deploy.sh dev 1.2.0",
+  "text": "Name: claims-platform\nTarget: dev\nWorkspace:\n  Host: https://adb-1234567890123456.7.azuredatabricks.net\n  User: 30b2a00f-0000-0000-0000-000000000000\n  Path: /Workspace/Users/30b2a00f-0000-0000-0000-000000000000/.bundle/claims-platform/dev\nFound 1 warning\nupdate jobs.claims_pipeline\nPlan: 0 to add, 1 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.2.0.jar...\nUploading bundle files to /Workspace/Users/30b2a00f-0000-0000-0000-000000000000/.bundle/claims-platform/dev/files...\nUpdated jobs.claims_pipeline\nFiles: 18 uploaded, 33 deleted\nResources: 0 created, 1 changed, 0 deleted, 0 unchanged\n== running job 25302219937969 (claims-platform-dev)\nrun 967335138473517\nrun 967335138473517: TERMINATED SUCCESS\n== deployment check: claims_dev, version 1.2.0, job run 967335138473517\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed\nexit 0"
+ },
+ "28-034": {
+  "cmd": "GitHub check runs for commit e7f32ad (first push of the workflow)",
+  "text": "deploy-qa  completed  skipped  2026-12-06T13:07:29Z -> 2026-12-06T13:07:29Z\ndeploy-prod  completed  skipped  2026-12-06T12:56:34Z -> 2026-12-06T12:56:33Z\nvalidate  completed  skipped  2026-12-06T12:56:34Z -> 2026-12-06T12:56:33Z\ndeploy-dev  completed  failure  2026-12-06T12:56:36Z -> 2026-12-06T13:07:29Z\nbuild  completed  success  2026-12-06T12:55:15Z -> 2026-12-06T12:56:33Z"
+ },
+ "28-035": {
+  "cmd": "what happened",
+  "text": "2026-12-06 12:56–13:07 UTC, first push of the workflow (commit e7f32ad): build success; deploy-dev reported FAILURE (exit code 1).\nOn Databricks the job run it started, 1016764533767545, succeeded, and the deployment checks pass when run on it:\n  job run result SUCCESS · version 1.2.0 · claims-platform-1.2.0.jar · 3 days · 0 unreconciled · 742290 silver · 68370 gold\nCause: ci_deploy.sh copies its log to the volume in an EXIT trap. The folder logs/deployments didn't exist and `databricks fs cp`\ndoesn't create folders, so the copy failed; under `set -e` the trap's failing command became the script's exit code.\nReproduced: bash -c 'set -euo pipefail; f(){ rc=$?; (false) && echo x; }; trap f EXIT; true'  -> exit code 1\nFix (commit 37a9fba): the trap creates the folder, turns off -e, and always exits with the deployment's own code."
+ },
+ "28-036": {
+  "cmd": "GitHub check runs for commit 37a9fba (the fix)",
+  "text": "deploy-qa  completed  success  2026-12-06T13:21:00Z -> 2026-12-06T13:26:30Z\nvalidate  completed  skipped  2026-12-06T13:10:22Z -> 2026-12-06T13:10:21Z\ndeploy-prod  completed  skipped  2026-12-06T13:10:22Z -> 2026-12-06T13:10:21Z\ndeploy-dev  completed  success  2026-12-06T13:10:23Z -> 2026-12-06T13:20:58Z\nbuild  completed  success  2026-12-06T13:09:25Z -> 2026-12-06T13:10:21Z"
+ },
+ "28-037": {
+  "cmd": "databricks fs cat /Volumes/claims_dev/ops/logs/deployments/20261206T132055Z-v1.2.0-github-47653303405-exit0.log",
+  "text": "Name: claims-platform\nTarget: dev\nWorkspace:\n  Host: https://adb-1234567890123456.7.azuredatabricks.net\n  User: 30b2a00f-0000-0000-0000-000000000000\n  Path: /Workspace/Users/30b2a00f-0000-0000-0000-000000000000/.bundle/claims-platform/dev\nValidation OK!\nupdate jobs.claims_pipeline\nPlan: 0 to add, 1 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.2.0.jar...\nUploading bundle files to /Workspace/Users/30b2a00f-0000-0000-0000-000000000000/.bundle/claims-platform/dev/files...\nUpdated jobs.claims_pipeline\nFiles: 18 uploaded, 0 deleted\nResources: 0 created, 1 changed, 0 deleted, 0 unchanged\n== running job 25302219937969 (claims-platform-dev)\nrun 670072889844459\nrun 670072889844459: TERMINATED SUCCESS\n== deployment check: claims_dev, version 1.2.0, job run 670072889844459\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed"
+ },
+ "28-040": {
+  "cmd": "6 Dec, GitHub: the first release",
+  "text": "2026-12-06 13:36 UTC: release v1.2.0 published (tag on commit 37a9fba). Workflow run: build succeeded; deploy-prod failed in 1 second.\nGitHub check-run annotations for deploy-prod:\n  Tag \"v1.2.0\" is not allowed to deploy to prod due to environment protection rules.\n  The deployment was rejected or didn't satisfy other protection rules.\nCause: the prod environment's \"Deployment branches and tags\" rule v* had been added as a branch rule (the dialog's default ref type).\nFix (the author, in repo Settings > Environments > prod): rule re-added with Ref type: Tag, pattern v*; \"Re-run failed jobs\".\n13:39:51 deploy-prod started after the author approved it (required reviewer); 13:50:47 completed: success."
+ },
+ "28-041": {
+  "cmd": "databricks fs cat /Volumes/claims_prod/ops/logs/deployments/20261206T135042Z-v1.2.0-github-47655877255-exit0.log",
+  "text": "Name: claims-platform\nTarget: prod\nWorkspace:\n  Host: https://adb-1234567890123456.7.azuredatabricks.net\n  User: 9000130e-0000-0000-0000-000000000000\n  Path: /Workspace/Users/9000130e-0000-0000-0000-000000000000/.bundle/claims-platform/prod\nValidation OK!\ncreate jobs.claims_pipeline\nPlan: 1 to add, 0 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.2.0.jar...\nUploading bundle files to /Workspace/Users/9000130e-0000-0000-0000-000000000000/.bundle/claims-platform/prod/files...\nCreated jobs.claims_pipeline\nFiles: 18 uploaded, 0 deleted\nResources: 1 created, 0 changed, 0 deleted, 0 unchanged\n== running job 982400150142391 (claims-platform-prod)\nrun 95514407755333\nrun 95514407755333: TERMINATED SUCCESS\n== deployment check: claims_prod, version 1.2.0, job run 95514407755333\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed"
+ },
+ "28-042": {
+  "cmd": "python3 ops/record_run.py 95514407755333 recorded/runs",
+  "text": "run 95514407755333  claims-platform-prod  2026-12-06 08:40:10 -> 08:49:59  SUCCESS\ntask     setup    run  result\nprobe     384 s   57 s  SUCCESS\nday_1       1 s   63 s  SUCCESS\nday_2       1 s   44 s  SUCCESS\nday_3       1 s   35 s  SUCCESS"
+ },
+ "28-043": {
+  "cmd": "ops/validate_deploy.sh prod 1.2.0 95514407755333",
+  "text": "== deployment check: claims_prod, version 1.2.0, job run 95514407755333\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.2.0\n  ok    JAR the job runs                             claims-platform-1.2.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed"
+ },
+ "28-045": {
+  "cmd": "what happened next (6 Dec)",
+  "text": "2026-12-06: 1.3.0 (ops helpers rewritten in Scala, no Python) passed dev and QA through CI (commit 17bbd33).\nThe author decided to keep 1.2.0 (Python ops helpers) in every environment: production stayed on the approved v1.2.0 release,\nand dev and QA were rolled back through CI:\n  git revert 17bbd33 (code only; course records kept)  ->  commit 746a80a, code identical to tag v1.2.0\n  push to main  ->  build (version 1.2.0)  ->  deploy-dev: success  ->  deploy-qa: success  (all 7 checks each)\nAfterwards: claims-platform-dev 1.2.0 · claims-platform-qa 1.2.0 · claims-platform-prod 1.2.0"
+ },
+ "28-046": {
+  "cmd": "GitHub check runs for commit 746a80a (the rollback)",
+  "text": "deploy-qa  completed  success  2026-12-06T14:38:42Z -> 2026-12-06T14:44:08Z\nvalidate  completed  skipped  2026-12-06T14:28:23Z -> 2026-12-06T14:28:22Z\ndeploy-prod  completed  skipped  2026-12-06T14:28:23Z -> 2026-12-06T14:28:22Z\ndeploy-dev  completed  success  2026-12-06T14:28:24Z -> 2026-12-06T14:38:40Z\nbuild  completed  success  2026-12-06T14:27:15Z -> 2026-12-06T14:28:22Z"
+ },
+ "28-047": {
+  "cmd": "databricks fs ls /Volumes/claims_{dev,qa,prod}/ops/logs/deployments/",
+  "text": "claims_dev/ops/logs/deployments/20261206T132055Z-v1.2.0-github-47653303405-exit0.log\nclaims_dev/ops/logs/deployments/20261206T141252Z-v1.3.0-github-47658045345-exit0.log\nclaims_dev/ops/logs/deployments/20261206T143837Z-v1.2.0-github-47660925129-exit0.log\nclaims_qa/ops/logs/deployments/20261206T132627Z-v1.2.0-github-47653303405-exit0.log\nclaims_qa/ops/logs/deployments/20261206T141842Z-v1.3.0-github-47658045345-exit0.log\nclaims_qa/ops/logs/deployments/20261206T144405Z-v1.2.0-github-47660925129-exit0.log\nclaims_prod/ops/logs/deployments/20261206T135042Z-v1.2.0-github-47655877255-exit0.log"
+ },
+ "29-007": {
+  "cmd": "databricks fs cat /Volumes/claims_dev/ops/logs/<cluster>/driver/stdout | grep day_3",
+  "text": "{\"ts\":\"2026-12-06T15:49:38.120066171Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"start\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"input\":\"abfss://REDACTED_CREDENTIA\n{\"ts\":\"2026-12-06T15:50:05.179718092Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"bronze\",\"stages\":3,\"executor_run_ms\":4575,\"shuffle_write_byt\n{\"ts\":\"2026-12-06T15:50:05.180581497Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"count\",\"stages\":3,\"executor_run_ms\":2467,\"shuffle_write_byte\n{\"ts\":\"2026-12-06T15:50:05.180683034Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"gold\",\"stages\":13,\"executor_run_ms\":2682,\"shuffle_write_byte\n{\"ts\":\"2026-12-06T15:50:05.180765030Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"metrics\",\"stages\":1,\"executor_run_ms\":190,\"shuffle_write_byt\n{\"ts\":\"2026-12-06T15:50:05.180784441Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"quarantine\",\"stages\":7,\"executor_run_ms\":5864,\"shuffle_write\n{\"ts\":\"2026-12-06T15:50:05.180816977Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"phase_metrics\",\"phase\":\"validate\",\"stages\":2,\"executor_run_ms\":341,\"shuffle_write_by\n{\"ts\":\"2026-12-06T15:50:05.180849309Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"600154230024492-day_3\",\"event\":\"done\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-03\",\"read\":300000,\"valid\":296995,\"quaran"
+ },
+ "29-010": {
+  "cmd": "sql.sh \"SELECT split(phase, ' - ')[0] AS phase, count(*) AS stages, sum(tasks) AS tasks, round(sum(executor_run_ms)/1000,1) AS executor_s, round(sum(shuffle_write_bytes)/1048576,1) AS shuffle_mb, sum(spill_disk_bytes) AS spill_bytes, round(sum(input_bytes)/1048576,1) AS input_mb FROM claims_dev.ops.stage_metrics WHERE run_id = '600154230024492-day_3' AND phase <> 'metrics' GROUP BY 1 ORDER BY executor_s DESC\"",
+  "text": "phase       stages  tasks  executor_s  shuffle_mb  spill_bytes  input_mb\n----------  ------  -----  ----------  ----------  -----------  --------\nquarantine  9       20     7.0         0.0         0            14.6\nmerge       9       19     6.1         32.2        0            33.5\nbronze      5       12     5.9         0.0         0            19.0\ngold        13      25     2.7         1.4         0            0.0\ncount       3       5      2.5         0.0         0            18.2\nvalidate    2       5      0.3         0.0         0            0.0\n(6 rows)"
+ },
+ "29-011": {
+  "cmd": "sql.sh \"SELECT stage_id, split(phase, ' - ')[0] AS phase, tasks, duration_ms, executor_run_ms, executor_cpu_ms, gc_ms, shuffle_read_bytes, shuffle_write_bytes FROM claims_dev.ops.stage_metrics WHERE run_id = '600154230024492-day_3' AND phase LIKE 'merge%' ORDER BY stage_id LIMIT 6\"",
+  "text": "stage_id  phase  tasks  duration_ms  executor_run_ms  executor_cpu_ms  gc_ms  shuffle_read_bytes  shuffle_write_bytes\n--------  -----  -----  -----------  ---------------  ---------------  -----  ------------------  -------------------\n163       merge  2      603          830              710              0      0                   9851502\n165       merge  4      376          1267             938              0      9851502             0\n166       merge  4      269          841              413              0      0                   3293699\n167       merge  1      184          0                0                0      0                   0\n169       merge  1      788          752              715              24     3293699             4352\n172       merge  1      228          183              115              0      4352                0\n(6 rows)"
+ },
+ "29-015": {
+  "cmd": "sbt \"testOnly obs.*\"",
+  "text": "StageMetricsSpec:\n- every stage is labelled with the step (job description) that caused it\n- performance budget: the aggregate stays within 2 shuffle stages and no spill\n- a regression the budget catches: an extra repartition adds a shuffle stage\nMonitorSpec:\n- latest run per day; mean of readable, non-negative amounts; cents show up as a 100x mean\nChecksSpec:\n- a normal day passes every check\n- a missing day fails freshness, and nothing else is judged\n- amounts sent in cents: the job would be green, the mean_amount check is not\n- quarantine rate: 1% OK, 3% warning, 8% critical\n- reconciliation fails when a row is lost\n- volume: ±30% of the median is fine; half the rows is a warning\n- duration: a run 2x slower than the recent median is a performance regression (warning)\n- the first day has no history: drift checks pass and say so\n- the day being judged is never part of its own baseline\n- incident 1: the file is corrected and re-run, but silver still holds cents: silver_vs_bronze is CRITICAL\n- silver_vs_bronze: no silver rows from a day with valid rows is CRITICAL\nTests: succeeded 15, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "29-016": {
+  "cmd": "sbt test",
+  "text": "StageMetricsSpec  PipelineRoleSpec  PolicySpec  LatestSpec  MonitorSpec  MakeMembersSpec  DetectSpec  \nDeidentifySpec  ReplaceSpec  ChecksSpec  GoldSpec  ValidateSpec  PseudonymSpec  ParseSpec  Tests:succeeded \n54, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "29-019": {
+  "cmd": "ops/ci_deploy.sh dev 1.4.0",
+  "text": "Name: claims-platform\nTarget: dev\nWorkspace:\n  Host: https://adb-1234567890123456.7.azuredatabricks.net\n  User: 30b2a00f-0000-0000-0000-000000000000\n  Path: /Workspace/Users/30b2a00f-0000-0000-0000-000000000000/.bundle/claims-platform/dev\nValidation OK!\ncreate jobs.claims_daily\nupdate jobs.claims_pipeline\nPlan: 1 to add, 1 to change, 0 to delete, 0 unchanged\nUploading target/claims-platform-1.4.0.jar...\nUploading bundle files to /Workspace/Users/30b2a00f-0000-0000-0000-000000000000/.bundle/claims-platform/dev/files...\nUpdated jobs.claims_pipeline\nCreated jobs.claims_daily\nFiles: 18 uploaded, 0 deleted\nResources: 1 created, 1 changed, 0 deleted, 0 unchanged\n== running job 25302219937969 (claims-platform-dev)\nrun 600154230024492\nrun 600154230024492: TERMINATED SUCCESS\n== deployment check: claims_dev, version 1.4.0, job run 600154230024492\n  ok    job run result                               SUCCESS\n  ok    job version tag                              1.4.0\n  ok    JAR the job runs                             claims-platform-1.4.0.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed\ndeployment log kept: /Volumes/claims_dev/ops/logs/deployments/20261206T155102Z-v1.4.0-github-local-ch29-exit0.log"
+ },
+ "29-020": {
+  "cmd": "sql.sh \"SELECT check_name, status, observed, threshold FROM claims_dev.ops.health WHERE run_id = '600154230024492-monitor' ORDER BY check_name\"",
+  "text": "check_name       status  observed                         threshold\n---------------  ------  -------------------------------  ----------------------------\nduration         OK      25.9 s                           ≤ 59.4 s\nfreshness        OK      latest day loaded: 2026-11-03    day 2026-11-03 loaded\nmean_amount      OK      $1,250.38                        $1,249.99 ± 25.0%\nquarantine_rate  OK      1.0%                             ≤ 2.0% (critical above 5.0%)\nreconciliation   OK      296995 valid + 3005 quarantined  = 300000 read\nvolume           OK      300,000 rows                     300,000 rows ± 30.0%\n(6 rows)"
+ },
+ "29-021": {
+  "cmd": "databricks jobs get 1022657617208331",
+  "text": "name:        claims-daily-dev   (version 1.4.1)\ntimeout:     3600 s\nhealth:      RUN_DURATION_SECONDS GREATER_THAN 1200\nparameters:  day, default 2026-11-04\ntasks:\n  load     cloud.CloudPipeline  after: -     run_if: ALL_SUCCESS max_retries: 1  min_retry_interval_millis: 120000\n  monitor  obs.Monitor          after: load  run_if: ALL_DONE    max_retries: 0  min_retry_interval_millis: -"
+ },
+ "29-022": {
+  "cmd": "databricks lakeview list; databricks lakeview get …",
+  "text": "Claims operations (dev)  01f1f18de4391d879ed506c772b0df36  ACTIVE  (Workspace › Shared)\n  dataset runs: One row per day: the latest load of each day (the run log)\n  dataset health: The latest status of every check, per day\n  dataset alerts: Every alert raised (newest first)\n  dataset phases: Where the time goes: Spark executor time and shuffle per pipeline step, latest load of each day"
+ },
+ "29-023": {
+  "cmd": "sql.sh \"SELECT day, read AS rows_read, quarantined, round(100.0 * quarantined / read, 2) AS quarantine_pct, round(total_ms / 1000.0, 1) AS load_seconds, finished_at FROM (SELECT *, row_number() OVER (PARTITION BY day ORDER BY finished_at DESC) AS n FROM claims_dev.ops.run_log) WHERE n = 1 ORDER BY day\"",
+  "text": "day         rows_read  quarantined  quarantine_pct  load_seconds  finished_at\n----------  ---------  -----------  --------------  ------------  ------------------------\n2026-11-01  300000     2926         0.98            49.6          2026-12-06T15:48:41.856Z\n2026-11-02  300000     2937         0.98            29.6          2026-12-06T15:49:26.085Z\n2026-11-03  300000     3005         1.00            25.9          2026-12-06T15:50:05.545Z\n2026-11-04  300000     2992         1.00            53.7          2026-12-06T16:35:53.211Z\n2026-11-05  300000     3041         1.01            55.0          2026-12-06T16:41:34.048Z\n(5 rows)"
+ },
+ "29-024": {
+  "cmd": "sql.sh \"SELECT source_file, count(*) AS claims, round(avg(amount), 2) AS mean_amount, min(updated_at) AS first_update, max(updated_at) AS last_update FROM claims_dev.silver.claims GROUP BY source_file ORDER BY source_file\"",
+  "text": "source_file            claims  mean_amount  first_update              last_update\n---------------------  ------  -----------  ------------------------  ------------------------\nclaims_2026-11-01.csv  187697  1251.85      2026-11-01T00:00:00.000Z  2026-11-01T23:59:00.000Z\nclaims_2026-11-02.csv  211684  1250.61      2026-11-02T00:00:00.000Z  2026-11-02T23:59:00.000Z\nclaims_2026-11-03.csv  241230  1249.94      2026-11-03T00:00:00.000Z  2026-11-03T23:59:00.000Z\nclaims_2026-11-04.csv  264138  1251.90      2026-11-04T00:00:00.000Z  2026-11-04T23:59:00.000Z\nclaims_2026-11-05.csv  283252  1253.27      2026-11-05T00:00:00.000Z  2026-11-05T23:59:00.000Z\n(5 rows)"
+ },
+ "29-026": {
+  "cmd": "databricks jobs get-run 1107381370796967",
+  "text": "run 1107381370796967  claims-daily-dev  day=2026-11-04  FAILED\ntask     start     end       setup   run    result\nload     15:53:01  15:56:21   111 s   89 s  SUCCESS\nmonitor  15:56:21  15:56:42     1 s   20 s  FAILED"
+ },
+ "29-027": {
+  "cmd": "databricks jobs get-run-output <monitor task run>",
+  "text": "IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-04: mean_amount ($124,871.10; expected $1,250.13 ± 25.0%)"
+ },
+ "29-028": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.ops.health WHERE day = '2026-11-04'\"",
+  "text": "check_name       status    observed                         threshold                     detail                                        \n---------------  --------  -------------------------------  ----------------------------  ----------------------------------------------\nduration         WARNING   52.5 s                           ≤ 44.4 s                      recent median 29.6 s × 1.5                    \nfreshness        OK        latest day loaded: 2026-11-04    day 2026-11-04 loaded         data is current                               \nmean_amount      CRITICAL  $124,871.10                      $1,250.13 ± 25.0%             +9888.7% vs the median of 3 earlier days      \nquarantine_rate  OK        1.0%                             ≤ 2.0% (critical above 5.0%)  2992 of 300000 rows broke a rule              \nreconciliation   OK        297008 valid + 2992 quarantined  = 300000 read                 every row read is either loaded or quarantined\nvolume           OK        300,000 rows                     300,000 rows ± 30.0%          +0.0% vs the median of 3 earlier days         \n(6 rows)"
+ },
+ "29-030": {
+  "cmd": "sql.sh \"SELECT load_day, count(*), avg(try_cast(amount AS DOUBLE)), … FROM claims_dev.bronze.claims_raw GROUP BY load_day\"",
+  "text": "load_day    rows_read  mean_raw_amount  with_decimal_point\n----------  ---------  ---------------  ------------------\n2026-11-01  300000     1245.31          299523            \n2026-11-02  300000     1246.02          299493            \n2026-11-03  300000     1245.5           299518            \n2026-11-04  300000     124796.3         1139              \n(4 rows)"
+ },
+ "29-031": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.bronze.claims_raw WHERE version = '1' …\"",
+  "text": "load_day    source_file            claim_id   amount   status\n----------  ---------------------  ---------  -------  ------\n2026-11-03  claims_2026-11-03.csv  C00523738  2102.78  PAID  \n2026-11-03  claims_2026-11-03.csv  C00523739  834.02   PAID  \n2026-11-03  claims_2026-11-03.csv  C00523740  797.49   PAID  \n(3 rows)\nload_day    source_file            claim_id   amount  status  \n----------  ---------------------  ---------  ------  --------\n2026-11-04  claims_2026-11-04.csv  C00748404  143830  APPROVED\n2026-11-04  claims_2026-11-04.csv  C00748405  219560  DENIED  \n2026-11-04  claims_2026-11-04.csv  C00748406  211996  DENIED  \n(3 rows)"
+ },
+ "29-032": {
+  "cmd": "sql.sh \"DESCRIBE HISTORY claims_dev.silver.claims LIMIT 3\"",
+  "text": "version  timestamp                 userName             operation\n-------  ------------------------  -------------------  ---------\n56       2026-12-06T15:56:05.779Z  claims-cicd-nonprod  MERGE\n55       2026-12-06T15:49:57.141Z  claims-cicd-nonprod  MERGE\n54       2026-12-06T15:49:17.403Z  claims-cicd-nonprod  MERGE\n(3 rows)\n\nversion 56 (the bad load), operationMetrics:\n  numSourceRows 284435 · numTargetRowsInserted 222567 · numTargetRowsUpdated 58961"
+ },
+ "29-033": {
+  "cmd": "sql.sh \"SELECT month, sum(claims), sum(paid) FROM claims_dev.gold.member_month GROUP BY month\"",
+  "text": "month    claims  paid         \n-------  ------  -------------\n2026-11  21229   716941731.68 \n2026-10  398779  7482715974.23\n2026-09  386174  7157057945.60\n2026-08  158675  2630112944.26\n(4 rows)"
+ },
+ "29-034": {
+  "cmd": "after the corrected file: the re-run's checks, and silver",
+  "text": "-- the re-run: the monitor says every check is OK\ncheck_name       status   observed                       \n---------------  -------  -------------------------------\nduration         WARNING  52.4 s                         \nfreshness        OK       latest day loaded: 2026-11-04  \nmean_amount      OK       $1,251.16                      \nquarantine_rate  OK       1.0%                           \nreconciliation   OK       297008 valid + 2992 quarantined\nvolume           OK       300,000 rows                   \n(6 rows)\n\n-- but silver: mean amount of the claims whose latest version came from each day's file\nsource_file            claims  mean_amount\n---------------------  ------  -----------\nclaims_2026-11-01.csv  200982  1251.63    \nclaims_2026-11-02.csv  225468  1250.07    \nclaims_2026-11-03.csv  256879  1249.85    \nclaims_2026-11-04.csv  281528  124885.57  \n(4 rows)"
+ },
+ "29-037": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.ops.health WHERE run_id LIKE '706068899741044%'\"",
+  "text": "check_name        status    observed                         threshold                     detail                                                                 \n----------------  --------  -------------------------------  ----------------------------  -----------------------------------------------------------------------\nduration          WARNING   52.4 s                           ≤ 44.4 s                      recent median 29.6 s × 1.5                                             \nfreshness         OK        latest day loaded: 2026-11-04    day 2026-11-04 loaded         data is current                                                        \nmean_amount       OK        $1,251.16                        $1,250.13 ± 25.0%             +0.1% vs the median of 3 earlier days                                  \nquarantine_rate   OK        1.0%                             ≤ 2.0% (critical above 5.0%)  2992 of 300000 rows broke a rule                                       \nreconciliation    OK        297008 valid + 2992 quarantined  = 300000 read                 every row read is either loaded or quarantined                         \nsilver_vs_bronze  CRITICAL  $124,885.57 in silver            $1,251.16 (the file) ± 5.0%   +9881.6% : silver claims whose latest version came from this day's file\nvolume            OK        300,000 rows                     300,000 rows ± 30.0%          +0.0% vs the median of 3 earlier days                                  \n(7 rows)"
+ },
+ "29-038": {
+  "cmd": "RESTORE TABLE claims_dev.silver.claims TO VERSION AS OF 55",
+  "text": "table_size_after_restore  num_of_files_after_restore  num_removed_files  num_restored_files  removed_files_size  restored_files_size\n------------------------  --------------------------  -----------------  ------------------  ------------------  -------------------\n6792721                   1                           5                  1                   9813837             6792721            \n(1 row)\nclaims  mean_amount\n------  -----------\n742290  1250.44    \n(1 row)"
+ },
+ "29-039": {
+  "cmd": "after restore + reload: every check, silver by file, gold",
+  "text": "-- after recovery: every check for 2026-11-04\ncheck_name        status   observed                         threshold                   \n----------------  -------  -------------------------------  ----------------------------\nduration          WARNING  56.3 s                           ≤ 44.4 s                    \nfreshness         OK       latest day loaded: 2026-11-04    day 2026-11-04 loaded       \nmean_amount       OK       $1,251.16                        $1,250.13 ± 25.0%           \nquarantine_rate   OK       1.0%                             ≤ 2.0% (critical above 5.0%)\nreconciliation    OK       297008 valid + 2992 quarantined  = 300000 read               \nsilver_vs_bronze  OK       $1,251.33 in silver              $1,251.16 (the file) ± 5.0% \nvolume            OK       300,000 rows                     300,000 rows ± 30.0%        \n(7 rows)\n\n-- silver, by the file each claim's latest version came from\nsource_file            claims  mean_amount\n---------------------  ------  -----------\nclaims_2026-11-01.csv  200982  1251.63    \nclaims_2026-11-02.csv  225468  1250.07    \nclaims_2026-11-03.csv  256879  1249.85    \nclaims_2026-11-04.csv  281528  1251.33    \n(4 rows)\n\n-- gold, paid by month (compare with the incident)\nmonth    claims  paid        \n-------  ------  ------------\n2026-11  21229   13374290.51 \n2026-10  398779  249328623.92\n2026-09  386174  241576268.87\n2026-08  158675  98767287.31 \n(4 rows)"
+ },
+ "29-040": {
+  "cmd": "incident 1: the timeline, as kept",
+  "text": "2026-12-06T15:52:55Z upstream file landed: claims/claims_2026-11-04.csv\n2026-12-06T15:53:01Z daily run started: job 1022657617208331 run 1107381370796967 (day 2026-11-04)\n2026-12-06T15:57:25Z run 1107381370796967 finished: load SUCCESS, monitor FAILED\n2026-12-06T15:58:16Z corrected file received from upstream (amounts in dollars), replaces claims/claims_2026-11-04.csv\n2026-12-06T15:58:17Z attempt 1 at recovery: re-run day 2026-11-04 with the corrected file (run 770312230114144)\n2026-12-06T16:03:30Z run 770312230114144: load SUCCESS, monitor SUCCESS (every check OK)\n2026-12-06T16:05:09Z 1.4.1 deployed to dev; monitor only, day 2026-11-04 (run 706068899741044)\n2026-12-06T16:13:36Z run 706068899741044 (1.4.1, monitor only): FAILED, silver_vs_bronze CRITICAL\n2026-12-06T16:14:13Z silver restored to version 55 (before the bad load) by the table owner\n2026-12-06T16:14:15Z day 2026-11-04 loaded again from the corrected file (run 352121466386566)\n2026-12-06T16:20:40Z run 352121466386566: load SUCCESS, monitor SUCCESS: every check OK, silver agrees with the file. Incident closed."
+ },
+ "29-046": {
+  "cmd": "databricks jobs get-run 748253190604290",
+  "text": "load attempt 0 2026-12-06T16:21:29Z -> 2026-12-06T16:29:07Z setup 411s run 46s FAILED\nload attempt 1 2026-12-06T16:29:08Z -> 2026-12-06T16:29:20Z setup 1s run 10s FAILED\nmonitor attempt 0 2026-12-06T16:29:21Z -> 2026-12-06T16:29:48Z setup 1s run 25s FAILED\n\nload attempt 0: IllegalArgumentException: no input files for 2026-11-05: abfss://landing@stscalacoursedemo01.dfs.core.windows.net/claims/claims_2026-11-05*.csv\nload attempt 1: IllegalArgumentException: no input files for 2026-11-05: abfss://landing@stscalacoursedemo01.dfs.core.windows.net/claims/claims_2026-11-05*.csv\nmonitor attempt 0: IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-05: freshness (latest day loaded: 2026-11-04; expected day 2026-11-05 loaded)"
+ },
+ "29-047": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.ops.health WHERE day = '2026-11-05'\"",
+  "text": "check_name  status    observed                       threshold              detail                                          \n----------  --------  -----------------------------  ---------------------  ------------------------------------------------\nfreshness   CRITICAL  latest day loaded: 2026-11-04  day 2026-11-05 loaded  no successful load for 2026-11-05: data is stale\n(1 row)"
+ },
+ "29-048": {
+  "cmd": "databricks jobs repair-run 748253190604290 --rerun-all-failed-tasks",
+  "text": "load attempt 0 2026-12-06T16:21:29Z -> 2026-12-06T16:29:07Z setup 411s run 46s FAILED\nload attempt 1 2026-12-06T16:29:08Z -> 2026-12-06T16:29:20Z setup 1s run 10s FAILED\nload attempt 2 2026-12-06T16:32:32Z -> 2026-12-06T16:35:55Z setup 111s run 91s SUCCESS\nmonitor attempt 0 2026-12-06T16:29:21Z -> 2026-12-06T16:29:48Z setup 1s run 25s FAILED\nmonitor attempt 1 2026-12-06T16:35:56Z -> 2026-12-06T16:36:17Z setup 1s run 20s SUCCESS\n\n-- the repaired load's driver log:\n{\"ts\":\"2026-12-06T16:34:58.527412441Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"748253190604290-load\",\"event\":\"start\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-04\",\"input\":\"abfss://REDACTED_CREDENTIALS(e1b478f0"
+ },
+ "29-049": {
+  "cmd": "databricks jobs repair-run --json '{\"run_id\": 748253190604290, \"latest_repair_id\": 112005098564787, \"rerun_tasks\": [\"load\", \"monitor\"], \"job_parameters\": {\"day\": \"2026-11-05\"}}'",
+  "text": "load attempt 0 2026-12-06T16:21:29Z -> 2026-12-06T16:29:07Z setup 411s run 46s FAILED\nload attempt 1 2026-12-06T16:29:08Z -> 2026-12-06T16:29:20Z setup 1s run 10s FAILED\nload attempt 2 2026-12-06T16:32:32Z -> 2026-12-06T16:35:55Z setup 111s run 91s SUCCESS\nload attempt 3 2026-12-06T16:38:02Z -> 2026-12-06T16:41:40Z setup 111s run 106s SUCCESS\nmonitor attempt 0 2026-12-06T16:29:21Z -> 2026-12-06T16:29:48Z setup 1s run 25s FAILED\nmonitor attempt 1 2026-12-06T16:35:56Z -> 2026-12-06T16:36:17Z setup 1s run 20s SUCCESS\nmonitor attempt 2 2026-12-06T16:41:40Z -> 2026-12-06T16:42:01Z setup 1s run 20s SUCCESS\nORIGINAL - 2026-12-06T16:21:29Z FAILED\nREPAIR 112005098564787 2026-12-06T16:32:32Z SUCCESS\nREPAIR 210301946647116 2026-12-06T16:38:02Z SUCCESS\n\n-- the load's driver log:\n{\"ts\":\"2026-12-06T16:40:38.286323869Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"run\":\"748253190604290-load\",\"event\":\"start\",\"catalog\":\"claims_dev\",\"day\":\"2026-11-05\",\"input\":\"abfss://REDACTED_CREDENTIALS(e1b478f0"
+ },
+ "29-050": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.ops.health WHERE day = '2026-11-05'\"",
+  "text": "run_id                   day         check_name        status    observed                       \n-----------------------  ----------  ----------------  --------  -------------------------------\n748253190604290-monitor  2026-11-05  freshness         CRITICAL  latest day loaded: 2026-11-04  \n748253190604290-monitor  2026-11-05  duration          OK        55.0 s                         \n748253190604290-monitor  2026-11-05  freshness         OK        latest day loaded: 2026-11-05  \n748253190604290-monitor  2026-11-05  mean_amount       OK        $1,253.13                      \n748253190604290-monitor  2026-11-05  quarantine_rate   OK        1.0%                           \n748253190604290-monitor  2026-11-05  reconciliation    OK        296959 valid + 3041 quarantined\n748253190604290-monitor  2026-11-05  silver_vs_bronze  OK        $1,253.27 in silver            \n748253190604290-monitor  2026-11-05  volume            OK        300,000 rows                   \n(8 rows)"
+ },
+ "29-052": {
+  "cmd": "sql.sh \"SELECT day, run_id, total_ms, phase_ms FROM claims_dev.ops.run_log …\"",
+  "text": "day         run_id                 total_ms  phase_ms                                                                   \n----------  ---------------------  --------  ---------------------------------------------------------------------------\n2026-11-01  600154230024492-day_1  49648     validate=3130 merge=12587 bronze=11992 quarantine=4667 gold=7058 count=4544\n2026-11-02  600154230024492-day_2  29588     validate=2884 merge=8737 bronze=4755 quarantine=2136 gold=3825 count=2737  \n2026-11-03  600154230024492-day_3  25880     validate=1241 merge=6225 bronze=3879 quarantine=2272 gold=3409 count=2479  \n2026-11-04  1107381370796967-load  52459     validate=1623 merge=13539 bronze=15366 quarantine=3824 gold=7174 count=4993\n2026-11-04  770312230114144-load   52362     validate=3029 merge=10905 bronze=17063 quarantine=3504 gold=6760 count=5115\n2026-11-04  352121466386566-load   56276     validate=3410 merge=13242 bronze=17757 quarantine=4078 gold=6154 count=5477\n(6 rows)"
+ },
+ "29-053": {
+  "cmd": "sql.sh \"… FROM claims_dev.ops.stage_metrics …\"",
+  "text": "phase       day3_stage_s  day4_stage_s  day3_shuffle_mb  day4_shuffle_mb\n----------  ------------  ------------  ---------------  ---------------\nbronze      4.4           13.7          0.0              0.0            \nmerge       4.0           7.7           32.2             24.6           \ncount       1.9           4.5           0.0              0.0            \nquarantine  4.3           3.9           0.0              0.0            \ngold        2.5           3.6           1.4              3.8            \nvalidate    0.2           0.5           0.0              0.0            \n(6 rows)"
+ },
+ "29-056": {
+  "cmd": "sql.sh \"SELECT count(*), sum(tasks), sum(executor_run_ms), … FROM claims_dev.ops.stage_metrics WHERE run_id = '352121466386566-load'\"",
+  "text": "stages  tasks  executor_s  cpu_s  gc_s  stage_wall_s  input_mb  shuffle_mb  spill_bytes  peak_task_mem_mb\n------  -----  ----------  -----  ----  ------------  --------  ----------  -----------  ----------------\n54      122    52.7        28.1   3.5   33.8          95.2      28.5        0            264.0           \n(1 row)"
+ },
+ "29-060": {
+  "cmd": "ops/cost.sh 2026-11-01 2026-12-07 rg services",
+  "text": "Azure actual cost, 2026-11-01 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course, view: services\n  Azure Databricks              $8.42\n  Storage                       $0.05\n  Azure Monitor                 $0\n  total                         $8.47"
+ },
+ "29-061": {
+  "cmd": "ops/cost.sh 2026-11-01 2026-12-07 rg meters",
+  "text": "Azure actual cost, 2026-11-01 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course, view: meters\n  Premium Serverless SQL DBU                10.73 DBU   $7.51\n  Premium Automated Serverless Compute DBU  1.19 DBU    $0.54\n  Premium Jobs Compute DBU                  1.17 DBU    $0.35\n  Premium All-purpose Compute DBU           0.04 DBU    $0.02\n  total Azure Databricks                     13.13 DBU   $8.42"
+ },
+ "29-062": {
+  "cmd": "ops/cost.sh 2026-11-25 2026-12-07 rg daily",
+  "text": "Azure actual cost, 2026-11-25 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course, view: daily\n  2026-12-01  $1.36\n  2026-12-04  $0.13\n  2026-12-05  $6.94"
+ },
+ "29-064": {
+  "cmd": "the SQL warehouse's auto-stop (6 Dec)",
+  "text": "$ databricks warehouses edit 5954614c51ef4a3e --json '{..., \"auto_stop_mins\": 1}'   # was 5: every query left ~5 idle minutes on the bill\n$ databricks warehouses get 5954614c51ef4a3e\n{\"name\":\"Serverless Starter Warehouse\",\"cluster_size\":\"2X-Small\",\"auto_stop_mins\":1}"
+ },
+ "29-065": {
+  "cmd": "ops/cost.sh 2026-11-01 2026-12-07 managed",
+  "text": "Azure actual cost, 2026-11-01 to 2026-12-07, scope: /resourceGroups/rg-scala-spark-course-dbx-managed, view: services\nERROR: Unauthorized({\"error\":{\"code\":\"RBACAccessDenied\",\"message\":\"The client does not have authorization to perform action. Request ID: NoHttpContext\"}})"
+ },
+ "29-067": {
+  "cmd": "databricks clusters list; databricks warehouses list",
+  "text": "clusters:\n  TERMINATED: 25\nSQL warehouse:\n  Serverless Starter Warehouse  2X-Small  auto-stop 1 min  RUNNING"
+ },
+ "30-012": {
+  "cmd": "ops/seed_enrollment.sh initial",
+  "text": "seed-enrollment-initial: run 991966281073291\nSUCCESS setup 381 s, run 111 s\n{\"ts\":\"2026-12-06T21:09:58.813678319Z\",\"level\":\"INFO\",\"component\":\"pipeline\",\"event\":\"seed_enrollment\",\"state\":\"initial\",\"rows\":20000,\"effective_2026_11_07\":0}"
+ },
+ "30-015": {
+  "cmd": "sbt test",
+  "text": "StageMetricsSpec  PipelineRoleSpec  PolicySpec  LatestSpec  MonitorSpec  MakeMembersSpec  DetectSpec  \nDeidentifySpec  ReplaceSpec  EnrollmentGoldSpec  ChecksSpec  FileTrackerSpec  GoldSpec  ValidateSpec  \nPseudonymSpec  ParseSpec  Tests:succeeded 64, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "30-016": {
+  "cmd": "sbt \"testOnly platform.*\"",
+  "text": "EnrollmentGoldSpec:\n- SCD2 changes: a new member and a changed plan are found; an unchanged member is not\n- point in time: each claim is priced by the plan valid on its service date, and the dimension is broadcast\n- ops_daily: a claim cared for more than 60 days before it arrived is late-arriving\nFileTrackerSpec:\n- a file name says which source and which day it belongs to\n- validation: a good gzip file passes; empty, wrong header and cut-off gzip are rejected, with the reason\n- arrivals: files of the day, through Spark's binaryFile reader, with SHA-256 and the validation result\n- the same bytes under another name are a duplicate; the same file again is a re-run; a rejected file stays rejected\n- both readers produce the same raw shape: JSON lines and gzipped CSV land in one bronze schema\n- the fingerprint is the SHA-256 of the bytes\n- the day must be a real date: missing, empty and impossible days fail before Spark starts\nTests: succeeded 10, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "30-017": {
+  "cmd": "sbt \"testOnly gov.PolicySpec\"",
+  "text": "- the claims policy keeps every rule *** FAILED ***\n  List(\"bronze.member_plans_raw.member_id: sensitive column in a internal table\", \"silver.member_plans.member_id: sensitive column in a internal table\") did not equal List() (PolicySpec.scala:10)"
+ },
+ "30-018": {
+  "cmd": "infra/70-capstone.sh qa",
+  "text": "=== qa\nALTER TABLE claims_qa.bronze.claims_raw  \nFAILED: PERMISSION_DENIED: Principal 'sp-scala-spark-course' does not have SELECT on Table 'claims_qa.bronze.claims_raw'.\nCREATE TABLE IF NOT EXISTS claims_qa.ops.file_log  OK\nCREATE TABLE IF NOT EXISTS claims_qa.silver.claims_history  OK\nCREATE TABLE IF NOT EXISTS claims_qa.bronze.member_plans_raw  OK\nCREATE TABLE IF NOT EXISTS claims_qa.silver.member_plans  OK\nCREATE TABLE IF NOT EXISTS claims_qa.gold.paid_by_plan_month  OK\nCREATE TABLE IF NOT EXISTS claims_qa.gold.ops_daily  OK\n-- secret scope claims: READ for claims-pipeline@qa (30b2a00f-0000-0000-0000-000000000000)\ndatabase  tableName          isTemporary\nsilver    claims             false      \nsilver    claims_history     false      \nsilver    claims_quarantine  false      \nsilver    member_plans       false"
+ },
+ "30-019": {
+  "cmd": "sql_as.sh claims-pipeline@qa \"SELECT table, owner FROM claims_qa.information_schema.tables …\"",
+  "text": "table_name                table_owner                         \n------------------------  ------------------------------------\nbronze.claims_raw         claims-cicd-nonprod\nbronze.member_plans_raw   claims-data-owner\ngold.member_month         claims-cicd-nonprod\ngold.ops_daily            claims-data-owner\ngold.paid_by_plan_month   claims-data-owner\nops.alerts                claims-data-owner\nops.environment           claims-cicd-nonprod\nops.file_log              claims-data-owner\nops.health                claims-data-owner\nops.run_log               claims-cicd-nonprod\nops.stage_metrics         claims-data-owner\nsilver.claims             claims-cicd-nonprod\nsilver.claims_history     claims-data-owner\nsilver.claims_quarantine  claims-cicd-nonprod\nsilver.member_plans       claims-data-owner\n(15 rows)"
+ },
+ "30-020": {
+  "cmd": "GitHub check runs for commit c4de5cb (2.0.0)",
+  "text": "deploy-qa completed success 2026-12-06T21:19:26Z -> 2026-12-06T21:25:32Z\ndeploy-prod completed skipped 2026-12-06T21:12:40Z -> 2026-12-06T21:12:39Z\nvalidate completed skipped 2026-12-06T21:12:39Z -> 2026-12-06T21:12:39Z\ndeploy-dev completed success 2026-12-06T21:12:41Z -> 2026-12-06T21:19:24Z\nbuild completed success 2026-12-06T21:11:24Z -> 2026-12-06T21:12:39Z"
+ },
+ "30-021": {
+  "cmd": "databricks jobs get-run 185200339744241",
+  "text": "run 185200339744241 claims-daily-dev SUCCESS\n  enrollment  attempt 0  21:19:48-21:22:39  setup 171s run 0s  FAILED\n  ingest      attempt 0  21:19:48-21:22:39  setup 171s run 0s  FAILED\n  silver      attempt 0  21:22:40-21:22:40  setup 0s run 0s  UPSTREAM_FAILED\n  enrollment  attempt 1  21:22:42-21:28:52  setup 262s run 108s  SUCCESS\n  gold        attempt 0  21:28:52-21:28:52  setup 0s run 0s  UPSTREAM_FAILED\n  monitor     attempt 0  21:28:52-21:29:16  setup 1s run 22s  FAILED\n  ingest      attempt 1  21:30:35-21:33:03  setup 111s run 36s  FAILED\n  silver      attempt 1  21:33:03-21:33:03  setup 0s run 0s  UPSTREAM_FAILED\n  gold        attempt 1  21:33:03-21:33:03  setup 0s run 0s  UPSTREAM_FAILED\n  monitor     attempt 1  21:33:03-21:33:37  setup 1s run 32s  FAILED\n  ingest      attempt 2  21:57:35-22:00:28  setup 112s run 61s  SUCCESS\n  silver      attempt 2  22:00:29-22:01:22  setup 1s run 51s  SUCCESS\n  gold        attempt 2  22:01:22-22:01:47  setup 1s run 23s  SUCCESS\n  monitor     attempt 2  22:01:47-22:02:06  setup 1s run 18s  SUCCESS"
+ },
+ "30-022": {
+  "cmd": "databricks jobs get-run-output …",
+  "text": "ingest, attempt 0:  Cluster terminated. Reason: AZURE_QUOTA_EXCEEDED_EXCEPTION. QuotaExceeded: … exceeding approved Total Regional Cores quota.\n                    Location: eastus2, Current Limit: 4, Current Usage: 4, Additional Required: 4\ningest, attempt 1:  SparkKeyProviderException: Failure to initialize configuration for storage account stscalacoursedemo01.dfs.core.windows.net:\n                    Invalid configuration value detected for fs.azure.account.key   (at org.apache.hadoop.fs.Path.getFileSystem)"
+ },
+ "30-024": {
+  "cmd": "sql.sh …",
+  "text": "file_name                 system           size_bytes  status  rows    sha              \n------------------------  ---------------  ----------  ------  ------  -----------------\nclaims_2026-11-06.csv.gz  clearinghouse    4789276     LOADED  300000  460ecc6d8c88ae2b…\nportal_2026-11-06.jsonl   provider-portal  320205      LOADED  2003    53fd96acccce7d9f…\n(2 rows)\n\nsource_system    source_file               rows  \n---------------  ------------------------  ------\nclearinghouse    claims_2026-11-06.csv.gz  300000\nprovider-portal  portal_2026-11-06.jsonl   2003  \n(2 rows)"
+ },
+ "30-025": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.silver.claims_quarantine WHERE claim_id = 'C90000001'\"",
+  "text": "claim_id   amount   issues          source_file            \n---------  -------  --------------  -----------------------\nC90000001  -150.00  [\"bad amount\"]  portal_2026-11-06.jsonl\n(1 row)"
+ },
+ "30-026": {
+  "cmd": "sql.sh …",
+  "text": "claim_id   version  amount  status  updated_at                source_file            \n---------  -------  ------  ------  ------------------------  -----------------------\nC00000123  9        777.77  PAID    2026-11-06T10:00:00.000Z  portal_2026-11-06.jsonl\n(1 row)\nclaim_id   version  amount   status  load_day    source_file            \n---------  -------  -------  ------  ----------  -----------------------\nC00000123  1        1140.86  PAID    2026-11-01  claims_2026-11-01.csv  \nC00000123  9        777.77   PAID    2026-11-06  portal_2026-11-06.jsonl\n(2 rows)"
+ },
+ "30-027": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.silver.claims WHERE claim_id = 'C90000002'\"",
+  "text": "claim_id   service_date  amount   status  source_file            \n---------  ------------  -------  ------  -----------------------\nC90000002  2026-08-15    4321.00  PAID    portal_2026-11-06.jsonl\n(1 row)"
+ },
+ "30-028": {
+  "cmd": "sql.sh \"SELECT load_day, rows_read, files_loaded, duplicates, rejected, quarantined, quarantine_pct, late_arriving, median_lag_days FROM claims_dev.gold.ops_daily ORDER BY load_day\"",
+  "text": "load_day    rows_read  files_loaded  duplicates  rejected  quarantined  quarantine_pct  late_arriving  median_lag_days\n----------  ---------  ------------  ----------  --------  -----------  --------------  -------------  ---------------\n2026-11-01  300000     0             0           0         2926         0.98            60041          38\n2026-11-02  300000     0             0           0         2937         0.98            59854          38\n2026-11-03  300000     0             0           0         3005         1.0             59638          38\n2026-11-06  302003     2             1           0         2923         0.97            59888          38\n2026-11-07  300000     1             0           0         3038         1.01            59802          38\n(5 rows)"
+ },
+ "30-029": {
+  "cmd": "sql.sh …",
+  "text": "-- the files of 2026-11-06, every decision (ops.file_log)\nlogged_at                 file_name                        status     rows    reason                                                \n------------------------  -------------------------------  ---------  ------  ------------------------------------------------------\n2026-12-06T22:00:24.113Z  claims_2026-11-06.csv.gz         LOADED     300000                                                        \n2026-12-06T22:00:24.113Z  portal_2026-11-06.jsonl          LOADED     2003                                                          \n2026-12-06T22:06:14.483Z  claims_2026-11-06.csv.gz         LOADED     300000                                                        \n2026-12-06T22:06:14.483Z  claims_2026-11-06_resend.csv.gz  DUPLICATE  0       same bytes as claims_2026-11-06.csv.gz, already loaded\n2026-12-06T22:06:14.483Z  portal_2026-11-06.jsonl          LOADED     2003                                                          \n(5 rows)\n\n-- after: silver unchanged, bronze still one copy of the day\nsilver_claims  silver_amount  bronze_day6\n-------------  -------------  -----------\n991624         1240153486.33  302003     \n(1 row)"
+ },
+ "30-030": {
+  "cmd": "databricks jobs get-run 997105891371250",
+  "text": "run 997105891371250 claims-daily-dev FAILED\n  enrollment  attempt 0  22:08:33-22:11:28  setup 111s run 63s  SUCCESS\n  ingest      attempt 0  22:08:33-22:11:18  setup 111s run 54s  FAILED\n  silver      attempt 0  22:11:19-22:11:19  setup 0s run 0s  UPSTREAM_FAILED\n  gold        attempt 0  22:11:28-22:11:28  setup 0s run 0s  UPSTREAM_FAILED\n  monitor     attempt 0  22:11:28-22:11:50  setup 1s run 20s  FAILED\n\ntask: IllegalStateException: 1 file(s) rejected for 2026-11-07: claims_2026-11-07.csv.gz (unreadable: EOFException: Unexpected end of ZLIB input stream)\ntask: IllegalStateException: monitor: 1 critical check(s) failed for 2026-11-07: freshness (latest day loaded: 2026-11-06; expected day 2026-11-07 loaded)\nfile_name                 status    rows  reason                                                       \n------------------------  --------  ----  -------------------------------------------------------------\nclaims_2026-11-07.csv.gz  REJECTED  0     unreadable: EOFException: Unexpected end of ZLIB input stream\n(1 row)"
+ },
+ "30-032": {
+  "cmd": "databricks jobs repair-run --json '{\"run_id\": 997105891371250, \"rerun_tasks\": [\"enrollment\", \"ingest\"], \"rerun_dependent_tasks\": true, \"job_parameters\": {\"day\": \"2026-11-07\"}}'",
+  "text": "run 997105891371250 claims-daily-dev SUCCESS\n  enrollment  attempt 0  22:08:33-22:11:28  setup 111s run 63s  SUCCESS\n  ingest      attempt 0  22:08:33-22:11:18  setup 111s run 54s  FAILED\n  silver      attempt 0  22:11:19-22:11:19  setup 0s run 0s  UPSTREAM_FAILED\n  gold        attempt 0  22:11:28-22:11:28  setup 0s run 0s  UPSTREAM_FAILED\n  monitor     attempt 0  22:11:28-22:11:50  setup 1s run 20s  FAILED\n  ingest      attempt 1  22:16:07-22:19:05  setup 111s run 66s  SUCCESS\n  enrollment  attempt 1  22:16:07-22:19:15  setup 111s run 76s  SUCCESS\n  silver      attempt 1  22:19:05-22:19:54  setup 1s run 47s  SUCCESS\n  gold        attempt 1  22:19:54-22:20:19  setup 1s run 23s  SUCCESS\n  monitor     attempt 1  22:20:19-22:20:34  setup 1s run 13s  SUCCESS"
+ },
+ "30-033": {
+  "cmd": "sql.sh …",
+  "text": "logged_at                 file_name                 status    rows    reason                                                      \n------------------------  ------------------------  --------  ------  ------------------------------------------------------------\n2026-12-06T22:11:16.126Z  claims_2026-11-07.csv.gz  REJECTED  0       unreadable: EOFException: Unexpected end of ZLIB input strea\n2026-12-06T22:19:02.229Z  claims_2026-11-07.csv.gz  LOADED    300000                                                              \n(2 rows)\ncheck_name        status  observed                       \n----------------  ------  -------------------------------\nduration          OK      36.0 s                         \nfreshness         OK      latest day loaded: 2026-11-07  \nmean_amount       OK      $1,250.32                      \nquarantine_rate   OK      1.0%                           \nreconciliation    OK      296962 valid + 3038 quarantined\nsilver_vs_bronze  OK      $1,250.30 in silver            \nvolume            OK      300,000 rows                   \n(7 rows)"
+ },
+ "30-034": {
+  "cmd": "sql.sh …",
+  "text": "is_current  open_ended  rows \n----------  ----------  -----\nfalse       false       399  \ntrue        true        20000\n(2 rows)\n\nmember_id  plan                valid_from  valid_to    is_current\n---------  ------------------  ----------  ----------  ----------\nM00032     MEDICAID            2026-01-01  2026-11-06  false     \nM00032     MEDICARE_ADVANTAGE  2026-11-07  9999-12-31  true      \n(2 rows)"
+ },
+ "30-035": {
+  "cmd": "sql.sh \"SELECT … FROM claims_dev.gold.paid_by_plan_month WHERE month IN ('2026-08', '2026-11')\"",
+  "text": "month    plan                claims  paid       \n-------  ------------------  ------  -----------\n2026-08  COMMERCIAL          88642   55066384.14\n2026-08  MEDICAID            44852   27843053.64\n2026-08  MEDICARE_ADVANTAGE  45472   28437827.05\n2026-11  COMMERCIAL          25337   15813964.38\n2026-11  MEDICAID            12763   8193300.84 \n2026-11  MEDICARE_ADVANTAGE  12716   7870189.99 \n(6 rows)"
+ },
+ "30-037": {
+  "cmd": "databricks jobs get-run 973762442170949",
+  "text": "run 973762442170949 claims-reprocess-dev SUCCESS\n  reprocess   attempt 0  22:21:35-22:27:01  setup 112s run 213s  SUCCESS"
+ },
+ "30-038": {
+  "cmd": "databricks fs cat /Volumes/claims_dev/ops/logs/<cluster>/driver/stdout | grep reprocess",
+  "text": "days replayed: 2026-11-01,2026-11-02,2026-11-03,2026-11-06,2026-11-07\n\ntable                                  before                    after                     same\nsilver.claims (rows / amount)          1234410 / 1543956296.66   1234410 / 1543956296.66   True\nsilver.claims_history (rows)           1484135                   1484135                   True\nsilver.claims_quarantine (rows)        14829                     14829                     True\ngold.member_month (rows / paid)        78465 / 771942613.44      78465 / 771942613.44      True\ngold.paid_by_plan_month (rows / paid)  12 / 771942613.44         12 / 771942613.44         True\n\nreplay time: 154 s for 5 days"
+ },
+ "30-040": {
+  "cmd": "explain(\"formatted\")",
+  "text": "-- before: Scala UDFs\n(2) Project [codegen id : 1]\nOutput [1]: [UDF(amount#4) AS UDF(amount)#5851]\nInput [1]: [amount#4]\n\n-- after: built-in expressions\n(2) Project [codegen id : 1]\nOutput [1]: [try_cast(regexp_replace(trim(amount#4, None), [,$], , 1) as decimal(12,2)) AS TRY_CAST(regexp_replace(trim(amount), [,$], , 1) AS DECIMAL(12,2))#5855]\nInput [1]: [amount#4]"
+ },
+ "30-041": {
+  "cmd": "sbt \"Test/runMain platform.Perf --files=data/landing/claims_2026-11-0[1-5].csv\"",
+  "text": "rows: 1,500,000 (local[4], Spark 4.1.0)\n\n1 parse amounts + dates          Scala UDFs (as first written)            2118 ms  slowest task  1478 ms     5 tasks  UDFs: opaque to the optimizer\n1 parse amounts + dates          built-in expressions                     1293 ms  slowest task  1003 ms     5 tasks  try_cast / try_to_date, code-generated\n2 claims x member plans          sort-merge join (broadcast off)          2533 ms  slowest task   548 ms   220 tasks  SortMergeJoin\n2 claims x member plans          broadcast hash join                      1922 ms  slowest task    70 ms   212 tasks  BroadcastHashJoin\n3 gold member_month              200 shuffle partitions                   9680 ms  slowest task   329 ms   400 tasks  200 tiny tasks per shuffle\n3 gold member_month              8 shuffle partitions                     2142 ms  slowest task   283 ms   208 tasks  8 tasks: one per core, x2\n4 skewed join (40% one member)   AQE off                                  1551 ms  slowest task   492 ms   236 tasks  SortMergeJoin\n4 skewed join (40% one member)   AQE skew join on                         1848 ms  slowest task   576 ms   209 tasks  plan: no skew split\n5 three actions, one input       no cache (re-reads the CSV each time)    5686 ms  slowest task     0 ms     0 tasks  \n5 three actions, one input       cached once                               930 ms  slowest task     0 ms     0 tasks  after one count() to fill the cache"
+ },
+ "30-044": {
+  "cmd": "GitHub check runs for tag v2.0.1 (the release, approved by the author)",
+  "text": "deploy-qa completed skipped 2026-12-06T23:44:36Z -> 2026-12-06T23:44:36Z\nvalidate completed skipped 2026-12-06T23:44:36Z -> 2026-12-06T23:44:36Z\ndeploy-dev completed skipped 2026-12-06T23:44:36Z -> 2026-12-06T23:44:36Z\ndeploy-prod completed success 2026-12-06T23:44:59Z -> 2026-12-06T23:56:04Z\nbuild completed success 2026-12-06T23:43:43Z -> 2026-12-06T23:44:36Z"
+ },
+ "30-045": {
+  "cmd": "databricks fs cat /Volumes/claims_prod/ops/logs/deployments/20261206T235559Z-v2.0.1-github-47717923540-exit0.log",
+  "text": "Name: claims-platform\nTarget: prod\nWorkspace:\n  Host: https://adb-1234567890123456.7.azuredatabricks.net\n  User: 9000130e-0000-0000-0000-000000000000\nValidation OK!\ncreate jobs.claims_daily\nupdate jobs.claims_pipeline\ncreate jobs.claims_reprocess\nPlan: 2 to add, 1 to change, 0 to delete, 0 unchanged\nCreated jobs.claims_daily\nUpdated jobs.claims_pipeline\nCreated jobs.claims_reprocess\nFiles: 29 uploaded, 0 deleted\nResources: 2 created, 1 changed, 0 deleted, 0 unchanged\n== running job 982400150142391 (claims-platform-prod)\nrun 559552064164998\nrun 559552064164998: TERMINATED SUCCESS\n== deployment check: claims_prod, version 2.0.1, job run 559552064164998\n  ok    job run result                               SUCCESS\n  ok    job version tag                              2.0.1\n  ok    JAR the job runs                             claims-platform-2.0.1.jar\n  ok    days loaded by this run                      3\n  ok    days that don't reconcile                    0\n  ok    silver claims after day 3                    742290\n  ok    gold rows after day 3                        68370\ndeployment check passed"
+ },
+ "30-046": {
+  "cmd": "databricks jobs get … (claims-platform-dev, -qa, -prod)",
+  "text": "job                     version   JAR\n---                     -------   ---\nclaims-platform-dev     2.0.1     claims-platform-2.0.1.jar\nclaims-platform-qa      2.0.1     claims-platform-2.0.1.jar\nclaims-platform-prod    2.0.1     claims-platform-2.0.1.jar"
+ },
+ "30-047": {
+  "cmd": "ops/cost.sh 2026-11-01 2026-12-08 sub",
+  "text": "Azure actual cost, 2026-11-01 to 2026-12-08, scope: , view: services\n  Azure Databricks              $13.42\n  Virtual Machines              $0.88\n  Storage                       $0.42\n  NAT Gateway                   $0.08\n  Virtual Network               $0.06\n  Bandwidth                     $0.01\n  Azure Monitor                 $0\n  total                         $14.88"
+ },
+ "30-048": {
+  "cmd": "ops/cost.sh 2026-12-01 2026-12-08 sub daily",
+  "text": "Azure actual cost, 2026-12-01 to 2026-12-08, scope: , view: daily\n  2026-12-01  $1.36\n  2026-12-04  $0.13\n  2026-12-05  $6.94\n  2026-12-06  $5"
+ },
+ "30-049": {
+  "cmd": "az vm list-usage -l eastus2",
+  "text": "Quota                        Used    Limit\n---------------------------  ------  -------\nTotal Regional vCPUs         0       4\nStandard DDSv5 Family vCPUs  0       4"
+ },
+ "26-006": {
+  "cmd": "az group show -n rg-scala-spark-course -o table; az resource list -g rg-scala-spark-course -o table",
+  "text": "Name                   Location    State\n---------------------  ----------  ---------\nrg-scala-spark-course  eastus2     Succeeded\nName                                      Location\n----------------------------------------  ----------\nstscalacoursedemo01                       eastus2\ndbw-scala-course                          eastus2\nac-scala-course                           eastus2\nsql-scala-course-demo01-centralus         centralus\nsql-scala-course-demo01-centralus/master  centralus\nsql-scala-course-demo01-centralus/claims  centralus"
+ },
+ "26-007": {
+  "cmd": "az storage account show -n stscalacoursedemo01 -o table",
+  "text": "Name                 Kind       Sku           HierarchicalNamespace    PublicBlobAccess    MinTls\n-------------------  ---------  ------------  -----------------------  ------------------  --------\nstscalacoursedemo01  StorageV2  Standard_LRS  True                     False               TLS1_2"
+ },
+ "26-008": {
+  "cmd": "az resource show -n dbw-scala-course --resource-type Microsoft.Databricks/workspaces; databricks current-user me; databricks catalogs list",
+  "text": "{\n  \"managedResourceGroup\": \"…/resourceGroups/rg-scala-spark-course-dbx-managed\",\n  \"noPublicIp\": false,\n  \"sku\": \"premium\",\n  \"url\": \"adb-1234567890123456.7.azuredatabricks.net\"\n}\nsigned in as 3e53c245-0000-0000-0000-000000000000 (service principal), groups: admins, users\ncatalogs: claims_dev, claims_prod, dbw_scala_course_1234567890123456, samples, system"
+ },
+ "26-011": {
+  "cmd": "infra/10-storage-access.sh",
+  "text": "== access connector (managed identity for Unity Catalog)\nName             Identity        State\n---------------  --------------  ---------\nac-scala-course  SystemAssigned  Succeeded\n== role assignments on stscalacoursedemo01 (data plane, least privilege: one storage account)\nStorage Blob Data Contributor -> access connector (Unity Catalog)\nStorage Blob Data Contributor -> deploying service principal (uploads)\n  assigned to principal 384c9275-0000-0000-0000-000000000000\n  assigned to principal 3691030f-0000-0000-0000-000000000000\n== containers (wait for RBAC to propagate)\ncontainer landing (exists)\ncontainer lake (exists)\nlake\nlanding"
+ },
+ "26-013": {
+  "cmd": "az storage fs file list -f landing --path claims --account-name stscalacoursedemo01 --auth-mode login -o table",
+  "text": "File                          Bytes\n----------------------------  --------\nclaims/claims_2026-11-01.csv  19314843\nclaims/claims_2026-11-02.csv  19314189\nclaims/claims_2026-11-03.csv  19316810"
+ },
+ "26-016": {
+  "cmd": "infra/20-unity-catalog.sh",
+  "text": "== storage credential\nadls_course -> ac-scala-course\n== external locations\nlake     abfss://lake@stscalacoursedemo01.dfs.core.windows.net/\nlanding  abfss://landing@stscalacoursedemo01.dfs.core.windows.net/\n== validate: Unity Catalog reads and writes the lake through the managed identity\n  READ                             PASS\n  LIST                             PASS\n  WRITE                            PASS\n  DELETE                           PASS\n  PATH_EXISTS                      PASS\n  HIERARCHICAL_NAMESPACE_ENABLED   PASS\n== catalogs per environment, managed storage in our lake\nclaims_dev: bronze default gold ops silver  | storage abfss://lake@stscalacoursedemo01.dfs.core.windows.net/claims_dev\nclaims_prod: bronze default gold ops silver  | storage abfss://lake@stscalacoursedemo01.dfs.core.windows.net/claims_prod\nvolume claims_dev.ops.artifacts MANAGED\nvolume claims_dev.ops.logs MANAGED"
+ },
+ "26-019": {
+  "cmd": "databricks clusters spark-versions",
+  "text": "19.x-scala2.13       19 (includes Apache Spark 4.2.0, Scala 2.13)\n18.x-scala2.13       18 LTS (Scala 2.13, Spark 4.1.0)\n17.3.x-scala2.13     17.3 LTS (includes Apache Spark 4.0.0, Scala 2.13)\n16.4.x-scala2.13     16.4 LTS (includes Apache Spark 3.5.2, Scala 2.13)\n16.4.x-scala2.12     16.4 LTS (includes Apache Spark 3.5.2, Scala 2.12)\n15.4.x-scala2.12     15.4 LTS (includes Apache Spark 3.5.0, Scala 2.12)\n14.3.x-scala2.12     14.3 LTS (includes Apache Spark 3.5.0, Scala 2.12)\n13.3.x-scala2.12     13.3 LTS (includes Apache Spark 3.4.1, Scala 2.12)"
+ },
+ "26-020": {
+  "cmd": "grep <probe lines> /Volumes/claims_dev/ops/logs/1201-192806-wcvvejej/driver/stdout",
+  "text": "databricks_runtime   18.x-scala2.13\nspark                4.1.0\nscala                2.13.16\njava                 21.0.12.1 (Azul Systems, Inc.)\ndelta                bundled with the runtime (no delta-spark JAR in our build)\nmssql_jdbc_driver    12.8\nnode_type            Standard_D4ds_v5\ncores_available      4\ndriver_memory_max    7523 MB\nspark.master         local[*, 4]\ncurrent_user         3e53c245-0000-0000-0000-000000000000\ncurrent_catalog      dbw_scala_course_1234567890123456"
+ },
+ "26-023": {
+  "cmd": "sbt test",
+  "text": "LatestSpec:\n- the highest version wins\n- exact duplicates collapse to one row\n- BUG-17: same version twice - the later update wins, every time\n- one row per claim, and other claims are untouched\nGoldSpec:\n- claims are counted per member per month; only PAID counts towards paid\n- a member with only unpaid claims has paid = null, not 0\nValidateSpec:\n- a valid row has no issues\n- negative amount is rejected; zero is allowed (a denied claim)\n- missing member: null and empty both count\n- impossible and future dates are different problems\n- unknown status, including null\n- a row can break several rules at once, and all are reported\nParseSpec:\n- parse trims, upper-cases and types every column\n- amounts with thousands separators and currency signs are parsed\n- unparseable values become null instead of failing the job\n- null and empty inputs stay null (null handling)\nTests: succeeded 16, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "26-025": {
+  "cmd": "sbt package; ls -l target/*.jar; jar tf target/cloud-claims-1.0.4.jar",
+  "text": "52263 target/cloud-claims-1.0.4.jar\n\ncloud/Args.class\ncloud/CloudPipeline.class\ncloud/Log.class\ncloud/MakeData.class\ncloud/Probe.class\ncloud/Schemas.class\ncloud/SqlBench.class\ncloud/ToSql.class\ncloud/Transform.class\ntotal entries: 24   org/apache/spark entries: 0"
+ },
+ "26-032": {
+  "cmd": "infra/30-deploy.sh dev",
+  "text": "== landing files -> abfss://landing@stscalacoursedemo01/claims/ (only new ones are uploaded)\nFile                          Bytes\n----------------------------  --------\nclaims/claims_2026-11-01.csv  19314843\nclaims/claims_2026-11-02.csv  19314189\nclaims/claims_2026-11-03.csv  19316810\n== cloud-claims-1.0.4.jar -> /Volumes/claims_dev/ops/artifacts/\ntarget/cloud-claims-1.0.4.jar -> dbfs:/Volumes/claims_dev/ops/artifacts/cloud-claims-1.0.4.jar\nFILE      46408 2026-12-01T13:41:38Z cloud-claims-1.0.0.jar\nFILE      46408 2026-12-01T13:42:15Z cloud-claims-1.0.1.jar\nFILE      51735 2026-12-01T13:54:01Z cloud-claims-1.0.2.jar\nFILE      52258 2026-12-01T14:05:48Z cloud-claims-1.0.3.jar\nFILE      52263 2026-12-04T22:48:19Z cloud-claims-1.0.4.jar\n== notebook -> /Workspace/Shared/claims/explore_claims\n  /Workspace/Shared/claims/explore_claims NOTEBOOK SCALA\n== job claims-pipeline-dev\nupdated job 636750085711164\n  task probe            after -              cloud.Probe\n  task day_1            after probe          cloud.CloudPipeline\n  task day_2            after day_1          cloud.CloudPipeline\n  task day_3            after day_2          cloud.CloudPipeline\n  task day_3_rerun      after day_3          cloud.CloudPipeline\n  task explore_notebook after day_3_rerun    /Workspace/Shared/claims/explore_claims\n  task publish_sql      after day_3_rerun    cloud.ToSql"
+ },
+ "26-033": {
+  "cmd": "databricks jobs get-run 1099737371516625",
+  "text": "run 1099737371516625  claims-pipeline-dev  2026-12-01 13:20:53 -> 13:39:32  SUCCESS\ntask              start     end       setup    run  result\nprobe             13:20:53  13:32:06   623 s   49 s  SUCCESS\nday_1             13:32:06  13:33:02     1 s   54 s  SUCCESS\nday_2             13:33:02  13:33:46     1 s   42 s  SUCCESS\nday_3             13:33:46  13:34:23     1 s   35 s  SUCCESS\nday_3_rerun       13:34:24  13:34:57     1 s   32 s  SUCCESS\npublish_sql       13:34:58  13:39:31     1 s  272 s  SUCCESS"
+ },
+ "26-035": {
+  "cmd": "sql.sh \"SELECT issue, count(*) AS n FROM claims_dev.silver.claims_quarantine LATERAL VIEW explode(issues) AS issue WHERE load_day = '2026-11-01' GROUP BY issue ORDER BY n DESC\"",
+  "text": "issue                n    \n-------------------  -----\nfuture service_date  96377\nbad amount           994  \nbad service_date     540  \nmissing member       509  \nunknown status       506  \n(5 rows)"
+ },
+ "26-037": {
+  "cmd": "sql.sh \"SELECT table_catalog, table_schema, table_name, data_source_format FROM system.information_schema.tables WHERE table_catalog LIKE 'claims_%' AND table_schema <> 'information_schema' ORDER BY 1,2,3\"",
+  "text": "table_catalog  table_schema  table_name         data_source_format\n-------------  ------------  -----------------  ------------------\nclaims_dev     bronze        claims_raw         DELTA             \nclaims_dev     gold          member_month       DELTA             \nclaims_dev     ops           environment        DELTA             \nclaims_dev     ops           run_log            DELTA             \nclaims_dev     silver        claims             DELTA             \nclaims_dev     silver        claims_quarantine  DELTA             \nclaims_prod    bronze        claims_raw         DELTA             \nclaims_prod    gold          member_month       DELTA             \nclaims_prod    ops           environment        DELTA             \nclaims_prod    ops           run_log            DELTA             \nclaims_prod    silver        claims             DELTA             \nclaims_prod    silver        claims_quarantine  DELTA             \n(12 rows)"
+ },
+ "26-038": {
+  "cmd": "sql.sh \"DESCRIBE DETAIL claims_prod.silver.claims\"",
+  "text": "format             delta\nlocation           abfss://lake@stscalacoursedemo01…/claims_prod/__unitystorage/catalogs/39d3bc66-0000-0000-0000-000000000000/tables/60515ffd-0000-0000-0000-000000000000\nnumFiles           1\nsizeInBytes        6766172\nminReaderVersion   3\nminWriterVersion   7"
+ },
+ "26-039": {
+  "cmd": "sql.sh \"SELECT version, operation, operationMetrics.numTargetRowsInserted AS inserted, operationMetrics.numTargetRowsUpdated AS updated FROM (DESCRIBE HISTORY claims_prod.silver.claims) ORDER BY version\"",
+  "text": "version  operation     inserted  updated\n-------  ------------  --------  -------\n0        CREATE TABLE  None      None   \n1        MERGE         296473    0      \n2        MERGE         222794    49965  \n3        MERGE         223023    55656  \n4        OPTIMIZE      None      None   \n5        MERGE         0         0      \n(6 rows)"
+ },
+ "26-040": {
+  "cmd": "sql.sh \"SELECT 'dev' AS env, count(*) AS silver_rows, sum(amount) AS amount FROM claims_dev.silver.claims UNION ALL SELECT 'prod', count(*), sum(amount) FROM claims_prod.silver.claims\"",
+  "text": "env   silver_rows  amount      \n----  -----------  ------------\ndev   742290       928188574.28\nprod  742290       928188574.28\n(2 rows)"
+ },
+ "26-041": {
+  "cmd": "sql.sh \"SELECT run_id, day, read, valid, quarantined, silver_rows, gold_rows, total_ms FROM claims_prod.ops.run_log ORDER BY finished_at\"",
+  "text": "run_id                       day         read    valid   quarantined  silver_rows  gold_rows  total_ms\n---------------------------  ----------  ------  ------  -----------  -----------  ---------  --------\n522255604025134-day_1        2026-11-01  300000  297074  2926         296473       58700      39431   \n522255604025134-day_2        2026-11-02  300000  297063  2937         519267       63208      32881   \n522255604025134-day_3        2026-11-03  300000  296995  3005         742290       68370      29225   \n522255604025134-day_3_rerun  2026-11-03  300000  296995  3005         742290       68370      27551   \n(4 rows)"
+ },
+ "26-042": {
+  "cmd": "databricks warehouses list",
+  "text": "name       Serverless Starter Warehouse\nsize       2X-Small (4 DBU/h)\nserverless True\nauto-stop  5 min\njdbc       jdbc:spark://adb-1234567890123456.7.azuredatabricks.net:443/default …;httpPath=/sql/1.0/warehouses/5954614c51ef4a3e"
+ },
+ "26-047": {
+  "cmd": "az sql db show -s sql-scala-course-demo01-centralus -n claims -o table; az sql server firewall-rule list -s sql-scala-course-demo01-centralus -o table",
+  "text": "Db      Location    Sku          MaxVCores    Free    WhenFreeUsedUp\n------  ----------  -----------  -----------  ------  ----------------\nclaims  centralus   GP_S_Gen5_2  2            True    AutoPause\n\nRule                From     To\n------------------  -------  -------\nAllowAzureServices  0.0.0.0  0.0.0.0"
+ },
+ "26-052": {
+  "cmd": "grep '\"event\":\"to_sql\"' /Volumes/claims_dev/ops/logs/1201-192806-wcvvejej/driver/stdout",
+  "text": "{\"event\":\"to_sql\",\"table\":\"dbo.member_month\",\"gold_rows\":68370,\"sql_rows\":68370,\"gold_paid\":\"463799936.46\",\"sql_paid\":\"463799936.46\",\"write_ms\":7349,\"bulk_copy\":true}"
  }
 }
