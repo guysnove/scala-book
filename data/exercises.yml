@@ -1,1 +1,1169 @@
-{}
+# Exercises that check themselves. Show one in a page with a line such as {{exercise time-parts}}.
+greeting:
+  chapter: 1
+  title: Say hello with a name
+  task: Ask for a name and print **Hello**, then the name. For the name Amara, the program prints `Hello, Amara!`.
+  start: |
+    import scala.io.StdIn
+
+    object Main {
+      def main(args: Array[String]): Unit = {
+        println("What is your name?")
+        val name = StdIn.readLine()
+
+        // Print the greeting here.
+
+      }
+    }
+  model: |
+    import scala.io.StdIn
+
+    object Main {
+      def main(args: Array[String]): Unit = {
+        println("What is your name?")
+        val name = StdIn.readLine()
+
+        println(s"Hello, $name!")
+      }
+    }
+  hints:
+  - 'Put an `s` in front of the text: `s"..."`. Then `$name` inside the text becomes the value.'
+  - The whole line is `println(s"Hello, $name!")`.
+  tests:
+  - type:
+    - Amara
+    say: prints Hello, Amara!
+    hint: Check the comma, the space and the exclamation mark.
+    lines:
+    - Hello, Amara!
+  - type:
+    - Ben
+    say: prints Hello, Ben!
+    hint: Use the variable `name`, not a fixed name.
+    lines:
+    - Hello, Ben!
+time-parts:
+  chapter: 2
+  title: Minutes into hours
+  task: Ask for a number of minutes. Print the hours and the minutes that are left, in the form `2 h 15 min`. For 135, the answer is `2 h 15 min`.
+  start: |
+    import scala.io.StdIn
+
+    object Main {
+      def main(args: Array[String]): Unit = {
+        println("How many minutes?")
+        val total = StdIn.readLine().toInt
+
+        // How many full hours are in total? How many minutes are left?
+
+      }
+    }
+  model: |
+    import scala.io.StdIn
+
+    object Main {
+      def main(args: Array[String]): Unit = {
+        println("How many minutes?")
+        val total = StdIn.readLine().toInt
+
+        val hours = total / 60
+        val left = total % 60
+        println(s"$hours h $left min")
+      }
+    }
+  hints:
+  - 'When both numbers are an `Int`, `/` gives only the whole part: `135 / 60` is 2.'
+  - '`%` gives what is left: `135 % 60` is 15.'
+  tests:
+  - type:
+    - '135'
+    say: prints 2 h 15 min
+    hint: '`135 / 60` is 2 and `135 % 60` is 15.'
+    lines:
+    - 2 h 15 min
+  - type:
+    - '60'
+    say: prints 1 h 0 min
+    hint: 60 minutes are exactly one hour, with 0 left.
+    lines:
+    - 1 h 0 min
+  - type:
+    - '45'
+    say: prints 0 h 45 min
+    hint: 45 minutes are less than one hour, so the hours are 0.
+    lines:
+    - 0 h 45 min
+clean-order:
+  chapter: 2
+  title: Clean a messy line
+  task: 'Write `clean(raw)`. It gets a line such as `"  ORD-17 ;  london ;  3 "` and returns `ORD-17|London|3`: no spaces around the parts, and a capital letter for the city.'
+  start: |
+    object Main {
+      def clean(raw: String): String = {
+        // Split on ";", trim each part, then build the new text.
+        raw
+      }
+
+      def main(args: Array[String]): Unit =
+        println(clean("  ORD-17 ;  london ;  3 "))
+    }
+  model: |
+    object Main {
+      def clean(raw: String): String = {
+        val parts = raw.split(";")
+        val order = parts(0).trim
+        val city = parts(1).trim.capitalize
+        val quantity = parts(2).trim
+        s"$order|$city|$quantity"
+      }
+
+      def main(args: Array[String]): Unit =
+        println(clean("  ORD-17 ;  london ;  3 "))
+    }
+  hints:
+  - '`raw.split(";")` gives an array. `parts(0)` is the first part.'
+  - '`.trim` removes the spaces at both ends, and `.capitalize` makes the first letter a capital. Do `trim` first.'
+  tests:
+  - label: the order for London
+    add: println(Main.clean("  ORD-17 ;  london ;  3 "))
+    say: gives ORD-17|London|3
+    hint: Did you trim before you used `capitalize`? A space can’t become a capital letter.
+    lines:
+    - ORD-17|London|3
+  - label: an order for Leeds
+    add: println(Main.clean("ORD-9;leeds;12"))
+    say: gives ORD-9|Leeds|12
+    hint: It must also work when there are no spaces.
+    lines:
+    - ORD-9|Leeds|12
+fee-match:
+  chapter: 3
+  title: A fee with match
+  task: Write `fee(kind, amount)` with `match`. A `DEPOSIT` is free. A `WITHDRAWAL` costs 1.00 when the amount is below 100, and otherwise 2.50. Everything else is free.
+  start: |
+    object Main {
+      def fee(kind: String, amount: BigDecimal): BigDecimal =
+        kind match {
+          case "DEPOSIT" => BigDecimal(0)
+          // Add the cases for a withdrawal, and one for everything else.
+        }
+
+      def main(args: Array[String]): Unit = {
+        println(fee("DEPOSIT", 500))
+      }
+    }
+  model: |
+    object Main {
+      def fee(kind: String, amount: BigDecimal): BigDecimal =
+        kind match {
+          case "DEPOSIT" => BigDecimal(0)
+          case "WITHDRAWAL" if amount < 100 => BigDecimal("1.00")
+          case "WITHDRAWAL" => BigDecimal("2.50")
+          case _ => BigDecimal(0)
+        }
+
+      def main(args: Array[String]): Unit = {
+        println(fee("DEPOSIT", 500))
+      }
+    }
+  hints:
+  - 'A guard is an `if` after the pattern: `case "WITHDRAWAL" if amount < 100 => ...`.'
+  - The case with the guard must come before the case without it. `case _` catches everything else.
+  tests:
+  - label: DEPOSIT 500
+    add: println(Main.fee("DEPOSIT", 500))
+    say: gives 0
+    hint: A deposit is free.
+    num:
+    - 0
+  - label: WITHDRAWAL 40
+    add: println(Main.fee("WITHDRAWAL", 40))
+    say: gives 1.00
+    hint: 40 is below 100, so the guard must match.
+    num:
+    - 1
+  - label: WITHDRAWAL 100
+    add: println(Main.fee("WITHDRAWAL", 100))
+    say: gives 2.50
+    hint: 100 is not below 100. Did you write `<=`?
+    num:
+    - 2.5
+  - label: REFUND 10
+    add: println(Main.fee("REFUND", 10))
+    say: gives 0
+    hint: Without `case _`, the program stops with a MatchError.
+    num:
+    - 0
+savings-loop:
+  chapter: 3
+  title: When is the goal reached?
+  task: Write `months(goal, deposit)`. Start with 0 and add the deposit every month. Return how many months it takes until the balance is **at least** the goal.
+  start: |
+    object Main {
+      def months(goal: Int, deposit: Int): Int = {
+        var balance = 0
+        var month = 0
+        // Repeat while the goal is not reached.
+
+        month
+      }
+
+      def main(args: Array[String]): Unit =
+        println(months(1000, 300))
+    }
+  model: |
+    object Main {
+      def months(goal: Int, deposit: Int): Int = {
+        var balance = 0
+        var month = 0
+        while (balance < goal) {
+          balance = balance + deposit
+          month = month + 1
+        }
+        month
+      }
+
+      def main(args: Array[String]): Unit =
+        println(months(1000, 300))
+    }
+  hints:
+  - You don’t know the number of rounds before, so use `while`, not `for`.
+  - The loop continues while `balance < goal`. Both variables must change inside the loop, or it never ends.
+  tests:
+  - label: goal 1000, deposit 300
+    add: println(Main.months(1000, 300))
+    say: gives 4
+    hint: After 3 months there are 900. That is not enough.
+    num:
+    - 4
+  - label: goal 900, deposit 300
+    add: println(Main.months(900, 300))
+    say: gives 3
+    hint: 900 is at least 900. With `<=` the loop runs once too often.
+    num:
+    - 3
+  - label: goal 0, deposit 300
+    add: println(Main.months(0, 300))
+    say: gives 0
+    hint: The goal is reached before the first month, so the loop must not run.
+    num:
+    - 0
+sealed-shape:
+  chapter: 4
+  title: A sealed trait
+  task: Finish the program. `channel` returns `email` for an `Email` and `sms` for an `Sms`. An SMS with more than 160 characters returns `long sms`.
+  start: |
+    sealed trait Message
+    case class Email(to: String, subject: String) extends Message
+    case class Sms(number: String, text: String) extends Message
+
+    object Main {
+      def channel(m: Message): String = m match {
+        case Email(_, _) => "email"
+        // Add the two cases for an Sms.
+      }
+
+      def main(args: Array[String]): Unit = {
+        println(channel(Email("amara@example.com", "Your statement")))
+        println(channel(Sms("07700 900123", "Salary received")))
+      }
+    }
+  model: |
+    sealed trait Message
+    case class Email(to: String, subject: String) extends Message
+    case class Sms(number: String, text: String) extends Message
+
+    object Main {
+      def channel(m: Message): String = m match {
+        case Email(_, _) => "email"
+        case Sms(_, text) if text.length > 160 => "long sms"
+        case Sms(_, _) => "sms"
+      }
+
+      def main(args: Array[String]): Unit = {
+        println(channel(Email("amara@example.com", "Your statement")))
+        println(channel(Sms("07700 900123", "Salary received")))
+      }
+    }
+  hints:
+  - The pattern `case Sms(_, text)` gives the text a name. After it, a guard can look at `text.length`.
+  - The case with the guard must come first.
+  tests:
+  - label: an e-mail
+    add: println(Main.channel(Email("a@example.com", "Hi")))
+    say: gives email
+    hint: Keep the first case as it is.
+    lines:
+    - email
+  - label: a short SMS
+    add: println(Main.channel(Sms("1", "Hi")))
+    say: gives sms
+    hint: This is an `Sms` with 160 characters or fewer.
+    lines:
+    - sms
+  - label: an SMS with 160 characters
+    add: println(Main.channel(Sms("1", "x" * 160)))
+    say: gives sms
+    hint: Only **more** than 160 is long.
+    lines:
+    - sms
+  - label: an SMS with 161 characters
+    add: println(Main.channel(Sms("1", "x" * 161)))
+    say: gives long sms
+    hint: The case with the guard must come before the general case.
+    lines:
+    - long sms
+account-rules:
+  chapter: 4
+  title: An account that protects its balance
+  task: Finish `Account`. `withdraw` returns `true` and lowers the balance when the amount is more than 0 and there is enough money. Otherwise it returns `false` and changes nothing.
+  start: |
+    class Account(start: BigDecimal) {
+      private var money = start
+      def balance: BigDecimal = money
+
+      def withdraw(amount: BigDecimal): Boolean = {
+        money = money - amount
+        true
+      }
+    }
+
+    object Main {
+      def main(args: Array[String]): Unit = {
+        val a = new Account(100)
+        println(a.withdraw(30) + " " + a.balance)
+        println(a.withdraw(500) + " " + a.balance)
+      }
+    }
+  model: |
+    class Account(start: BigDecimal) {
+      private var money = start
+      def balance: BigDecimal = money
+
+      def withdraw(amount: BigDecimal): Boolean =
+        if (amount > 0 && amount <= money) {
+          money = money - amount
+          true
+        } else false
+    }
+
+    object Main {
+      def main(args: Array[String]): Unit = {
+        val a = new Account(100)
+        println(a.withdraw(30) + " " + a.balance)
+        println(a.withdraw(500) + " " + a.balance)
+      }
+    }
+  hints:
+  - 'Check first, change later: `if (amount > 0 && amount <= money)`.'
+  - '`if` and `else` give a value in Scala. The last line of each part is what the method returns.'
+  tests:
+  - label: 100, then take 30
+    add: '{ val a = new Account(100); println(a.withdraw(30) + " " + a.balance) }'
+    say: gives true 70
+    hint: This is allowed, so the balance goes down.
+    lines:
+    - true 70
+  - label: 100, then take 100
+    add: '{ val a = new Account(100); println(a.withdraw(100) + " " + a.balance) }'
+    say: gives true 0
+    hint: Taking everything is allowed. Use `<=`.
+    lines:
+    - true 0
+  - label: 100, then take 500
+    add: '{ val a = new Account(100); println(a.withdraw(500) + " " + a.balance) }'
+    say: gives false 100
+    hint: There is not enough money, so nothing may change.
+    lines:
+    - false 100
+  - label: 100, then take -5
+    add: '{ val a = new Account(100); println(a.withdraw(-5) + " " + a.balance) }'
+    say: gives false 100
+    hint: 'Minus a minus is plus: without a check, this would add money.'
+    lines:
+    - false 100
+no-loops:
+  chapter: 5
+  title: Without var and without a loop
+  task: 'Write `total(txs)`: the sum of all amounts of the kind `DEPOSIT`. Use `filter`, `map` and `sum`. Don’t use `var`, `while` or `for`.'
+  start: |
+    case class Tx(kind: String, amount: BigDecimal)
+
+    object Main {
+      def total(txs: List[Tx]): BigDecimal =
+        BigDecimal(0) // Replace this line.
+
+      def main(args: Array[String]): Unit =
+        println(total(List(Tx("DEPOSIT", 1850), Tx("PAYMENT", 40), Tx("DEPOSIT", 75))))
+    }
+  model: |
+    case class Tx(kind: String, amount: BigDecimal)
+
+    object Main {
+      def total(txs: List[Tx]): BigDecimal =
+        txs.filter(t => t.kind == "DEPOSIT").map(t => t.amount).sum
+
+      def main(args: Array[String]): Unit =
+        println(total(List(Tx("DEPOSIT", 1850), Tx("PAYMENT", 40), Tx("DEPOSIT", 75))))
+    }
+  hints:
+  - 'Three steps: keep the deposits, take the amount of each one, add them up.'
+  - '`txs.filter(t => t.kind == "DEPOSIT")` is the first step.'
+  tests:
+  - label: two deposits and a payment
+    add: println(Main.total(List(Tx("DEPOSIT", 1850), Tx("PAYMENT", 40), Tx("DEPOSIT", 75))))
+    say: gives 1925
+    hint: Did the payment of 40 slip in?
+    num:
+    - 1925
+    nocode: \b(var|while|for)\b
+  - label: no deposits at all
+    add: println(Main.total(List(Tx("PAYMENT", 40))))
+    say: gives 0
+    hint: '`sum` of an empty list is 0, so no special case is needed.'
+    num:
+    - 0
+    nocode: \b(var|while|for)\b
+per-category:
+  chapter: 5
+  title: Totals with groupBy
+  task: Write `perCategory(sales)`. It returns the total for each category, sorted by the name of the category.
+  start: |
+    object Main {
+      def perCategory(sales: List[(String, Int)]): List[(String, Int)] =
+        sales // Replace this line.
+
+      def main(args: Array[String]): Unit =
+        perCategory(List(("FOOD", 20), ("RENT", 900), ("FOOD", 12))).foreach(println)
+    }
+  model: |
+    object Main {
+      def perCategory(sales: List[(String, Int)]): List[(String, Int)] =
+        sales.groupBy(s => s._1)
+          .map { case (category, rows) => (category, rows.map(r => r._2).sum) }
+          .toList
+          .sortBy(t => t._1)
+
+      def main(args: Array[String]): Unit =
+        perCategory(List(("FOOD", 20), ("RENT", 900), ("FOOD", 12))).foreach(println)
+    }
+  hints:
+  - '`sales.groupBy(s => s._1)` gives a `Map` from each category to its rows.'
+  - For each group, take the second part of every row and add them up. A `Map` has no order, so finish with `.toList.sortBy(t => t._1)`.
+  tests:
+  - label: FOOD twice, RENT once
+    add: println(Main.perCategory(List(("FOOD", 20), ("RENT", 900), ("FOOD", 12))))
+    say: gives FOOD 32, RENT 900
+    hint: 'Both rows of FOOD belong together: 20 + 12.'
+    lines:
+    - List((FOOD,32), (RENT,900))
+  - label: five categories
+    add: println(Main.perCategory(List(("E", 1), ("B", 2), ("D", 3), ("A", 4), ("C", 5), ("B", 1))))
+    say: sorted from A to E
+    hint: The result of `groupBy` has no order. Sort it at the end.
+    lines:
+    - List((A,4), (B,3), (C,5), (D,3), (E,1))
+either-parse:
+  chapter: 6
+  title: An error that is a value
+  task: Write `parse(text)`. For a whole number greater than 0 it returns `Right` with the number. For text that is not a number it returns `Left("not a number")`, and for 0 or less `Left("too small")`.
+  start: |
+    object Main {
+      def parse(text: String): Either[String, Int] =
+        Right(text.toInt) // This stops the program when the text is not a number.
+
+      def main(args: Array[String]): Unit =
+        List("12", "abc", "-3").foreach(t => println(parse(t)))
+    }
+  model: |
+    object Main {
+      def parse(text: String): Either[String, Int] =
+        text.trim.toIntOption match {
+          case None => Left("not a number")
+          case Some(n) if n <= 0 => Left("too small")
+          case Some(n) => Right(n)
+        }
+
+      def main(args: Array[String]): Unit =
+        List("12", "abc", "-3").foreach(t => println(parse(t)))
+    }
+  hints:
+  - '`text.toIntOption` never stops the program. It gives `Some(12)` or `None`.'
+  - 'Use `match` with three cases: `None`, `Some(n) if n <= 0`, and `Some(n)`.'
+  tests:
+  - label: '12'
+    add: println(Main.parse("12"))
+    say: gives Right(12)
+    hint: A good number belongs in `Right`.
+    lines:
+    - Right(12)
+  - label: abc
+    add: println(Main.parse("abc"))
+    say: gives Left(not a number)
+    hint: '`"abc".toInt` throws an exception. `toIntOption` does not.'
+    lines:
+    - Left(not a number)
+  - label: '0'
+    add: println(Main.parse("0"))
+    say: gives Left(too small)
+    hint: 0 is not greater than 0.
+    lines:
+    - Left(too small)
+  - label: '-3'
+    add: println(Main.parse("-3"))
+    say: gives Left(too small)
+    hint: -3 is a number, but it is too small.
+    lines:
+    - Left(too small)
+for-either:
+  chapter: 6
+  title: Two steps that can fail
+  task: Write `total(price, quantity)` with a `for` and `yield`. Both texts go through `number`. When both are right, return price times quantity. Otherwise return the first error.
+  start: |
+    object Main {
+      def number(t: String): Either[String, Int] = t.toIntOption.toRight(s"bad: $t")
+
+      def total(price: String, quantity: String): Either[String, Int] =
+        Left("not written yet")
+
+      def main(args: Array[String]): Unit = {
+        println(total("5", "3"))
+        println(total("5", "x"))
+      }
+    }
+  model: |
+    object Main {
+      def number(t: String): Either[String, Int] = t.toIntOption.toRight(s"bad: $t")
+
+      def total(price: String, quantity: String): Either[String, Int] =
+        for {
+          p <- number(price)
+          q <- number(quantity)
+        } yield p * q
+
+      def main(args: Array[String]): Unit = {
+        println(total("5", "3"))
+        println(total("5", "x"))
+      }
+    }
+  hints:
+  - Inside `for { ... }`, the line `p <- number(price)` takes the number out of the `Right`.
+  - A `Left` in any line ends the `for`, and that `Left` is the result. You don’t need an `if`.
+  tests:
+  - label: 5 and 3
+    add: println(Main.total("5", "3"))
+    say: gives Right(15)
+    hint: Multiply after `yield`.
+    lines:
+    - Right(15)
+    code: \byield\b
+  - label: 5 and x
+    add: println(Main.total("5", "x"))
+    say: 'gives Left(bad: x)'
+    hint: The second text is not a number.
+    lines:
+    - 'Left(bad: x)'
+  - label: a and b
+    add: println(Main.total("a", "b"))
+    say: 'gives Left(bad: a)'
+    hint: Both are wrong. Only the first error is returned.
+    lines:
+    - 'Left(bad: a)'
+latest-wins:
+  chapter: 7
+  title: The latest version wins
+  task: 'A file can hold the same claim several times. Write `latest(claims)`: one claim for each id, the one with the highest version, sorted by id. This is the deduplication step of the first data engineering project.'
+  start: |
+    case class Claim(id: String, version: Int, status: String)
+
+    object Main {
+      def latest(claims: List[Claim]): List[Claim] =
+        claims // Replace this line.
+
+      def main(args: Array[String]): Unit =
+        latest(List(Claim("C2", 1, "SUBMITTED"), Claim("C1", 1, "SUBMITTED"), Claim("C2", 2, "PAID"))).foreach(println)
+    }
+  model: |
+    case class Claim(id: String, version: Int, status: String)
+
+    object Main {
+      def latest(claims: List[Claim]): List[Claim] =
+        claims.groupBy(c => c.id).values.map(same => same.maxBy(c => c.version)).toList.sortBy(c => c.id)
+
+      def main(args: Array[String]): Unit =
+        latest(List(Claim("C2", 1, "SUBMITTED"), Claim("C1", 1, "SUBMITTED"), Claim("C2", 2, "PAID"))).foreach(println)
+    }
+  hints:
+  - Group the claims by id first. Then take one claim from each group.
+  - '`maxBy(c => c.version)` finds the claim with the highest version.'
+  tests:
+  - label: C2 has two versions
+    add: println(Main.latest(List(Claim("C2", 1, "SUBMITTED"), Claim("C1", 1, "SUBMITTED"), Claim("C2", 2, "PAID"))))
+    say: keeps version 2 of C2
+    hint: There must be 2 claims in the result, not 3.
+    lines:
+    - List(Claim(C1,1,SUBMITTED), Claim(C2,2,PAID))
+  - label: the versions arrive in the wrong order
+    add: println(Main.latest(List(Claim("C1", 3, "PAID"), Claim("C1", 1, "SUBMITTED"), Claim("C1", 2, "DENIED"))))
+    say: keeps version 3
+    hint: Don’t take the last claim of the list. Take the highest version.
+    lines:
+    - List(Claim(C1,3,PAID))
+  - label: doing it twice
+    add: '{ val c = List(Claim("C1", 1, "A"), Claim("C1", 2, "B")); println(Main.latest(Main.latest(c)) == Main.latest(c)) }'
+    say: changes nothing
+    hint: A step that can run again without harm is idempotent.
+    lines:
+    - 'true'
+spark-totals:
+  chapter: 8
+  title: Your first Spark answer
+  task: 'Write `totals(sales)`: for each category, the column `sales` with the number of rows and the column `total` with the sum of `amount`. The largest total comes first.'
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def totals(sales: DataFrame): DataFrame = {
+        sales // Replace this line.
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val sales = Seq(("FOOD", 20), ("RENT", 900), ("FOOD", 12)).toDF("category", "amount")
+        totals(sales).show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def totals(sales: DataFrame): DataFrame = {
+        sales.groupBy("category")
+          .agg(count("*").as("sales"), sum("amount").as("total"))
+          .orderBy(desc("total"))
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val sales = Seq(("FOOD", 20), ("RENT", 900), ("FOOD", 12)).toDF("category", "amount")
+        totals(sales).show()
+        spark.stop()
+      }
+    }
+  hints:
+  - Start with `sales.groupBy("category")`. Then `.agg(...)` with two calculations.
+  - '`count("*").as("sales")` counts rows. `orderBy(desc("total"))` puts the largest first.'
+  tests:
+  - label: FOOD twice, RENT once
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.totals(Seq(("FOOD", 20), ("RENT", 900), ("FOOD", 12)).toDF("category", "amount")).collect().mkString(" ")) }'
+    say: gives RENT 1 900, FOOD 2 32
+    hint: Is the largest total first? Is the count before the sum?
+    lines:
+    - '[RENT,1,900] [FOOD,2,32]'
+  - label: the names of the columns
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.totals(Seq(("FOOD", 20)).toDF("category", "amount")).columns.mkString(" ")) }'
+    say: gives category sales total
+    hint: Give each calculation a name with `.as(...)`.
+    lines:
+    - category sales total
+spark-clean:
+  chapter: 10
+  title: Keep the good rows
+  task: Write `clean(orders)`. Keep only the rows where `quantity` is greater than 0 and `price` is not null. Add a column `revenue`, which is quantity times price.
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def clean(orders: DataFrame): DataFrame = {
+        orders // Replace this line.
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val orders = Seq(("O1", 2, Some(5)), ("O2", 0, Some(9)), ("O3", 4, None)).toDF("id", "quantity", "price")
+        clean(orders).show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def clean(orders: DataFrame): DataFrame = {
+        orders.filter(col("quantity") > 0 && col("price").isNotNull)
+          .withColumn("revenue", col("quantity") * col("price"))
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val orders = Seq(("O1", 2, Some(5)), ("O2", 0, Some(9)), ("O3", 4, None)).toDF("id", "quantity", "price")
+        clean(orders).show()
+        spark.stop()
+      }
+    }
+  hints:
+  - 'Two conditions in one filter are joined with `&&`: `filter(a && b)`.'
+  - '`col("price").isNotNull` finds the rows with a price. `withColumn("revenue", ...)` adds the new column.'
+  tests:
+  - label: good and bad rows
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.clean(Seq(("O1", 2, Some(5)), ("O2", 0, Some(9)), ("O3", 4, None), ("O4", -1, Some(3)), ("O5", 1, Some(7))).toDF("id", "quantity", "price")).collect().mkString(" ")) }'
+    say: keeps O1 and O5
+    hint: O2 has quantity 0, O3 has no price, O4 has a negative quantity.
+    lines:
+    - '[O1,2,5,10] [O5,1,7,7]'
+spark-anti:
+  chapter: 12
+  title: Claims without a member
+  task: 'Write `orphans(claims, members)`: the claims whose member does not exist in `members`. A claim with no member at all also belongs in the result.'
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def orphans(claims: DataFrame, members: DataFrame): DataFrame = {
+        claims // Replace this line.
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = Seq(("C1", "M1"), ("C2", "M9"), ("C3", null)).toDF("claim", "member")
+        val members = Seq(("M1", "GOLD")).toDF("member", "plan")
+        orphans(claims, members).show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def orphans(claims: DataFrame, members: DataFrame): DataFrame = {
+        claims.join(members, Seq("member"), "left_anti")
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = Seq(("C1", "M1"), ("C2", "M9"), ("C3", null)).toDF("claim", "member")
+        val members = Seq(("M1", "GOLD")).toDF("member", "plan")
+        orphans(claims, members).show()
+        spark.stop()
+      }
+    }
+  hints:
+  - 'One of the six kinds of join does exactly this: it keeps the rows of the left side that find no partner.'
+  - The name of that join is `left_anti`. The three parts are the other table, the key and the kind of join.
+  tests:
+  - label: C2 has an unknown member, C3 has none
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.orphans(Seq(("C1", "M1"), ("C2", "M9"), ("C3", null)).toDF("claim", "member"), Seq(("M1", "GOLD")).toDF("member", "plan")).select("claim").as[String].collect().sorted.mkString(" ")) }'
+    say: gives C2 and C3
+    hint: null never equals anything, so a claim without a member finds no partner.
+    lines:
+    - C2 C3
+  - label: a member with two plans
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.orphans(Seq(("C1", "M1"), ("C2", "M9")).toDF("claim", "member"), Seq(("M1", "GOLD"), ("M1", "SILVER")).toDF("member", "plan")).count()) }'
+    say: gives 1 row
+    hint: Only C2 has no partner.
+    lines:
+    - '1'
+spark-latest:
+  chapter: 12
+  title: The latest version, in Spark
+  task: 'Write `latest(claims)`: one row for each claim, the one with the highest `version`. When two rows have the same version, the later `updated` wins. The result has the same columns as before.'
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+    import org.apache.spark.sql.expressions.Window
+
+    object Main {
+      def latest(claims: DataFrame): DataFrame = {
+        val newest = Window.partitionBy("claim").orderBy(col("version").desc)
+        claims // Number the rows of each claim with newest, and keep number 1.
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = Seq(("C1", 1, "08:00", "SENT"), ("C1", 2, "09:00", "PAID"), ("C2", 1, "08:00", "SENT")).toDF("claim", "version", "updated", "status")
+        latest(claims).show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+    import org.apache.spark.sql.expressions.Window
+
+    object Main {
+      def latest(claims: DataFrame): DataFrame = {
+        val newest = Window.partitionBy("claim").orderBy(col("version").desc, col("updated").desc)
+        claims.withColumn("n", row_number().over(newest))
+          .filter(col("n") === 1)
+          .drop("n")
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = Seq(("C1", 1, "08:00", "SENT"), ("C1", 2, "09:00", "PAID"), ("C2", 1, "08:00", "SENT")).toDF("claim", "version", "updated", "status")
+        latest(claims).show()
+        spark.stop()
+      }
+    }
+  hints:
+  - '`claims.withColumn("n", row_number().over(newest))` gives the newest row of each claim the number 1.'
+  - 'The window needs a second column for equal versions: `orderBy(col("version").desc, col("updated").desc)`. In the end, `drop("n")`.'
+  tests:
+  - label: C1 has two versions
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.latest(Seq(("C1", 1, "08:00", "SENT"), ("C1", 2, "09:00", "PAID"), ("C2", 1, "08:00", "SENT")).toDF("claim", "version", "updated", "status")).orderBy("claim").collect().mkString(" ")) }'
+    say: keeps version 2 of C1
+    hint: There must be one row for each claim, and no column `n`.
+    lines:
+    - '[C1,2,09:00,PAID] [C2,1,08:00,SENT]'
+  - label: the same version twice
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.latest(Seq(("C1", 1, "08:00", "SENT"), ("C1", 1, "10:00", "DENIED"), ("C1", 1, "09:00", "PAID")).toDF("claim", "version", "updated", "status")).collect().mkString(" ")) }'
+    say: keeps the row from 10:00
+    hint: The versions are equal, so `updated` must decide.
+    lines:
+    - '[C1,1,10:00,DENIED]'
+spark-reconcile:
+  chapter: 11
+  title: Nothing gets lost
+  task: 'Write `split(rows)`. It returns two DataFrames: the good rows and the bad ones. A row is good when `amount` is not null **and** is 0 or more. Every row must be in exactly one of the two.'
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def split(rows: DataFrame): (DataFrame, DataFrame) = {
+        val good = rows.filter(col("amount") >= 0)
+        val bad = rows.filter(col("amount") < 0) // Which rows get lost here?
+        (good, bad)
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val rows = Seq(("A", Some(5)), ("B", Some(-1)), ("C", None)).toDF("id", "amount")
+        val (good, bad) = split(rows)
+        good.show()
+        bad.show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def split(rows: DataFrame): (DataFrame, DataFrame) = {
+        val isGood = col("amount").isNotNull && col("amount") >= 0
+        (rows.filter(isGood), rows.filter(!isGood))
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val rows = Seq(("A", Some(5)), ("B", Some(-1)), ("C", None)).toDF("id", "amount")
+        val (good, bad) = split(rows)
+        good.show()
+        bad.show()
+        spark.stop()
+      }
+    }
+  hints:
+  - '`null >= 0` is not true, and `null < 0` is not true either. So a row with null is in neither of the two.'
+  - 'Write one condition that is never null: `val isGood = col("amount").isNotNull && col("amount") >= 0`. Then filter with `isGood` and with `!isGood`.'
+  tests:
+  - label: the good rows
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.split(Seq(("A", Some(5)), ("B", Some(-1)), ("C", None), ("D", Some(0))).toDF("id", "amount"))._1.select("id").as[String].collect().sorted.mkString(" ")) }'
+    say: gives A and D
+    hint: 0 is allowed.
+    lines:
+    - A D
+  - label: the bad rows
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.split(Seq(("A", Some(5)), ("B", Some(-1)), ("C", None), ("D", Some(0))).toDF("id", "amount"))._2.select("id").as[String].collect().sorted.mkString(" ")) }'
+    say: gives B and C
+    hint: Where is C, the row with null?
+    lines:
+    - B C
+spark-sql-top:
+  chapter: 13
+  title: The best order of each channel
+  task: Write `best(orders)` with `spark.sql`. For each channel, return the channel, the id and the amount of its largest order, sorted by channel.
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def best(orders: DataFrame): DataFrame = {
+        orders.createOrReplaceTempView("orders")
+        orders.sparkSession.sql("""
+          SELECT channel, id, amount FROM orders
+        """)
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val orders = Seq(("O1", "WEB", 120), ("O2", "APP", 80), ("O3", "APP", 45), ("O4", "WEB", 210)).toDF("id", "channel", "amount")
+        best(orders).show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def best(orders: DataFrame): DataFrame = {
+        orders.createOrReplaceTempView("orders")
+        orders.sparkSession.sql("""
+          SELECT channel, id, amount FROM orders
+          QUALIFY ROW_NUMBER() OVER (PARTITION BY channel ORDER BY amount DESC) = 1
+          ORDER BY channel
+        """)
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val orders = Seq(("O1", "WEB", 120), ("O2", "APP", 80), ("O3", "APP", 45), ("O4", "WEB", 210)).toDF("id", "channel", "amount")
+        best(orders).show()
+        spark.stop()
+      }
+    }
+  hints:
+  - '`ROW_NUMBER() OVER (PARTITION BY channel ORDER BY amount DESC)` gives the largest order of each channel the number 1.'
+  - '`QUALIFY` keeps the rows with number 1. A subquery with `WHERE n = 1` works too.'
+  tests:
+  - label: two channels
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.best(Seq(("O1", "WEB", 120), ("O2", "APP", 80), ("O3", "APP", 45), ("O4", "WEB", 210)).toDF("id", "channel", "amount")).collect().mkString(" ")) }'
+    say: gives APP O2 80 and WEB O4 210
+    hint: There must be one row for each channel.
+    lines:
+    - '[APP,O2,80] [WEB,O4,210]'
+  - label: three channels
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.best(Seq(("O7", "SHOP", 5), ("O8", "WEB", 9), ("O9", "APP", 1)).toDF("id", "channel", "amount")).collect().mkString(" ")) }'
+    say: gives APP, SHOP, WEB in this order
+    hint: Don’t forget `ORDER BY channel` at the end.
+    lines:
+    - '[APP,O9,1] [SHOP,O7,5] [WEB,O8,9]'
+spark-asof:
+  chapter: 14
+  title: The plan of that day
+  task: Write `withPlan(claims, plans)`. Join each claim with the plan that was valid on its day. A plan is valid from `valid_from` to `valid_to`, and both days count. Return `claim` and `plan`.
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def withPlan(claims: DataFrame, plans: DataFrame): DataFrame = {
+        claims.join(plans, "member") // Every plan of the member matches. Only one should.
+          .select("claim", "plan")
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = Seq(("C1", "M1", "2026-03-10"), ("C2", "M1", "2026-10-02")).toDF("claim", "member", "day")
+        val plans = Seq(("M1", "SILVER", "2026-01-01", "2026-09-06"), ("M1", "GOLD", "2026-09-07", "9999-12-31")).toDF("member", "plan", "valid_from", "valid_to")
+        withPlan(claims, plans).show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def withPlan(claims: DataFrame, plans: DataFrame): DataFrame = {
+        claims.join(plans, "member")
+          .filter(col("day").between(col("valid_from"), col("valid_to")))
+          .select("claim", "plan")
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = Seq(("C1", "M1", "2026-03-10"), ("C2", "M1", "2026-10-02")).toDF("claim", "member", "day")
+        val plans = Seq(("M1", "SILVER", "2026-01-01", "2026-09-06"), ("M1", "GOLD", "2026-09-07", "9999-12-31")).toDF("member", "plan", "valid_from", "valid_to")
+        withPlan(claims, plans).show()
+        spark.stop()
+      }
+    }
+  hints:
+  - The join by member alone gives two rows for each claim. A second condition must choose the right one.
+  - '`col("day").between(col("valid_from"), col("valid_to"))` is true when the day is in the period.'
+  tests:
+  - label: two claims, two plans
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.withPlan(Seq(("C1", "M1", "2026-03-10"), ("C2", "M1", "2026-10-02")).toDF("claim", "member", "day"), Seq(("M1", "SILVER", "2026-01-01", "2026-09-06"), ("M1", "GOLD", "2026-09-07", "9999-12-31")).toDF("member", "plan", "valid_from", "valid_to")).orderBy("claim").collect().mkString(" ")) }'
+    say: gives C1 SILVER, C2 GOLD
+    hint: With 4 rows, every claim matched both plans.
+    lines:
+    - '[C1,SILVER] [C2,GOLD]'
+  - label: the last day of the old plan
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.withPlan(Seq(("C3", "M1", "2026-09-06"), ("C4", "M1", "2026-09-07")).toDF("claim", "member", "day"), Seq(("M1", "SILVER", "2026-01-01", "2026-09-06"), ("M1", "GOLD", "2026-09-07", "9999-12-31")).toDF("member", "plan", "valid_from", "valid_to")).orderBy("claim").collect().mkString(" ")) }'
+    say: gives C3 SILVER, C4 GOLD
+    hint: Both the first and the last day count.
+    lines:
+    - '[C3,SILVER] [C4,GOLD]'
+spark-salt:
+  chapter: 21
+  title: Salt a hot key
+  task: Write `salted(claims, n)`. Add a column `salt` with the numbers 0 to n − 1, taken from `id % n`. Then count the rows for each `provider` and `salt`, in a column `count`.
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def salted(claims: DataFrame, n: Int): DataFrame = {
+        claims.groupBy("provider").count() // One big group for P1. Split it.
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = spark.range(1000).withColumn("provider", when(col("id") < 900, "P1").otherwise("P2"))
+        salted(claims, 4).orderBy("provider", "salt").show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def salted(claims: DataFrame, n: Int): DataFrame = {
+        claims.withColumn("salt", col("id") % n)
+          .groupBy("provider", "salt")
+          .count()
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val claims = spark.range(1000).withColumn("provider", when(col("id") < 900, "P1").otherwise("P2"))
+        salted(claims, 4).orderBy("provider", "salt").show()
+        spark.stop()
+      }
+    }
+  hints:
+  - 'Add the column first: `withColumn("salt", col("id") % n)`.'
+  - 'Then group by both columns: `groupBy("provider", "salt")`.'
+  tests:
+  - label: P1 with 900 rows, 4 salts
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.salted(spark.range(1000).withColumn("provider", org.apache.spark.sql.functions.when($"id" < 900, "P1").otherwise("P2")).toDF(), 4).filter($"provider" === "P1").select("count").as[Long].collect().mkString(" ")) }'
+    say: gives 225 four times
+    hint: 900 rows in 4 groups are 225 each.
+    lines:
+    - 225 225 225 225
+  - label: the sum over all salts
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.salted(spark.range(1000).withColumn("provider", org.apache.spark.sql.functions.lit("P1")).toDF(), 10).select("count").as[Long].collect().sum) }'
+    say: gives 1000 again
+    hint: Salting splits a group. It must not lose or double rows.
+    lines:
+    - '1000'
+sql-latest:
+  chapter: 13
+  sql: claims
+  title: The newest version of each claim
+  task: The table `claims` holds several versions of some claims. Return `claim_id`, `version` and `status` of the newest version of each claim.
+  start: |
+    SELECT claim_id, version, status
+    FROM claims;
+  model: |
+    SELECT claim_id, version, status
+    FROM (
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY claim_id ORDER BY version DESC) AS n
+      FROM claims
+    )
+    WHERE n = 1;
+  hints:
+  - Give each row a number with `ROW_NUMBER() OVER (PARTITION BY claim_id ORDER BY version DESC)`.
+  - A window function can’t stand in `WHERE`. Put the query with the number into brackets after `FROM`, and filter outside.
+  tests:
+  - label: one row for each claim
+    hint: There are 11 claims, so your result needs 11 rows.
+  - label: with a new version of C100
+    setup: INSERT INTO claims VALUES ('C100',2,'M01','P10','2026-08-03',118.00,'ADJUSTED');
+    hint: Don’t write version numbers into the query. Let the window find the newest one.
+sql-paid:
+  chapter: 13
+  sql: claims
+  title: What was paid for each member?
+  task: For every member, return the `name` and the total paid amount as `paid`, rounded to 2 places. Only claims with the status `PAID` count. A member without a paid claim must also appear, with 0.
+  start: |
+    SELECT m.name, SUM(c.amount) AS paid
+    FROM members m
+    JOIN claims c ON c.member_id = m.member_id
+    GROUP BY m.name;
+  model: |
+    SELECT m.name, ROUND(COALESCE(SUM(c.amount), 0), 2) AS paid
+    FROM members m
+    LEFT JOIN claims c ON c.member_id = m.member_id AND c.status = 'PAID'
+    GROUP BY m.member_id, m.name;
+  hints:
+  - Every member must stay, so it has to be a `LEFT JOIN`.
+  - Put `c.status = 'PAID'` into the `ON` part. In `WHERE`, it would throw away the members without a paid claim. `COALESCE(..., 0)` turns NULL into 0.
+  tests:
+  - label: all 6 members
+    hint: Is Femi Adeyemi there? He has no claims at all.
+  - label: after one more payment
+    setup: INSERT INTO claims VALUES ('C999',1,'M06','P10','2026-10-01',99.99,'PAID');
+    hint: The new payment belongs to Femi Adeyemi.
+sql-star:
+  chapter: 14
+  sql: shop
+  title: A report from facts and dimensions
+  task: '`sales` holds the facts, and `stores` is a dimension. For each `region`, return the number of sales as `sales` and the revenue (quantity times unit_price) as `revenue`, rounded to 2 places. Sales without a store appear under the region `Unknown`.'
+  start: |
+    SELECT region
+    FROM stores;
+  model: |
+    SELECT COALESCE(t.region, 'Unknown') AS region, COUNT(*) AS sales, ROUND(SUM(s.quantity * s.unit_price), 2) AS revenue
+    FROM sales s
+    LEFT JOIN stores t ON t.store_id = s.store_id
+    GROUP BY COALESCE(t.region, 'Unknown');
+  hints:
+  - 'Start from the facts: `FROM sales s LEFT JOIN stores t ON t.store_id = s.store_id`. So no sale gets lost.'
+  - '`COALESCE(t.region, ''Unknown'')` gives the sales without a store a name. Group by the same expression.'
+  tests:
+  - label: every region
+    hint: With an inner join, the sale without a store disappears, and the total is too small.
+  - label: with one more sale without a store
+    setup: INSERT INTO sales (transaction_id, sold_at, store_id, product_id, quantity, unit_price) VALUES ('T2000','2026-11-11 09:00:00',NULL,'P01',1,3.20);
+    hint: The new sale belongs to `Unknown`.
+sql-idempotent:
+  chapter: 13
+  sql: empty
+  title: A load that can run twice
+  task: The table `silver` has the key `claim_id`. New rows are waiting in `batch`. Write one statement that adds the new claims and updates the known ones. Running it twice must give the same result as running it once.
+  start: |
+    INSERT INTO silver SELECT claim_id, status FROM batch;
+  model: |
+    INSERT INTO silver
+    SELECT claim_id, status FROM batch WHERE true
+    ON CONFLICT (claim_id) DO UPDATE SET status = excluded.status;
+  hints:
+  - SQLite has no `MERGE`. Its answer to the same problem is `INSERT ... ON CONFLICT (claim_id) DO UPDATE SET ...`.
+  - '`excluded.status` is the new value that came from `batch`. SQLite needs `WHERE true` after `FROM batch`, so that it doesn’t take `ON` for a join.'
+  tests:
+  - label: the table after one run
+    probe: SELECT claim_id, status FROM silver ORDER BY claim_id
+    hint: C1 must have the new status, and C3 must be there.
+  - label: after C3 changes too
+    setup: UPDATE batch SET status = 'DENIED' WHERE claim_id = 'C3'; INSERT INTO silver VALUES ('C3', 'SENT');
+    probe: SELECT claim_id, status FROM silver ORDER BY claim_id
+    hint: C3 is known now, so it must be updated, not added.
+  extra: CREATE TABLE silver (claim_id TEXT PRIMARY KEY, status TEXT); INSERT INTO silver VALUES ('C1','SENT'),('C2','PAID'); CREATE TABLE batch (claim_id TEXT, status TEXT); INSERT INTO batch VALUES ('C1','PAID'),('C3','SENT');

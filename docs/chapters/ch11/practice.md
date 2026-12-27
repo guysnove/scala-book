@@ -8,6 +8,12 @@ chapter: 11
 Try every exercise before you open its answer. The answers come from real runs of the solutions.
 { .lead }
 
+## Exercises that check your answer
+
+Write your answer in the box and choose the button to check it. The page runs your code and tells you what is still wrong. Spark needs 20 to 30 seconds for the first start.
+
+{{exercise spark-reconcile}}
+
 ## Guided exercises
 
 ### 1. Nested JSON

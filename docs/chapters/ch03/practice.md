@@ -8,6 +8,14 @@ chapter: 3
 Try every exercise before you open its answer. The answers come from real runs of the solutions.
 { .lead }
 
+## Exercises that check your answer
+
+Write your answer in the box and choose the button to check it. The page runs your code and tells you what is still wrong.
+
+{{exercise fee-match}}
+
+{{exercise savings-loop}}
+
 ## Guided exercises
 
 ### 1. A fee schedule with match (`code/control-flow`)

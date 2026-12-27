@@ -99,6 +99,7 @@ ${go}
   function screen(con, text) {
     con.replaceChildren(); const re = /\u0001([^\u0002]*)\u0002|\u0003([\s\S]*?)(?:\u0004|$)|\u0005/g; let i = 0;
     for (const m of text.matchAll(re)) { con.append(text.slice(i, m.index)); i = m.index + m[0].length; if (m[1] != null) con.append(el("span", "typed", m[1])); else if (m[2] != null) con.append(el("span", "boom", m[2])); } con.append(text.slice(i));
+    if (/HeapByteBuffer/.test(text)) con.append(el("span", "hint", "\nThis is a limit of the free server, not a mistake in your program. On that server, an RDD cannot shuffle pairs of plain texts and numbers. Use a DataFrame here, or run the program on your own computer."));
     if (!text) con.append(el("span", "hint", "The program finished without printing anything."));
   }
   function scalaLab(files, open, o = {}) {
