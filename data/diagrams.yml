@@ -672,3 +672,34 @@
   - facts|find the key that was valid on the date|hot
   - checks|grain, keys, totals|good
   - marts|summaries for the teams
+15-009:
+  alt: 'Files, REST APIs, databases and change streams are the sources. They land in a landing zone, raw and never changed. The ingestion framework checks the schema, puts bad records into quarantine, keeps watermarks and retries. It writes bronze tables, with metadata on every row, and operational tables: audit, watermarks, file list and quarantine.'
+  rows:
+  - - a|Files|CSV, JSON, gz, zip
+    - b|REST APIs|pages of JSON
+    - c|Databases|over JDBC
+    - d|Change streams|CDC
+  - - l|Landing zone|raw, as received, never changed|soft
+  - - f|Ingestion framework|schemas, bad records, watermarks, retries|hot
+  - - t|Bronze tables|with source, run id and time on every row
+    - o|Operational tables|audit, watermarks, files, quarantine
+  edges:
+  - a>l
+  - b>l
+  - c>l
+  - d>l
+  - l>f
+  - f>t
+  - f>o
+16-016:
+  chain:
+  - A row arrives|all values as text
+  - 'Add types|try_cast: a bad value becomes null'
+  - 'Try every rule|member_id required: fails; paid ≤ allowed: fails|hot'
+  - List of errors|[member_id_required, paid_le_allowed]
+  - Quarantine|raw text and every reason|bad
+17-008:
+  chain:
+  - 'Bronze: raw|as delivered, every column as text; never edited'
+  - 'Silver: clean|typed, checked, one row for each thing|hot'
+  - 'Gold: ready to use|totals and marts for one purpose|good'

@@ -1245,3 +1245,270 @@
   read:
   - 2-keys-and-advanced-sql.md
   - Keys, and advanced SQL
+15:
+- question: An API returns 401 Unauthorized. Your client should…
+  options:
+  - skip the page
+  - fail immediately
+  - wait for Retry-After
+  - retry 5 times with backoff
+  right: 1
+  why: The token is wrong, and it will still be wrong the next time.
+  read:
+  - 3-loading-from-an-api.md
+  - Loading from an API
+- question: 'A 429 with Retry-After: 1 means…'
+  options:
+  - 'you are calling too fast: wait 1 second, then retry'
+  - the token is wrong
+  - the page doesn’t exist
+  - the server crashed
+  right: 0
+  why: The server even tells you how long to wait.
+  read:
+  - 3-loading-from-an-api.md
+  - Loading from an API
+- question: What can a high-watermark query never see?
+  options:
+  - deletes
+  - new columns
+  - inserts
+  - updates
+  right: 0
+  why: A deleted row isn’t there any more, so no query can return it.
+  read:
+  - 4-databases-and-change-data-capture.md
+  - Databases and change data capture
+- question: Where should an API token live?
+  options:
+  - in an environment variable filled from a secret store
+  - in the Scala code
+  - in the README
+  - in build.sbt
+  right: 0
+  why: Code is copied and shared, so a secret in it is soon known to many.
+  read:
+  - 3-loading-from-an-api.md
+  - Loading from an API
+- question: Spark reads one large .csv.gz file with…
+  options:
+  - it can’t read gzip
+  - one task
+  - one task per 128 MB
+  - one task per core
+  right: 1
+  why: Gzip can be unpacked only from the beginning, so the file can’t be shared out.
+  read:
+  - 2-loading-files.md
+  - Loading files
+- question: To avoid reading a half-written file in a watched folder…
+  options:
+  - copy to a temporary name, then rename atomically
+  - use gzip
+  - wait 5 seconds
+  - read it twice
+  right: 0
+  why: Renaming happens in one step, so a reader sees all of the file or nothing.
+  read:
+  - 2-loading-files.md
+  - Loading files
+- question: 'A run failed after writing some rows. Safe recovery:'
+  options:
+  - remove that run’s output by run id, then run again
+  - run again and accept duplicates
+  - edit rows by hand
+  - delete the table
+  right: 0
+  why: Every row carries its run id, so exactly those rows can be removed.
+  read:
+  - 5-project-an-ingestion-framework.md
+  - 'Project: an ingestion framework'
+- question: Reconciliation means…
+  options:
+  - comparing counts or sums between source and target, and explaining differences
+  - fixing schemas
+  - re-reading all data daily
+  - retrying failed pages
+  right: 0
+  why: That is how the ten deleted customers were found.
+  read:
+  - 5-project-an-ingestion-framework.md
+  - 'Project: an ingestion framework'
+16:
+- question: Data quality is best defined as…
+  options:
+  - a schema
+  - zero errors
+  - fast pipelines
+  - fitness for the purpose consumers need
+  right: 3
+  why: A monthly trend can live with a few missing rows. A payment can’t.
+  read:
+  - 1-what-data-quality-means.md
+  - What data quality means
+- question: '`member_id` is null in 1.9% of rows. Which dimension?'
+  options:
+  - uniqueness
+  - timeliness
+  - completeness
+  - accuracy
+  right: 2
+  why: Something is missing, so the data is not complete.
+  read:
+  - 1-what-data-quality-means.md
+  - What data quality means
+- question: A row fails an error-severity rule. It should…
+  options:
+  - be fixed silently
+  - be deleted
+  - go to quarantine with its raw text and the failed rule names
+  - be loaded anyway
+  right: 2
+  why: Whoever repairs the row needs the original text and all the reasons.
+  read:
+  - 4-validation-and-quarantine.md
+  - Validation and quarantine
+- question: Input 20,032 = valid 19,735 + invalid 265 + duplicates 32. This is…
+  options:
+  - deduplication
+  - reconciliation
+  - a contract
+  - profiling
+  right: 1
+  why: 19,735 + 265 + 32 = 20,032, so no row got lost.
+  read:
+  - 4-validation-and-quarantine.md
+  - Validation and quarantine
+- question: Which contract change is compatible?
+  options:
+  - add an optional field
+  - rename a field
+  - change a type
+  - add a required field
+  right: 0
+  why: Old programs simply ignore a field that they don’t know.
+  read:
+  - 7-contract-versions-and-testing.md
+  - Contract versions and testing
+- question: Batch 2’s valid rate is 0.876 and `fail_below` is 0.97. The gate should…
+  options:
+  - hold the batch and raise an error alert
+  - lower the threshold
+  - publish it
+  - delete it
+  right: 0
+  why: Users keep seeing yesterday’s good data until a person has looked at the batch.
+  read:
+  - 5-metrics-thresholds-and-gates.md
+  - Metrics, thresholds and gates
+- question: The same claim is sent again under a new `claim_id`. Which check finds it?
+  options:
+  - a primary key check
+  - a schema check
+  - a type check
+  - matching on identifying attributes
+  right: 3
+  why: The key is new, so only the member, provider, date, diagnosis and amount can show it.
+  read:
+  - 4-validation-and-quarantine.md
+  - Validation and quarantine
+- question: Why was the whole of batch 3 rejected?
+  options:
+  - duplicates
+  - it was late
+  - too many bad rows
+  - it broke the contract’s schema
+  right: 3
+  why: Without `member_id`, every single row would fail for the same reason.
+  read:
+  - 4-validation-and-quarantine.md
+  - Validation and quarantine
+17:
+- question: ELT differs from ETL mainly because it…
+  options:
+  - can’t handle files
+  - never uses SQL
+  - loads raw data first and transforms inside the platform
+  - is always faster
+  right: 2
+  why: The raw data stays in the platform, so a rule can be corrected later.
+  read:
+  - 1-etl-elt-and-the-medallion-layers.md
+  - ETL, ELT and the medallion layers
+- question: Which layer keeps data exactly as delivered?
+  options:
+  - bronze
+  - ops
+  - silver
+  - gold
+  right: 0
+  why: Bronze is never edited. Cleaning happens in silver.
+  read:
+  - 1-etl-elt-and-the-medallion-layers.md
+  - ETL, ELT and the medallion layers
+- question: A step is idempotent when…
+  options:
+  - running it twice has the same effect as running it once
+  - it uses MERGE
+  - it runs fast
+  - it never fails
+  right: 0
+  why: It does not mean that the step is fast, or never fails.
+  read:
+  - 3-modular-steps-and-configuration.md
+  - Modular steps and configuration
+- question: Silver fails for 3 Nov in a backfill. The gold steps for 3 Nov should be…
+  options:
+  - run anyway
+  - deleted
+  - BLOCKED
+  - retried forever
+  right: 2
+  why: Wrong totals would be worse than no new totals.
+  read:
+  - 4-running-it-failures-and-backfills.md
+  - Running it, failures and backfills
+- question: Rows dispensed on 3 Nov arrive in the 6 Nov file. Gold should recompute…
+  options:
+  - 3 Nov and 6 Nov
+  - 6 Nov only
+  - every date
+  - nothing
+  right: 0
+  why: Silver reports which event dates changed, and gold recomputes exactly those.
+  read:
+  - 8-case-study-a-step-that-dropped-rows.md
+  - 'Case study: a step that dropped rows'
+- question: Re-delivered 4 Nov data changed 70 rows. Silver’s MERGE should…
+  options:
+  - do nothing
+  - insert 6,171 rows
+  - delete the day
+  - update the 70 changed rows only
+  right: 3
+  why: The hash of each row shows whether its content is different.
+  read:
+  - 5-late-data-and-reprocessing.md
+  - Late data and reprocessing
+- question: A source-to-target mapping is…
+  options:
+  - a schedule
+  - 'per target column: type, source and rule'
+  - a backup
+  - a network diagram
+  right: 1
+  why: In this chapter, the mapping file is even executed.
+  read:
+  - 2-the-data-and-its-mapping.md
+  - The data, and its mapping
+- question: A risk of configuration-driven pipelines is…
+  options:
+  - they can’t be tested
+  - they can’t use Spark
+  - they need streaming
+  - errors move from compile time to run time
+  right: 3
+  why: The compiler does not read the configuration, so tests must.
+  read:
+  - 7-built-to-last-and-tested.md
+  - Built to last, and tested

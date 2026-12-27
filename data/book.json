@@ -631,15 +631,128 @@
  },
  "15": {
   "title": "Data Ingestion",
-  "lessons": []
+  "lessons": [
+   [
+    "1-the-sources-and-the-architecture.md",
+    "The sources, and the architecture",
+    7
+   ],
+   [
+    "2-loading-files.md",
+    "Loading files",
+    5
+   ],
+   [
+    "3-loading-from-an-api.md",
+    "Loading from an API",
+    6
+   ],
+   [
+    "4-databases-and-change-data-capture.md",
+    "Databases and change data capture",
+    6
+   ],
+   [
+    "5-project-an-ingestion-framework.md",
+    "Project: an ingestion framework",
+    8
+   ],
+   [
+    "6-using-the-data-and-a-case-study.md",
+    "Using the data, and a case study",
+    6
+   ]
+  ]
  },
  "16": {
   "title": "Data Quality and Data Contracts",
-  "lessons": []
+  "lessons": [
+   [
+    "1-what-data-quality-means.md",
+    "What data quality means",
+    4
+   ],
+   [
+    "2-profiling-before-rules.md",
+    "Profiling before rules",
+    3
+   ],
+   [
+    "3-data-contracts.md",
+    "Data contracts",
+    4
+   ],
+   [
+    "4-validation-and-quarantine.md",
+    "Validation and quarantine",
+    7
+   ],
+   [
+    "5-metrics-thresholds-and-gates.md",
+    "Metrics, thresholds and gates",
+    4
+   ],
+   [
+    "6-alerts-ownership-and-repair.md",
+    "Alerts, ownership and repair",
+    9
+   ],
+   [
+    "7-contract-versions-and-testing.md",
+    "Contract versions and testing",
+    5
+   ],
+   [
+    "8-case-study-rows-that-disappear.md",
+    "Case study: rows that disappear",
+    3
+   ]
+  ]
  },
  "17": {
   "title": "ETL, ELT and Pipeline Architecture",
-  "lessons": []
+  "lessons": [
+   [
+    "1-etl-elt-and-the-medallion-layers.md",
+    "ETL, ELT and the medallion layers",
+    7
+   ],
+   [
+    "2-the-data-and-its-mapping.md",
+    "The data, and its mapping",
+    3
+   ],
+   [
+    "3-modular-steps-and-configuration.md",
+    "Modular steps and configuration",
+    8
+   ],
+   [
+    "4-running-it-failures-and-backfills.md",
+    "Running it, failures and backfills",
+    4
+   ],
+   [
+    "5-late-data-and-reprocessing.md",
+    "Late data and reprocessing",
+    3
+   ],
+   [
+    "6-audit-and-lineage.md",
+    "Audit and lineage",
+    3
+   ],
+   [
+    "7-built-to-last-and-tested.md",
+    "Built to last, and tested",
+    6
+   ],
+   [
+    "8-case-study-a-step-that-dropped-rows.md",
+    "Case study: a step that dropped rows",
+    3
+   ]
+  ]
  },
  "18": {
   "title": "Incremental Processing and Change Data",

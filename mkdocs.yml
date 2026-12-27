@@ -217,6 +217,40 @@ nav:
               - "Performance, and a case study": chapters/ch14/7-performance-and-a-case-study.md
               - "Practice": chapters/ch14/practice.md
               - "Quiz and summary": chapters/ch14/quiz.md
+          - "15. Data Ingestion":
+              - chapters/ch15/index.md
+              - "The sources, and the architecture": chapters/ch15/1-the-sources-and-the-architecture.md
+              - "Loading files": chapters/ch15/2-loading-files.md
+              - "Loading from an API": chapters/ch15/3-loading-from-an-api.md
+              - "Databases and change data capture": chapters/ch15/4-databases-and-change-data-capture.md
+              - "Project: an ingestion framework": chapters/ch15/5-project-an-ingestion-framework.md
+              - "Using the data, and a case study": chapters/ch15/6-using-the-data-and-a-case-study.md
+              - "Practice": chapters/ch15/practice.md
+              - "Quiz and summary": chapters/ch15/quiz.md
+          - "16. Data Quality and Data Contracts":
+              - chapters/ch16/index.md
+              - "What data quality means": chapters/ch16/1-what-data-quality-means.md
+              - "Profiling before rules": chapters/ch16/2-profiling-before-rules.md
+              - "Data contracts": chapters/ch16/3-data-contracts.md
+              - "Validation and quarantine": chapters/ch16/4-validation-and-quarantine.md
+              - "Metrics, thresholds and gates": chapters/ch16/5-metrics-thresholds-and-gates.md
+              - "Alerts, ownership and repair": chapters/ch16/6-alerts-ownership-and-repair.md
+              - "Contract versions and testing": chapters/ch16/7-contract-versions-and-testing.md
+              - "Case study: rows that disappear": chapters/ch16/8-case-study-rows-that-disappear.md
+              - "Practice": chapters/ch16/practice.md
+              - "Quiz and summary": chapters/ch16/quiz.md
+          - "17. ETL, ELT and Pipeline Architecture":
+              - chapters/ch17/index.md
+              - "ETL, ELT and the medallion layers": chapters/ch17/1-etl-elt-and-the-medallion-layers.md
+              - "The data, and its mapping": chapters/ch17/2-the-data-and-its-mapping.md
+              - "Modular steps and configuration": chapters/ch17/3-modular-steps-and-configuration.md
+              - "Running it, failures and backfills": chapters/ch17/4-running-it-failures-and-backfills.md
+              - "Late data and reprocessing": chapters/ch17/5-late-data-and-reprocessing.md
+              - "Audit and lineage": chapters/ch17/6-audit-and-lineage.md
+              - "Built to last, and tested": chapters/ch17/7-built-to-last-and-tested.md
+              - "Case study: a step that dropped rows": chapters/ch17/8-case-study-a-step-that-dropped-rows.md
+              - "Practice": chapters/ch17/practice.md
+              - "Quiz and summary": chapters/ch17/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md
