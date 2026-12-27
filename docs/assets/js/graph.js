@@ -12,13 +12,13 @@
     const lessonName = n => window.LESSONS[n.ch][n.lesson - 1][1];
 
     // ---- the search ----
-    const label = el("label", "", "Idea"), input = el("input"), found = el("ul", "found"); input.id = "idea-search"; input.type = "search"; input.placeholder = "For example: interface"; input.autocomplete = "off"; label.htmlFor = input.id; found.hidden = true;
+    const label = el("label", "", "Idea"), input = el("input"), found = el("ul", "found"); input.id = "idea-search"; input.type = "search"; input.placeholder = "For example: shuffle"; input.autocomplete = "off"; label.htmlFor = input.id; found.hidden = true;
     const search = () => {
       const q = input.value.trim().toLowerCase(); const hits = q.length < 2 ? [] : [...N.values()].filter(n => n.label.toLowerCase().includes(q)).sort((a, b) => b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q) || b.cis - a.cis).slice(0, 8);
       found.replaceChildren(...hits.map(n => { const li = el("li"); li.append(chip(n), el("span", "", ` chapter ${n.ch}`)); return li; })); if (q.length >= 2 && !hits.length) found.append(el("li", "", "No idea with this name. Try another word.")); found.hidden = q.length < 2;
     };
     input.addEventListener("input", search); input.addEventListener("keydown", e => { if (e.key === "Enter") { const b = found.querySelector("button"); if (b) b.click(); } if (e.key === "Escape") found.hidden = true; });
-    const tries = el("p", "tries", "Or try: "); ["Interface", "LINQ", "Forms", "Entity Framework Core", "Web API", "Authentication", "Unit Test"].forEach(t => { const n = [...N.values()].find(x => x.label === t); if (n) tries.append(chip(n), " "); });
+    const tries = el("p", "tries", "Or try: "); ["Shuffle", "DataFrame", "Join", "Window Function", "MERGE", "Watermark", "Idempotence", "Unit Test"].forEach(t => { const n = [...N.values()].find(x => x.label === t); if (n) tries.append(chip(n), " "); });
     pick.append(label, input, found, tries);
 
     function chip(n) { const b = el("button", "chip"), i = el("i"); b.type = "button"; i.style.background = n.color; b.append(i, n.label); if (n.done) b.append(el("span", "tick", " ✓"), el("span", "sr", " finished")); b.onclick = () => choose(n.id, true); return b; }

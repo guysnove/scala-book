@@ -9,7 +9,7 @@ lesson: 2
 
 {{output 26-006}}
 
-There is one resource group, in East US 2. Inside it: the storage account, the Databricks workspace, an access connector (the next lines show what it does), and an Azure SQL server with its database. The SQL server is in Central US: East US and East US 2 both refused new SQL servers for our new subscription, with the message “not accepting creation of new servers at this time”. Capacity restrictions like that are common on new and free subscriptions.
+There is one resource group, in East US 2. Inside it: the storage account, the Databricks workspace, an access connector, which we’ll explain in a moment, and an Azure SQL server with its database. The SQL server is in Central US: East US and East US 2 both refused new SQL servers for our new subscription, with the message “not accepting creation of new servers at this time”. Capacity restrictions like that are common on new and free subscriptions.
 
 ## The data lake: a storage account
 

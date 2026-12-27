@@ -411,6 +411,9 @@ nav:
               - "Practice": chapters/ch30/practice.md
               - "Quiz and summary": chapters/ch30/quiz.md
   - Experiments: experiments.md
+  - Projects: projects.md
+  - Learning graph: learning-graph.md
+  - Words: glossary.md
   - Questions: questions.md
   - Your review: review.md
   - About: about.md

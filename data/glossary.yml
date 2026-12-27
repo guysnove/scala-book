@@ -1,1 +1,628 @@
-[]
+- id: algorithm
+  name: algorithm
+  chapter: 1
+  meaning: A clear list of steps that solves a problem.
+- id: bit
+  name: bit
+  chapter: 1
+  meaning: 'The smallest piece of information in a computer: 0 or 1.'
+- id: byte
+  name: byte
+  chapter: 1
+  meaning: Eight bits. One byte can hold a number from 0 to 255.
+- id: operating-system
+  name: operating system
+  chapter: 1
+  meaning: The main software of a computer, such as Windows, macOS or Linux. It runs the other programs.
+- id: source-code
+  name: source code
+  chapter: 1
+  meaning: The text that a programmer writes. A computer can’t run it directly.
+- id: compiler
+  name: compiler
+  chapter: 1
+  meaning: A program that turns source code into something the computer can run, and finds many mistakes on the way.
+- id: bytecode
+  name: bytecode
+  chapter: 1
+  meaning: What the Scala compiler produces. The Java Virtual Machine runs it on any computer.
+- id: jvm
+  name: JVM
+  chapter: 1
+  meaning: Java Virtual Machine. The program that runs Java and Scala bytecode.
+- id: csv
+  name: CSV
+  chapter: 1
+  meaning: A text file with one row on each line, and commas between the values.
+- id: json
+  name: JSON
+  chapter: 1
+  meaning: A text format for data with names, values and lists. Many web services use it.
+- id: sql
+  name: SQL
+  chapter: 1
+  meaning: The language for asking a database questions and changing its data.
+- id: database
+  name: database
+  chapter: 1
+  meaning: A program that stores data in an orderly way and answers questions about it.
+- id: primary-key
+  name: primary key
+  chapter: 1
+  meaning: The column that gives each row its own, unique identity.
+- id: pipeline
+  name: pipeline
+  chapter: 1
+  meaning: A chain of steps that takes data from where it is made to where it is used.
+- id: batch
+  name: batch
+  chapter: 1
+  meaning: Data that is processed together at a set time, for example once each night.
+- id: terminal
+  name: terminal
+  chapter: 2
+  meaning: A window where you control the computer with typed commands.
+- id: jdk
+  name: JDK
+  chapter: 2
+  meaning: Java Development Kit. It has the JVM and the tools that Scala needs.
+- id: sbt
+  name: sbt
+  chapter: 2
+  meaning: The tool that compiles, tests, runs and packages Scala projects.
+- id: repl
+  name: REPL
+  chapter: 2
+  meaning: A place to try single lines of Scala. It reads a line, runs it and prints the result.
+- id: val
+  name: val
+  chapter: 2
+  meaning: A name for a value that never changes.
+- id: var
+  name: var
+  chapter: 2
+  meaning: A name for a value that can change.
+- id: type
+  name: type
+  chapter: 2
+  meaning: What kind of value something is, such as a number or a text. It decides what you can do with it.
+- id: bigdecimal
+  name: BigDecimal
+  chapter: 2
+  meaning: A number type that calculates exactly with decimal places. Use it for money.
+- id: type-inference
+  name: type inference
+  chapter: 2
+  meaning: The compiler finds out the type by itself, so you don’t have to write it.
+- id: string-interpolation
+  name: string interpolation
+  chapter: 2
+  meaning: 'Putting values into a text: `s"Hello, $name"`.'
+- id: pattern-matching
+  name: pattern matching
+  chapter: 3
+  meaning: Comparing a value with several patterns, one after another. In Scala, you write it with `match`.
+- id: scope
+  name: scope
+  chapter: 3
+  meaning: The part of a program where a name can be used.
+- id: recursion
+  name: recursion
+  chapter: 3
+  meaning: A function that calls itself, each time with a smaller problem.
+- id: stack
+  name: stack
+  chapter: 3
+  meaning: The memory where a program keeps the calls that are not finished yet.
+- id: class
+  name: class
+  chapter: 4
+  meaning: 'A plan for objects: what they know and what they can do.'
+- id: trait
+  name: trait
+  chapter: 4
+  meaning: A set of abilities that several classes can share.
+- id: case-class
+  name: case class
+  chapter: 4
+  meaning: A class for data. You can compare, print and copy its objects without writing extra code.
+- id: companion-object
+  name: companion object
+  chapter: 4
+  meaning: An object with the same name as a class. It keeps what belongs to the class as a whole.
+- id: sealed-trait
+  name: sealed trait
+  chapter: 4
+  meaning: A trait whose kinds are all known, so the compiler can tell you when you forgot one.
+- id: encapsulation
+  name: encapsulation
+  chapter: 4
+  meaning: Hiding the inside of an object, so other code can only use it in the allowed ways.
+- id: immutable
+  name: immutable
+  chapter: 5
+  meaning: Can’t be changed after it was made. A change gives you a new value.
+- id: higher-order-function
+  name: higher-order function
+  chapter: 5
+  meaning: A function that takes another function, or returns one.
+- id: pure-function
+  name: pure function
+  chapter: 5
+  meaning: A function that always gives the same result for the same input and changes nothing else.
+- id: fold
+  name: fold
+  chapter: 5
+  meaning: Going through a collection and carrying a result along, such as a sum.
+- id: generics
+  name: generics
+  chapter: 6
+  meaning: Code that works for many types, such as `List[A]`.
+- id: option
+  name: Option
+  chapter: 6
+  meaning: 'A value that may be missing: `Some` or `None`.'
+- id: either
+  name: Either
+  chapter: 6
+  meaning: 'A result that is one of two things: usually an error on the left or a value on the right.'
+- id: implicit
+  name: implicit
+  chapter: 6
+  meaning: Something that the compiler fills in for you, such as a parameter.
+- id: type-class
+  name: type class
+  chapter: 6
+  meaning: A way to give an ability to types that you did not write yourself.
+- id: future
+  name: Future
+  chapter: 6
+  meaning: A result that is still being calculated and will arrive later.
+- id: race-condition
+  name: race condition
+  chapter: 6
+  meaning: A mistake that appears only when two threads change the same thing at the same time.
+- id: dependency
+  name: dependency
+  chapter: 7
+  meaning: A library that your project needs.
+- id: unit-test
+  name: unit test
+  chapter: 7
+  meaning: A small program that checks one piece of your code.
+- id: logging
+  name: logging
+  chapter: 7
+  meaning: Writing down what a program does while it runs.
+- id: jar
+  name: JAR
+  chapter: 7
+  meaning: A file that holds a compiled Java or Scala program.
+- id: continuous-integration
+  name: continuous integration
+  chapter: 7
+  meaning: A server builds and tests every change by itself.
+- id: pull-request
+  name: pull request
+  chapter: 7
+  meaning: A proposal to add a change to a project, so that others can review it first.
+- id: cluster
+  name: cluster
+  chapter: 8
+  meaning: Several computers that work together like one.
+- id: partition
+  name: partition
+  chapter: 8
+  meaning: One piece of a dataset. Each piece can be processed on its own, so many can run at once.
+- id: executor
+  name: executor
+  chapter: 8
+  meaning: A program on a computer of the cluster. It does the work and keeps data in memory.
+- id: driver
+  name: driver
+  chapter: 8
+  meaning: The program that plans the work of a Spark application and gives it to the executors.
+- id: shuffle
+  name: shuffle
+  chapter: 8
+  meaning: Moving rows between partitions, so that rows that belong together end up in the same place.
+- id: fault-tolerance
+  name: fault tolerance
+  chapter: 8
+  meaning: The ability to finish correctly even when a part fails.
+- id: hdfs
+  name: HDFS
+  chapter: 8
+  meaning: The file system of Hadoop. It spreads each file over many computers and keeps copies.
+- id: mapreduce
+  name: MapReduce
+  chapter: 8
+  meaning: 'An older way to process big data in two steps: work on each piece, then bring equal keys together.'
+- id: sparksession
+  name: SparkSession
+  chapter: 9
+  meaning: The object that connects your program with Spark.
+- id: lazy-evaluation
+  name: lazy evaluation
+  chapter: 9
+  meaning: Doing the work only when the result is needed.
+- id: transformation
+  name: transformation
+  chapter: 9
+  meaning: A Spark step that describes a new dataset, such as `filter`. Nothing runs yet.
+- id: action
+  name: action
+  chapter: 9
+  meaning: A Spark step that needs a result, such as `count`. It starts the work.
+- id: dag
+  name: DAG
+  chapter: 9
+  meaning: Steps connected by arrows, without a circle. Spark plans its work this way.
+- id: stage
+  name: stage
+  chapter: 9
+  meaning: A part of a Spark job that can run without moving rows between partitions.
+- id: task
+  name: task
+  chapter: 9
+  meaning: 'The smallest piece of Spark’s work: one stage for one partition.'
+- id: rdd
+  name: RDD
+  chapter: 10
+  meaning: 'The oldest data type of Spark: a collection that is spread over the cluster.'
+- id: dataframe
+  name: DataFrame
+  chapter: 10
+  meaning: A table in Spark, with named columns that have types.
+- id: dataset
+  name: Dataset
+  chapter: 10
+  meaning: A DataFrame whose rows have your own Scala type.
+- id: catalyst
+  name: Catalyst
+  chapter: 10
+  meaning: The part of Spark that improves your query before it runs.
+- id: encoder
+  name: encoder
+  chapter: 10
+  meaning: It turns Scala objects into Spark’s compact format, and back.
+- id: cache
+  name: cache
+  chapter: 10
+  meaning: Keeping a result in memory, so it need not be calculated again.
+- id: schema
+  name: schema
+  chapter: 11
+  meaning: The names and types of the columns of a table.
+- id: parquet
+  name: Parquet
+  chapter: 11
+  meaning: A file format that stores data column by column. It is small and fast to read.
+- id: 'null'
+  name: 'null'
+  chapter: 11
+  meaning: No value. It is different from 0 and from an empty text.
+- id: jdbc
+  name: JDBC
+  chapter: 11
+  meaning: The standard way for Java and Scala programs to talk to a database.
+- id: codec
+  name: codec
+  chapter: 11
+  meaning: A method to make data smaller, such as Snappy or Zstandard.
+- id: broadcast-join
+  name: broadcast join
+  chapter: 12
+  meaning: A join where the small table is copied to every executor, so the large one need not move.
+- id: window-function
+  name: window function
+  chapter: 12
+  meaning: A calculation for each row that can also look at related rows, such as the row before.
+- id: udf
+  name: UDF
+  chapter: 12
+  meaning: User-defined function. Your own function in a Spark query. Spark can’t look inside it.
+- id: deduplication
+  name: deduplication
+  chapter: 12
+  meaning: Removing rows that say the same thing twice.
+- id: cte
+  name: CTE
+  chapter: 13
+  meaning: A named step at the start of an SQL query, written with `WITH`.
+- id: data-lake
+  name: data lake
+  chapter: 13
+  meaning: A large, cheap store for files of every kind.
+- id: data-warehouse
+  name: data warehouse
+  chapter: 13
+  meaning: A database that is built for reports and analysis.
+- id: lakehouse
+  name: lakehouse
+  chapter: 13
+  meaning: Files in a data lake with the safety and speed of a warehouse.
+- id: delta-lake
+  name: Delta Lake
+  chapter: 13
+  meaning: A layer over Parquet files that adds transactions, history and rules.
+- id: transaction
+  name: transaction
+  chapter: 13
+  meaning: Several changes that succeed together or not at all.
+- id: merge
+  name: MERGE
+  chapter: 13
+  meaning: One SQL command that adds new rows and updates the ones that already exist.
+- id: time-travel
+  name: time travel
+  chapter: 13
+  meaning: Reading a table as it was at an earlier time.
+- id: vacuum
+  name: VACUUM
+  chapter: 13
+  meaning: Deleting old files that a Delta table no longer needs.
+- id: normalization
+  name: normalization
+  chapter: 14
+  meaning: Storing each fact only once, so it can’t contradict itself.
+- id: fact-table
+  name: fact table
+  chapter: 14
+  meaning: A table of things that happened, with numbers to add up.
+- id: dimension
+  name: dimension
+  chapter: 14
+  meaning: A table that describes who, what, where and when. You use it to group facts.
+- id: star-schema
+  name: star schema
+  chapter: 14
+  meaning: One fact table in the middle, with dimensions around it.
+- id: grain
+  name: grain
+  chapter: 14
+  meaning: What exactly one row of a table stands for.
+- id: surrogate-key
+  name: surrogate key
+  chapter: 14
+  meaning: A key that the warehouse makes itself, without any meaning.
+- id: slowly-changing-dimension
+  name: slowly changing dimension
+  chapter: 14
+  meaning: A dimension that keeps its history, for example the plan a member had last year.
+- id: ingestion
+  name: ingestion
+  chapter: 15
+  meaning: Bringing data from its source into your platform.
+- id: api
+  name: API
+  chapter: 15
+  meaning: A way for one program to ask another for data or work.
+- id: change-data-capture
+  name: change data capture
+  chapter: 15
+  meaning: Reading every change of a database, and not only its current state.
+- id: data-contract
+  name: data contract
+  chapter: 16
+  meaning: A written agreement about what a dataset looks like and what users can rely on.
+- id: quarantine
+  name: quarantine
+  chapter: 16
+  meaning: A separate place for bad rows, together with the reason.
+- id: data-profiling
+  name: data profiling
+  chapter: 16
+  meaning: Looking at real data before you write rules for it.
+- id: etl
+  name: ETL
+  chapter: 17
+  meaning: 'Extract, transform, load: clean the data before you store it.'
+- id: elt
+  name: ELT
+  chapter: 17
+  meaning: 'Extract, load, transform: store the raw data first, and clean it afterwards.'
+- id: bronze
+  name: bronze
+  chapter: 17
+  meaning: The layer with raw data, exactly as it arrived.
+- id: silver
+  name: silver
+  chapter: 17
+  meaning: The layer with checked and cleaned data.
+- id: gold
+  name: gold
+  chapter: 17
+  meaning: The layer with tables that are ready for reports.
+- id: idempotent
+  name: idempotent
+  chapter: 17
+  meaning: 'Safe to run again: the result is the same as after one run.'
+- id: backfill
+  name: backfill
+  chapter: 17
+  meaning: Loading or calculating past days again.
+- id: data-lineage
+  name: data lineage
+  chapter: 17
+  meaning: 'The path of data: where it came from and where it went.'
+- id: incremental-load
+  name: incremental load
+  chapter: 18
+  meaning: Loading only what is new or changed.
+- id: high-water-mark
+  name: high-water mark
+  chapter: 18
+  meaning: The point up to which data was already loaded.
+- id: orchestration
+  name: orchestration
+  chapter: 19
+  meaning: Running many jobs in the right order and at the right time, and noticing failures.
+- id: airflow
+  name: Airflow
+  chapter: 19
+  meaning: A popular program that plans and runs workflows.
+- id: logical-date
+  name: logical date
+  chapter: 19
+  meaning: The day that a run is for. It is not always the day on which it runs.
+- id: framework
+  name: framework
+  chapter: 20
+  meaning: Code that solves the common parts of many programs, so each one can be small.
+- id: data-skew
+  name: data skew
+  chapter: 21
+  meaning: One partition has much more data than the others, so everyone waits for it.
+- id: salting
+  name: salting
+  chapter: 21
+  meaning: Splitting one very common key into several smaller ones.
+- id: spill
+  name: spill
+  chapter: 21
+  meaning: Writing data to disk because it doesn’t fit into memory.
+- id: partition-pruning
+  name: partition pruning
+  chapter: 21
+  meaning: Reading only the folders that a query needs.
+- id: predicate-pushdown
+  name: predicate pushdown
+  chapter: 22
+  meaning: Filtering while the file is read, so that less data is loaded.
+- id: adaptive-query-execution
+  name: Adaptive Query Execution
+  chapter: 22
+  meaning: Spark changes its plan while the query runs, because it now knows the real sizes.
+- id: garbage-collection
+  name: garbage collection
+  chapter: 22
+  meaning: The JVM frees memory that nobody uses anymore. The program may stop for a moment.
+- id: kafka
+  name: Kafka
+  chapter: 23
+  meaning: A program that stores events in order and gives them to many readers.
+- id: topic
+  name: topic
+  chapter: 23
+  meaning: A named stream of events in Kafka.
+- id: offset
+  name: offset
+  chapter: 23
+  meaning: The number of an event in its partition. A reader remembers how far it got.
+- id: consumer-group
+  name: consumer group
+  chapter: 23
+  meaning: Several readers that share the events of a topic.
+- id: micro-batch
+  name: micro-batch
+  chapter: 23
+  meaning: A small group of events that Spark processes together.
+- id: event-time
+  name: event time
+  chapter: 23
+  meaning: When something really happened, not when it arrived.
+- id: watermark
+  name: watermark
+  chapter: 23
+  meaning: How long a stream waits for late events.
+- id: state
+  name: state
+  chapter: 24
+  meaning: What a stream must remember between events, such as a running total.
+- id: exactly-once
+  name: exactly once
+  chapter: 24
+  meaning: Every event counts one time, even after a crash.
+- id: back-pressure
+  name: back pressure
+  chapter: 24
+  meaning: A slow reader makes a fast sender wait.
+- id: integration-test
+  name: integration test
+  chapter: 25
+  meaning: A test that runs several parts together, for example a whole day of the pipeline.
+- id: mutation-test
+  name: mutation test
+  chapter: 25
+  meaning: Breaking the code on purpose, to see whether a test notices.
+- id: managed-identity
+  name: managed identity
+  chapter: 26
+  meaning: An account for a program. The cloud keeps its password, so there is none to lose.
+- id: unity-catalog
+  name: Unity Catalog
+  chapter: 26
+  meaning: The part of Databricks that knows all tables and decides who may use them.
+- id: dbu
+  name: DBU
+  chapter: 26
+  meaning: Databricks unit. Databricks counts and bills its work in this unit.
+- id: runtime
+  name: runtime
+  chapter: 26
+  meaning: The software on a Databricks cluster, with a fixed version of Spark, Scala and Java.
+- id: personal-data
+  name: personal data
+  chapter: 27
+  meaning: Data that points to a person, such as a name, or a date of birth together with a ZIP code.
+- id: phi
+  name: PHI
+  chapter: 27
+  meaning: 'Protected health information: health data that identifies a person. US law protects it.'
+- id: least-privilege
+  name: least privilege
+  chapter: 27
+  meaning: Everyone gets only the rights that the task needs.
+- id: column-mask
+  name: column mask
+  chapter: 27
+  meaning: A rule that shows a reduced value, such as the last 4 digits, to some readers.
+- id: pseudonym
+  name: pseudonym
+  chapter: 27
+  meaning: A code in place of a name. The data is still personal.
+- id: drift
+  name: drift
+  chapter: 27
+  meaning: The real state is no longer the state that was written down.
+- id: continuous-delivery
+  name: continuous delivery
+  chapter: 28
+  meaning: Every good change is brought to a test environment by itself and is ready for release.
+- id: infrastructure-as-code
+  name: infrastructure as code
+  chapter: 28
+  meaning: Describing servers, storage and rights in files, and letting a tool create them.
+- id: artifact
+  name: artifact
+  chapter: 28
+  meaning: The finished file that is deployed, such as a JAR with a version.
+- id: rollback
+  name: rollback
+  chapter: 28
+  meaning: Going back to an earlier version.
+- id: slo
+  name: SLO
+  chapter: 29
+  meaning: A target for a service, such as “at most 2% of the rows in quarantine”.
+- id: runbook
+  name: runbook
+  chapter: 29
+  meaning: Written steps for a problem, for the person who must solve it quickly.
+- id: incident
+  name: incident
+  chapter: 29
+  meaning: A problem that users notice, or would notice soon.
+- id: metric
+  name: metric
+  chapter: 29
+  meaning: A number that is measured again and again, such as the seconds of each load.
+- id: fingerprint
+  name: fingerprint
+  chapter: 30
+  meaning: A short code that is calculated from the content of a file. The same content gives the same code.
+- id: clearinghouse
+  name: clearinghouse
+  chapter: 30
+  meaning: A company that collects claims from doctors and sends them to insurers.

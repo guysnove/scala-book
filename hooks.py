@@ -217,7 +217,7 @@ def learning_graph():
     return groups, nodes
 
 
-COLORS = ["SteelBlue", "Teal", "DimGray", "MediumPurple", "DarkOrchid", "Indigo", "Coral", "HotPink", "Gold", "DodgerBlue", "LimeGreen", "DarkGoldenrod", "OliveDrab", "Crimson", "Tomato"]
+COLORS = ["SteelBlue", "Teal", "DimGray", "MediumPurple", "DarkOrchid", "Indigo", "Coral", "HotPink", "Gold", "DodgerBlue", "LimeGreen", "DarkGoldenrod", "OliveDrab", "Crimson", "Tomato", "SlateBlue", "Sienna"]
 
 
 def graph_files(site):

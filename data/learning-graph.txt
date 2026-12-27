@@ -1,0 +1,307 @@
+# The ideas of this book, and what you should know before each one.
+# One line for each idea:   key | Name | chapter/lesson | keys of the ideas to learn first
+# An idea can only need ideas from the lines above it, so there can never be a circle.
+# The format of the finished graph, and the method, come from Dan McCreary's work. See docs/learning-graph.md.
+
+@ BASIC | Computers and Data
+computer | Computer | 1/2 |
+memory | Memory and Storage | 1/2 | computer
+binary | Bits and Bytes | 1/2 | computer
+program | Program | 1/3 | computer
+algorithm | Algorithm | 1/3 | program
+machine | Machine Code | 1/4 | program binary
+compiler | Compiler | 1/4 | machine
+jvm | Java Virtual Machine | 1/4 | compiler
+data | Data and Its Shapes | 1/6 | binary
+csv | CSV | 1/6 | data
+json | JSON | 1/6 | data
+table | Table, Row and Column | 1/7 | data
+sql | SQL | 1/7 | table
+key | Primary and Foreign Key | 1/7 | table
+database | Relational Database | 1/7 | table key
+pipeline | Data Pipeline | 1/8 | data program
+dataeng | Data Engineer | 1/8 | pipeline
+bigdata | Big Data | 1/6 | data memory
+batchstream | Batch and Streaming | 1/9 | pipeline
+
+@ TOOLS | Tools
+terminal | Terminal | 2/2 | program
+path | Folders and Paths | 2/2 | terminal
+sbt | sbt | 2/3 | terminal compiler
+project | sbt Project | 2/3 | sbt path
+repl | REPL | 2/6 | terminal
+errormsg | Compiler Error | 2/8 | compiler
+
+@ SCALA | Scala Basics
+scala | Scala | 1/5 | program
+value | Value and Variable | 2/4 | scala memory
+type | Type | 2/4 | value
+number | Int, Long and Double | 2/4 | type binary
+bigdecimal | BigDecimal | 2/4 | number
+string | String | 2/5 | type
+operator | Operator | 2/5 | number
+interpolation | String Interpolation | 2/5 | string
+inference | Type Inference | 2/6 | type
+input | Reading Input | 2/7 | string
+boolean | Boolean Expression | 3/2 | operator
+ifelse | If and Else | 3/2 | boolean
+match | Match | 3/2 | ifelse
+loop | While and For | 3/3 | ifelse
+function | Function | 3/4 | type
+scope | Scope | 3/4 | function
+recursion | Recursion | 3/5 | function ifelse
+validate | Checking Input | 3/6 | input ifelse
+debugging | Debugging | 3/6 | errormsg function
+
+@ OOP | Objects
+class | Class and Object | 4/1 | function
+encapsulation | Encapsulation | 4/1 | class
+inheritance | Inheritance | 4/2 | class
+trait | Trait | 4/2 | inheritance
+companion | Companion Object | 4/3 | class
+caseclass | Case Class | 4/3 | class
+sealed | Sealed Trait | 4/4 | trait caseclass match
+exhaustive | Exhaustive Match | 4/4 | sealed
+composition | Composition | 4/4 | trait
+
+@ FP | Functional Programming
+list | List | 5/1 | type loop
+map | Map and Set | 5/1 | list
+immutable | Immutable Data | 5/2 | list value
+lambda | Function as a Value | 5/3 | function list
+mapfilter | map and filter | 5/3 | lambda
+flatmap | flatMap | 5/3 | mapfilter
+fold | fold and reduce | 5/4 | mapfilter
+groupby | groupBy on a List | 5/4 | mapfilter map
+pure | Pure Function | 5/5 | function immutable
+lazyscala | Lazy Evaluation in Scala | 5/5 | pure
+bigo | Cost of an Operation | 5/6 | list loop
+patterns | Advanced Patterns | 6/1 | match caseclass
+generics | Generics | 6/1 | type list
+option | Option | 6/2 | generics sealed
+either | Either | 6/2 | option
+try | Try | 6/2 | either
+forcomp | For-Comprehension | 6/3 | flatmap either
+currying | Currying | 6/3 | lambda
+implicits | Implicits | 6/4 | function generics
+typeclass | Type Class | 6/4 | implicits trait
+future | Future | 6/5 | lambda try
+threads | Threads and Races | 6/5 | future
+scala3 | Scala 3 | 6/6 | implicits
+
+@ ENG | Software Engineering
+dependency | Dependency | 7/1 | project
+layers | Core and Application | 7/1 | pure composition
+config | Configuration | 7/2 | layers
+logging | Logging | 7/2 | layers
+unittest | Unit Test | 7/3 | pure dependency
+property | Property Test | 7/3 | unittest
+profiling | Profiling | 7/5 | bigo
+jar | JAR | 7/5 | jvm dependency
+git | Git | 7/6 | project
+review | Pull Request and Review | 7/6 | git
+ci | Continuous Integration | 7/6 | unittest git
+
+@ SPARK | Spark
+scaling | Scaling Up and Out | 8/2 | bigdata
+cluster | Cluster | 8/2 | scaling
+partition | Partition | 8/2 | cluster
+executor | Executor | 8/2 | cluster
+shuffle | Shuffle | 8/3 | partition
+faults | Fault Tolerance | 8/3 | cluster
+hdfs | HDFS | 8/4 | faults
+mapreduce | MapReduce | 8/4 | shuffle hdfs
+spark | Apache Spark | 8/4 | mapreduce executor
+sparkapp | Spark Application | 8/5 | spark sbt
+sparkui | Spark UI | 8/6 | sparkapp
+columnar | Rows and Columns on Disk | 8/6 | table memory
+clustermgr | Cluster Manager | 9/1 | spark
+driver | Driver | 9/2 | executor sparkapp
+session | SparkSession | 9/2 | driver
+submit | spark-submit | 9/3 | jar clustermgr session
+transformation | Transformation and Action | 9/4 | session mapfilter
+lazy | Lazy Evaluation in Spark | 9/4 | transformation lazyscala
+dag | DAG | 9/5 | lazy
+stage | Jobs, Stages and Tasks | 9/5 | dag shuffle
+narrow | Narrow and Wide | 9/5 | stage
+listener | Spark Listener | 9/6 | stage
+allocation | Dynamic Allocation | 9/7 | executor stage
+lineage | Lineage of an RDD | 9/8 | dag faults
+rdd | RDD | 10/2 | transformation partition
+pairrdd | Pair RDD | 10/2 | rdd shuffle
+partitioner | Partitioner | 10/3 | pairrdd
+cache | Cache and Persist | 10/3 | rdd memory
+dataframe | DataFrame | 10/4 | rdd table
+schema | Schema | 10/4 | dataframe
+dataset | Dataset | 10/5 | dataframe caseclass
+encoder | Encoder | 10/5 | dataset
+catalyst | Catalyst | 10/7 | dataframe lazy
+plan | Execution Plan | 10/7 | catalyst stage
+
+@ IO | Files and Transformations
+readcsv | Reading CSV with Spark | 11/1 | schema csv
+readmode | Read Modes | 11/1 | readcsv
+null | Null | 11/1 | schema option
+nested | Nested Data | 11/2 | schema json
+jdbc | JDBC | 11/2 | dataframe database
+parquet | Parquet | 11/3 | columnar schema
+compression | Compression | 11/3 | parquet
+savemode | Save Modes | 11/4 | dataframe
+partitionby | Folders by Value | 11/4 | parquet partition
+smallfiles | Small Files | 11/4 | partitionby
+objectstore | Object Storage | 11/5 | parquet
+columns | Column Expressions | 12/1 | dataframe
+dedup | Deduplication | 12/2 | columns null
+aggregate | Grouping in Spark | 12/3 | columns shuffle
+join | Join | 12/4 | columns key
+broadcast | Broadcast Join | 12/4 | join shuffle
+window | Window Function | 12/5 | aggregate
+latest | Latest Version of a Record | 12/5 | window dedup
+udf | User-Defined Function | 12/6 | columns catalyst
+
+@ LAKE | SQL and the Lakehouse
+sparksql | Spark SQL | 13/1 | dataframe sql
+cte | CTE | 13/2 | sparksql
+qualify | QUALIFY | 13/3 | sparksql window
+lake | Data Lake | 13/4 | objectstore
+warehouse | Data Warehouse | 13/4 | database
+lakehouse | Lakehouse | 13/4 | lake warehouse
+deltalog | Delta Log | 13/4 | parquet lakehouse
+acid | ACID Transaction | 13/5 | deltalog
+evolution | Schema Evolution | 13/5 | schema acid
+merge | MERGE | 13/6 | acid key
+timetravel | Time Travel | 13/6 | deltalog
+optimize | OPTIMIZE and VACUUM | 13/7 | deltalog smallfiles
+
+@ MODEL | Data Modeling
+normal | Normalization | 14/1 | database
+facts | Facts and Dimensions | 14/3 | warehouse join
+star | Star Schema | 14/3 | facts normal
+grain | Grain | 14/3 | facts
+surrogate | Surrogate Key | 14/4 | star
+scd | Slowly Changing Dimension | 14/4 | surrogate merge
+pointintime | Join by Date | 14/5 | scd
+datadict | Data Dictionary | 14/6 | grain
+
+@ PIPE | Pipelines
+ingest | Data Ingestion | 15/1 | pipeline savemode
+fileledger | Record of Loaded Files | 15/2 | ingest
+api | Loading from an API | 15/3 | ingest json
+retry | Retry and Waiting | 15/3 | api
+watermarkload | Loading Only New Rows | 15/4 | ingest jdbc
+cdc | Change Data Capture | 15/4 | watermarkload
+quality | Data Quality | 16/1 | pipeline
+profile | Data Profiling | 16/2 | quality aggregate
+contract | Data Contract | 16/3 | quality schema
+quarantine | Quarantine | 16/4 | quality
+threshold | Threshold and Gate | 16/5 | quarantine
+ownership | Data Owner | 16/6 | quality
+etl | ETL and ELT | 17/1 | pipeline lakehouse
+medallion | Bronze, Silver and Gold | 17/1 | etl
+idempotent | Idempotence | 17/4 | medallion merge
+backfill | Backfill | 17/4 | idempotent
+latedata | Late Data | 17/5 | idempotent
+audit | Audit Record | 17/6 | medallion
+datalineage | Data Lineage | 17/6 | audit
+incremental | Incremental Load | 18/1 | watermarkload medallion
+applychanges | Applying Changes in Order | 18/3 | cdc merge latest
+checkpointload | Remembering the Position | 18/4 | incremental
+orchestration | Orchestration | 19/1 | pipeline
+workflow | Workflow as a DAG | 19/1 | orchestration
+schedule | Schedule and Logical Date | 19/3 | workflow
+airflow | Apache Airflow | 19/4 | schedule
+sensor | Waiting for Data | 19/5 | airflow retry
+alert | Alert | 19/6 | airflow threshold
+framework | Pipeline Framework | 20/1 | layers ingest quarantine
+metadata | Pipeline as Configuration | 20/2 | framework config
+component | Reusable Component | 20/3 | framework typeclass
+
+@ PERF | Performance
+partcount | Number of Partitions | 21/2 | partition stage
+shufflecost | Cost of a Shuffle | 21/3 | shuffle partcount
+skew | Data Skew | 21/4 | shufflecost join
+salting | Salting | 21/4 | skew
+spill | Spill | 21/5 | shufflecost
+pruning | Partition Pruning | 21/6 | partitionby plan
+slowstage | Finding the Slow Stage | 21/7 | sparkui skew spill
+pushdown | Predicate Pushdown | 22/2 | catalyst parquet
+statistics | Statistics | 22/3 | plan
+joinstrategy | Join Strategies | 22/3 | broadcast statistics
+aqe | Adaptive Query Execution | 22/4 | joinstrategy skew
+sparkmemory | Spark Memory | 22/5 | executor cache
+checkpoint | Checkpoint | 22/5 | lineage cache
+oom | Out of Memory | 22/6 | sparkmemory driver
+measure | Measuring a Change | 22/7 | slowstage plan
+
+@ STREAM | Streaming
+event | Event | 23/1 | batchstream
+kafka | Apache Kafka | 23/2 | event partition
+topic | Topic and Partition | 23/2 | kafka
+offset | Offset | 23/3 | topic
+consumergroup | Consumer Group | 23/3 | offset
+structured | Structured Streaming | 23/4 | dataframe offset
+trigger | Micro-Batch and Trigger | 23/4 | structured
+eventtime | Event Time | 23/5 | structured window
+watermark | Watermark | 23/5 | eventtime latedata
+outputmode | Output Mode | 23/5 | structured
+streamcheckpoint | Streaming Checkpoint | 23/7 | trigger checkpointload
+state | State | 24/1 | watermark
+streamjoin | Join of Two Streams | 24/2 | state join
+exactlyonce | Exactly Once | 24/3 | streamcheckpoint idempotent
+backpressure | Load and Back Pressure | 24/5 | trigger
+lambda_arch | Streaming Architectures | 24/6 | structured medallion
+
+@ TEST | Testing and Operations
+pipetest | Testing a Pipeline | 25/1 | unittest medallion
+sparktest | Testing with Spark | 25/2 | pipetest session
+contracttest | Contract Test | 25/3 | sparktest contract
+integration | Integration Test | 25/4 | sparktest
+golden | Approved Result | 25/4 | integration
+mutation | Breaking Code on Purpose | 25/5 | sparktest
+
+@ CLOUD | Cloud
+cloud | Cloud | 26/1 | objectstore
+cloudcost | Price of a Resource | 26/1 | cloud
+identity | Managed Identity | 26/2 | cloud
+unity | Unity Catalog | 26/3 | identity lakehouse
+databricks | Databricks | 26/4 | cloud spark
+environment | Environment | 26/3 | unity config
+jarjob | JAR Job | 26/5 | databricks jar environment
+sqlwarehouse | SQL Warehouse | 26/6 | databricks sparksql
+reconcile | Reconciliation | 26/7 | jdbc audit
+governance | Data Governance | 27/1 | ownership
+classification | Classification | 27/2 | governance
+pii | Personal Data | 27/2 | classification
+policycode | Policy as Code | 27/3 | governance unittest unity
+leastprivilege | Least Privilege | 27/4 | identity policycode
+mask | Column Mask and Row Filter | 27/5 | pii unity
+pseudonym | Pseudonym | 27/5 | pii
+auditlog | Audit Log | 27/7 | leastprivilege logging
+secret | Secret and Key Vault | 27/7 | leastprivilege
+retention | Retention | 27/8 | classification optimize
+
+@ DEVOPS | Delivery and Reliability
+delivery | Continuous Delivery | 28/1 | ci environment
+artifact | Artifact | 28/2 | jar delivery
+bundle | Bundle | 28/3 | jarjob artifact
+iac | Infrastructure as Code | 28/4 | environment git
+actions | GitHub Actions | 28/6 | delivery bundle
+smoke | Deployment Check | 28/6 | actions reconcile
+release | Release and Approval | 28/7 | actions
+rollback | Rollback | 28/7 | release timetravel
+metrics | Logs and Metrics | 29/1 | logging listener
+slo | SLO | 29/2 | metrics threshold
+freshness | Freshness and Volume | 29/2 | slo profile
+monitor | Monitor After Each Load | 29/3 | freshness alert
+incident | Incident | 29/4 | monitor datalineage
+restore | Restore and Reload | 29/5 | incident timetravel backfill
+repair | Retry or Repair | 29/6 | incident retry
+capacity | Capacity | 29/7 | metrics allocation
+bill | Cloud Bill | 29/8 | cloudcost sqlwarehouse
+runbook | Runbook | 29/9 | incident
+platform | Data Platform | 30/1 | medallion delivery monitor
+fingerprint | File Fingerprint | 30/1 | fileledger platform
+history | History of Every Version | 30/2 | scd latest platform
+quota | Limit of the Cloud | 30/4 | capacity repair platform
+rebuild | Rebuild and Prove | 30/6 | history reconcile backfill
+perfproof | Before and After | 30/7 | measure udf platform

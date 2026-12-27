@@ -27,7 +27,7 @@
     return { box, ta, files, get cur() { return cur; }, show, reset() { Object.assign(files, start); marks = {}; show(cur); }, mark(m) { marks = m; draw(); const n = m.now || (m.err || [])[0]; if (n) { const h = parseFloat(getComputedStyle(pre).lineHeight); const y = (n - 1) * h; if (y < ta.scrollTop + h || y > ta.scrollTop + ta.clientHeight - 4 * h) ta.scrollTop = Math.max(0, y - ta.clientHeight / 2); pre.scrollTop = ta.scrollTop; } } };
   }
 
-  /* The C# compiler lives in a separate worker, so a loop that never ends cannot freeze the page. */
+  /* The compiler lives in a separate worker, so a loop that never ends cannot freeze the page. */
   /* Scala programs run on Scastie, the free Scala playground of the Scala Center. The page sends the program there, and reads the result.
      BookRun is a small program around the reader's program. It gives the typed answers to readLine and marks the start of each test. */
   const API = "https://scastie.scala-lang.org/api/", MAX = 40000;

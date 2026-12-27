@@ -38,9 +38,9 @@ val total = sales
 ```
 </div></div>
 
-A small preview of the two styles, for the task: add up the amounts of the valid sales. On the left, step by step: start with a total of zero, go through the sales one at a time, and if the quantity is positive, add the amount. This is the imperative style: you tell the computer how. On the right, the functional style: take the sales, keep those with a positive quantity, turn each into its amount, and sum them.
+A small preview of the two styles, for the task: add up the amounts of the valid sales. The first version works step by step: start with a total of zero, go through the sales one at a time, and if the quantity is positive, add the amount. This is the imperative style: you tell the computer how. The second is the functional style: take the sales, keep those with a positive quantity, turn each into its amount, and sum them.
 
-You describe what you want, as a chain of transformations. Spark code looks exactly like the right hand side, except that the sales can be spread across a hundred machines. That’s not a coincidence: Spark’s design borrows directly from functional programming. Both styles are valid Scala, and you’ll learn both.
+You describe what you want, as a chain of transformations. Spark code looks exactly like the second version, except that the sales can be spread across a hundred machines. That’s not a coincidence: Spark’s design borrows directly from functional programming. Both styles are valid Scala, and you’ll learn both.
 
 ## Scala 2 and Scala 3 — which one, and why
 
