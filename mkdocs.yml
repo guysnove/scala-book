@@ -251,6 +251,29 @@ nav:
               - "Case study: a step that dropped rows": chapters/ch17/8-case-study-a-step-that-dropped-rows.md
               - "Practice": chapters/ch17/practice.md
               - "Quiz and summary": chapters/ch17/quiz.md
+          - "18. Incremental Processing and Change Data":
+              - chapters/ch18/index.md
+              - "Full and incremental loads": chapters/ch18/1-full-and-incremental-loads.md
+              - "From change feed to ready changes": chapters/ch18/2-from-change-feed-to-ready-changes.md
+              - "MERGE, and history": chapters/ch18/3-merge-and-history.md
+              - "Running it, and recovering": chapters/ch18/4-running-it-and-recovering.md
+              - "Late records, schemas and tests": chapters/ch18/5-late-records-schemas-and-tests.md
+              - "Healthy tables and backfills": chapters/ch18/6-healthy-tables-and-backfills.md
+              - "Case study: a migration under pressure": chapters/ch18/7-case-study-a-migration-under-pressure.md
+              - "Practice": chapters/ch18/practice.md
+              - "Quiz and summary": chapters/ch18/quiz.md
+          - "19. Workflow Orchestration":
+              - chapters/ch19/index.md
+              - "What orchestration means": chapters/ch19/1-what-orchestration-means.md
+              - "Jobs an orchestrator can run": chapters/ch19/2-jobs-an-orchestrator-can-run.md
+              - "Airflow and schedules": chapters/ch19/3-airflow-and-schedules.md
+              - "Running Airflow": chapters/ch19/4-running-airflow.md
+              - "Backfills, retries and waiting": chapters/ch19/5-backfills-retries-and-waiting.md
+              - "Monitoring and alerts": chapters/ch19/6-monitoring-and-alerts.md
+              - "Databricks jobs and patterns": chapters/ch19/7-databricks-jobs-and-patterns.md
+              - "Case study: alerts nobody acted on": chapters/ch19/8-case-study-alerts-nobody-acted-on.md
+              - "Practice": chapters/ch19/practice.md
+              - "Quiz and summary": chapters/ch19/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

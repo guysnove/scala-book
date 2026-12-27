@@ -1512,3 +1512,181 @@
   read:
   - 7-built-to-last-and-tested.md
   - Built to last, and tested
+18:
+- question: Why are incremental loads cheaper than full loads?
+  options:
+  - they skip validation
+  - they don’t use Delta
+  - their cost follows the size of the change, not of the table
+  - they run less often
+  right: 2
+  why: A full load gets slower as the table grows, even if nothing changed.
+  read:
+  - 1-full-and-incremental-loads.md
+  - Full and incremental loads
+- question: Which change capture method cannot see deletes?
+  options:
+  - snapshot diff
+  - log-based CDC
+  - a table change feed
+  - high watermark on updated_at
+  right: 3
+  why: A deleted row has no `updated_at` any more.
+  read:
+  - 1-full-and-incremental-loads.md
+  - Full and incremental loads
+- question: The same change (same lsn) arrives twice. You should…
+  options:
+  - reject the batch
+  - apply both
+  - 'keep one: the lsn identifies the change'
+  - keep the later file’s
+  right: 2
+  why: The number belongs to one change, so a second copy has the same number.
+  read:
+  - 2-from-change-feed-to-ready-changes.md
+  - From change feed to ready changes
+- question: Two of a transaction’s three events have arrived. You should…
+  options:
+  - apply all three later, guessing the third
+  - hold them until the third arrives
+  - apply the two
+  - drop them
+  right: 1
+  why: Half a transaction is a state that the source never had.
+  read:
+  - 2-from-change-feed-to-ready-changes.md
+  - From change feed to ready changes
+- question: A late update (lsn 24102) arrives after lsn 33674 was applied. The current table should…
+  options:
+  - fail
+  - apply it
+  - 'skip it: a newer change is already there'
+  - delete the claim
+  right: 2
+  why: 33674 is larger than 24102, so the table already knows something newer.
+  read:
+  - 2-from-change-feed-to-ready-changes.md
+  - From change feed to ready changes
+- question: …and the history table should…
+  options:
+  - delete older versions
+  - replace the current version
+  - ignore it
+  - insert it between the versions and correct their validity
+  right: 3
+  why: The history must show what was true at every moment.
+  read:
+  - 3-merge-and-history.md
+  - MERGE, and history
+- question: Why keep deleted claims as tombstones?
+  options:
+  - so a late, older change can’t bring a deleted claim back
+  - to save space
+  - Delta can’t delete rows
+  - for performance
+  right: 0
+  why: Without a match, the `MERGE` would insert the old change as a new claim.
+  read:
+  - 3-merge-and-history.md
+  - MERGE, and history
+- question: A batch crashed after writing silver but before recording progress. You should…
+  options:
+  - edit silver by hand
+  - skip the batch
+  - restore from backup
+  - run the same batch again
+  right: 3
+  why: The changes still count as waiting, and applying them a second time changes nothing.
+  read:
+  - 3-merge-and-history.md
+  - MERGE, and history
+19:
+- question: What does an orchestrator do that cron doesn’t?
+  options:
+  - run a graph of tasks with dependencies, retries and recorded state
+  - compile Scala
+  - run commands at a time
+  - process data faster
+  right: 0
+  why: Cron starts a command and forgets it. An orchestrator knows what must come first, and what failed.
+  read:
+  - 1-what-orchestration-means.md
+  - What orchestration means
+- question: Where should the claims data be transformed?
+  options:
+  - inside the DAG file, in Python
+  - in the Airflow database
+  - in the Spark jobs the DAG starts
+  - in XCom
+  right: 2
+  why: The orchestrator starts the work and watches it. The data never goes through it.
+  read:
+  - 1-what-orchestration-means.md
+  - What orchestration means
+- question: Why must a workflow graph be acyclic?
+  options:
+  - for speed
+  - with a cycle, no task in it could ever start first
+  - to save memory
+  - Airflow only supports trees
+  right: 1
+  why: Each task in the circle would wait for another one.
+  read:
+  - 1-what-orchestration-means.md
+  - What orchestration means
+- question: The run with logical date 2 Nov (06:00) processes…
+  options:
+  - every file
+  - the latest file
+  - the 1 Nov file
+  - the 2 Nov file
+  right: 2
+  why: The run at 6:00 on 2 November processes the file of the day before.
+  read:
+  - 4-running-airflow.md
+  - Running Airflow
+- question: Which errors deserve automatic retries?
+  options:
+  - all of them
+  - 'transient ones: a busy service, a network blip'
+  - wrong input data
+  - syntax errors
+  right: 1
+  why: A wrong file is still wrong 15 seconds later.
+  read:
+  - 5-backfills-retries-and-waiting.md
+  - Backfills, retries and waiting
+- question: A sensor waits for a file that never arrives. Without a timeout…
+  options:
+  - it skips
+  - it waits forever, holding up the run
+  - Airflow invents the file
+  - it fails at once
+  right: 1
+  why: The run would stay open, and nobody would hear about it.
+  read:
+  - 3-airflow-and-schedules.md
+  - Airflow and schedules
+- question: A task failed because a file was late; the file is now here. You…
+  options:
+  - delete the run
+  - clear the failed task(s) so the run continues
+  - rewrite the DAG
+  - run every job by hand
+  right: 1
+  why: Tasks that already succeeded are not repeated.
+  read:
+  - 5-backfills-retries-and-waiting.md
+  - Backfills, retries and waiting
+- question: Why does our DAG use a pool with one slot?
+  options:
+  - to save money
+  - so only one Spark job runs at a time, across all runs and backfills
+  - Airflow requires it
+  - to make tasks faster
+  right: 1
+  why: Two jobs at once collided on the shared metastore. One slot prevents that.
+  read:
+  - 3-airflow-and-schedules.md
+  - Airflow and schedules

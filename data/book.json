@@ -756,11 +756,88 @@
  },
  "18": {
   "title": "Incremental Processing and Change Data",
-  "lessons": []
+  "lessons": [
+   [
+    "1-full-and-incremental-loads.md",
+    "Full and incremental loads",
+    5
+   ],
+   [
+    "2-from-change-feed-to-ready-changes.md",
+    "From change feed to ready changes",
+    6
+   ],
+   [
+    "3-merge-and-history.md",
+    "MERGE, and history",
+    6
+   ],
+   [
+    "4-running-it-and-recovering.md",
+    "Running it, and recovering",
+    3
+   ],
+   [
+    "5-late-records-schemas-and-tests.md",
+    "Late records, schemas and tests",
+    5
+   ],
+   [
+    "6-healthy-tables-and-backfills.md",
+    "Healthy tables and backfills",
+    5
+   ],
+   [
+    "7-case-study-a-migration-under-pressure.md",
+    "Case study: a migration under pressure",
+    3
+   ]
+  ]
  },
  "19": {
   "title": "Workflow Orchestration",
-  "lessons": []
+  "lessons": [
+   [
+    "1-what-orchestration-means.md",
+    "What orchestration means",
+    4
+   ],
+   [
+    "2-jobs-an-orchestrator-can-run.md",
+    "Jobs an orchestrator can run",
+    4
+   ],
+   [
+    "3-airflow-and-schedules.md",
+    "Airflow and schedules",
+    7
+   ],
+   [
+    "4-running-airflow.md",
+    "Running Airflow",
+    3
+   ],
+   [
+    "5-backfills-retries-and-waiting.md",
+    "Backfills, retries and waiting",
+    5
+   ],
+   [
+    "6-monitoring-and-alerts.md",
+    "Monitoring and alerts",
+    3
+   ],
+   [
+    "7-databricks-jobs-and-patterns.md",
+    "Databricks jobs and patterns",
+    5
+   ],
+   [
+    "8-case-study-alerts-nobody-acted-on.md",
+    "Case study: alerts nobody acted on",
+    3
+   ]
+  ]
  },
  "20": {
   "title": "A Reusable Data Engineering Framework",

@@ -703,3 +703,30 @@
   - 'Bronze: raw|as delivered, every column as text; never edited'
   - 'Silver: clean|typed, checked, one row for each thing|hot'
   - 'Gold: ready to use|totals and marts for one purpose|good'
+19-006:
+  alt: 'The workflow starts with wait_for_file, then ingest, validate and decide. After decide there are two branches: transform, reconcile and report, or quarantine. Both branches lead to done.'
+  width: 150
+  gap: 44
+  rows:
+  - - w|wait_for_file
+    - i|ingest
+    - v|validate
+    - d|decide||hot
+  - - t|transform||good
+    - r|reconcile||good
+    - p|report||good
+    - q|quarantine||bad
+  - - '-'
+    - '-'
+    - e|done
+    - '-'
+  edges:
+  - w>i
+  - i>v
+  - v>d
+  - d>t
+  - d>q
+  - t>r
+  - r>p
+  - p>e
+  - q>e
