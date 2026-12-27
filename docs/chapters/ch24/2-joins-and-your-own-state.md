@@ -16,13 +16,13 @@ lesson: 2
 | stream with stream (outer) | the same | the same; nulls come only after the watermark | |
 | stream with stream, without a time limit | everything, forever | **never** in production | |
 
-Streaming joins. A stream static join enriches each micro batch from a table that changes slowly: our accounts. No state; the static side is reread every batch, so updates to the accounts table show up without a restart. A stream stream join must buffer both sides, because a match can arrive on either side later.
+Streaming joins. A stream static join enriches each micro batch from a table that changes slowly: our accounts. No state; the static side is reread every batch, so updates to the accounts table show up without a restart. A stream-stream join must buffer both sides, because a match can arrive on either side later.
 
 To bound that buffer, it needs watermarks on both streams and a time range in the condition: our transactions must fall within 30 minutes after the card’s block. Outer joins work the same way, emitting their unmatched rows only once the watermark proves no match can still come. And without a time bound, state grows forever.
 
 {{code 24/monitoring/src/main/scala/mon/Monitor.scala 89-119}}
 
-The transactions query: valid transactions left joined to accounts, a stream static join, plus a column saying whether the card was used abroad, written to a Delta table. The rules query groups valid transactions by account and calls `flatMapGroupsWithState`, with event time timeouts. The next lesson looks inside. And the blocked query: a stream stream join between transactions and card blocks, on the account, with the transaction between the block time and 30 minutes later. Each match becomes an alert, with an id built from the transaction id.
+The transactions query: valid transactions left joined to accounts, a stream static join, plus a column saying whether the card was used abroad, written to a Delta table. The rules query groups valid transactions by account and calls `flatMapGroupsWithState`, with event time timeouts. The next lesson looks inside. And the blocked query: a stream-stream join between transactions and card blocks, on the account, with the transaction between the block time and 30 minutes later. Each match becomes an alert, with an id built from the transaction id.
 
 ## Arbitrary stateful processing
 

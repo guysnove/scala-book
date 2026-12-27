@@ -24,7 +24,7 @@ Stateless processing looks at each event on its own: parse it, validate it, enri
 
 There are two Kafka topics: transactions, and card blocks. A quality query sees every message: malformed ones go to a dead letter topic, and per batch quality metrics to a Delta table. Valid transactions are deduplicated within a ten minute watermark, then enriched with account data, a stream static join, and stored in a Delta table, exactly once.
 
-Two kinds of alerts. Rules keep state per account to spot bursts and spikes. And a stream stream join finds transactions on a card within 30 minutes after it was blocked. Both feed one alerts table, written with an idempotent MERGE, and a notifier, with retries. A fifth query, which is not in the diagram, aggregates spend per country in five minute windows.
+Two kinds of alerts. Rules keep state per account to spot bursts and spikes. And a stream-stream join finds transactions on a card within 30 minutes after it was blocked. Both feed one alerts table, written with an idempotent MERGE, and a notifier, with retries. A fifth query, which is not in the diagram, aggregates spend per country in five minute windows.
 
 ## Events, duplicates and deduplication
 

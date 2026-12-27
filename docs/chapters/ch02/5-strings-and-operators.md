@@ -107,6 +107,6 @@ Then we combine them. `getsOvertime` is `hours > 40 && !isSalaried`. Two ampersa
 | false | true | false | true | true |
 | false | false | false | false | true |
 
-Here’s the whole of Boolean logic in one table. And is true only when both sides are true. Or is true when at least one side is true. Not flips the value. One more useful fact: Scala evaluates and and or from left to right, and stops as soon as the answer is known. If the left side of an and is false, the right side is never even evaluated. This is called short circuit evaluation, and in Chapter 3 you’ll use it to guard against errors, for example: count is not zero, and total divided by count is above ten.
+Here’s the whole of Boolean logic in one table. And is true only when both sides are true. Or is true when at least one side is true. Not flips the value. One more useful fact: Scala evaluates `&&` and `||` from left to right, and stops as soon as the answer is known. If the left side of an and is false, the right side is never even evaluated. This is called short circuit evaluation, and in Chapter 3 you’ll use it to guard against errors, for example: count is not zero, and total divided by count is above ten.
 
 {{ask 02-076}}

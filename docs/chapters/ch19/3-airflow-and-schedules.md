@@ -20,7 +20,7 @@ lesson: 3
 
 Apache Airflow is the most widely used open-source orchestrator. Its parts: DAG files, plain Python declaring tasks and dependencies, which the DAG processor parses. The scheduler creates runs when they’re due, and queues tasks whose dependencies are met. The executor runs tasks: here as local processes; in production on a Celery cluster or Kubernetes.
 
-The triggerer waits efficiently on tasks that are deferred, like long sensors. The API server and UI let you see and act on everything. And the metadata database holds every run and task state. We run Airflow 3.3 point two, installed in a Python virtual environment, with airflow standalone: all of these in one command, for learning. Production deployments run them separately.
+The triggerer waits efficiently on tasks that are deferred, like long sensors. The API server and UI let you see and act on everything. And the metadata database holds every run and task state. We run Airflow 3.3.2, installed in a Python virtual environment, with airflow standalone: all of these in one command, for learning. Production deployments run them separately.
 
 ### What a task can do
 
