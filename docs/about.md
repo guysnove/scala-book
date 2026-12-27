@@ -48,4 +48,4 @@ Your progress and your quiz answers are saved only in your browser. The book has
 
 ## Found a mistake?
 
-Please [open an issue on GitHub](https://github.com/guysnove/scala-book/issues) and say which lesson it is in.
+Please [open an issue on GitHub](https://github.com/guysnove/scala-book/issues) and say which lesson it is in. Thank you.
