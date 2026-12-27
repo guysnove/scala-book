@@ -905,3 +905,48 @@
   - p>v
   - p>c
   - p>q
+24-003:
+  alt: Kafka has the topics transactions and card_blocks. A quality query sends broken messages to a dead letter topic. Valid transactions are checked and deduplicated. They go to a transactions table, together with account data. Rules with state for each account, and a join with the blocked cards, produce alerts. Alerts go to an alerts table with MERGE, and to a notifier.
+  rows:
+  - - '-'
+    - 'k|Kafka: transactions, card_blocks|'
+    - '-'
+  - - q|Quality query|broken messages → dead letter topic|bad
+    - v|Check, remove copies|10-minute watermark|hot
+    - '-'
+  - - t|+ accounts|a table; stored in Delta
+    - r|Rules|state for each account
+    - b|+ blocked cards|two streams, 30 minutes
+  - - '-'
+    - a|Alerts|MERGE into Delta, and the notifier|good
+    - '-'
+  edges:
+  - k>q
+  - k>v
+  - v>t
+  - v>r
+  - v>b
+  - r>a
+  - b>a
+25-002:
+  alt: Claim files go to bronze as received. Every row is parsed and checked with eight rules. Rows that break a rule go to quarantine. For valid rows, the latest version of each claim goes to silver, with MERGE. Gold has the claims and the paid amount for each member and month.
+  rows:
+  - - f|Claim files|CSV, one or more each day
+    - b|Bronze|as received
+    - p|Parse and check|8 rules|hot
+  - - g|Gold|for each member and month|good
+    - s|Silver|latest version, MERGE|good
+    - q|Quarantine|rows that break a rule|bad
+  edges:
+  - f>b
+  - b>p
+  - p>s
+  - p>q
+  - s>g
+25-041:
+  chain:
+  - 1. Read the log|which run, which step, which counts?
+  - 2. Repeat it|the same input, on your computer
+  - 3. Make it small|the fewest rows that still fail|hot
+  - 4. Write a test|it fails; name it after the bug|bad
+  - 5. Repair|now the test passes|good

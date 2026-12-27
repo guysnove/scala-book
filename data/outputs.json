@@ -2108,5 +2108,153 @@
  "23-043": {
   "cmd": "bin/kafka.sh consumer-groups --list  (exit 0)",
   "text": "fraud-checks"
+ },
+ "24-004": {
+  "cmd": "bin/kafka.sh topics --create --topic <t> --partitions 3 …   # transactions, card_blocks, transactions_dlq  (exit 0)",
+  "text": "Created topic transactions.\nCreated topic card_blocks.\nCreated topic transactions_dlq."
+ },
+ "24-005": {
+  "cmd": "sbt \"runMain mon.MakeAccounts\"  (exit 0)",
+  "text": "accounts: 230 rows\ncreated lake/alerts and lake/quality (empty)"
+ },
+ "24-007": {
+  "cmd": "sbt \"runMain mon.Gen 6000 1 2026-11-29T10:00:00Z\"  (exit 0)",
+  "text": "sent 6,155 transaction messages (6,000 events + 18 after blocks + 137 duplicates; 29 malformed) and 6 card blocks in 1.5 s"
+ },
+ "24-015": {
+  "cmd": "sbt \"runMain mon.Monitor available-now\"  (exit 0)",
+  "text": "spend        batch  0:  2,999 rows 34,669 ms  lag  3,156  state rows      12\nspend        batch  1:  2,998 rows 45,765 ms  lag    158  state rows      13\ntransactions batch  0:  2,999 rows 85,876 ms  lag  3,156  state rows   2,902\nretry   rules batch 0: MERGE into alerts: ConcurrentAppendException, attempt 2 in 500 ms\nblocked  batch  0:   9 alerts merged; notifier: 11 attempts, 2 retries, 9 delivered, 0 duplicates ignored\nblocked      batch  0:  3,005 rows 102,552 ms  lag  3,156  state rows   2,908\nquality      batch  0:  2,999 rows 105,766 ms  lag  3,156  state rows       0\nspend        batch  2:    158 rows 26,362 ms  lag      0  state rows      10\ntransactions batch  1:  2,998 rows 51,163 ms  lag    158  state rows   5,834\nretry   rules batch 0: MERGE into alerts: ConcurrentAppendException, attempt 3 in 1000 ms\nblocked  batch  1:   9 alerts merged; notifier: 12 attempts, 3 retries, 9 delivered, 0 duplicates ignored\nblocked      batch  1:  2,998 rows 44,396 ms  lag    158  state rows   5,811\nquality      batch  1:  2,998 rows 55,559 ms  lag    158  state rows       0\nblocked      batch  2:    158 rows 13,340 ms  lag      0  state rows   5,926\ntransactions batch  2:    158 rows 34,863 ms  lag      0  state rows   5,989\nrules    batch  0:   4 alerts merged; notifier: 6 attempts, 2 retries, 4 delivered, 0 duplicates ignored\nrules        batch  0:  2,999 rows 185,327 ms  lag  3,156  state rows     203\nquality      batch  2:    158 rows 25,949 ms  lag      0  state rows       0\nrules    batch  1:   8 alerts merged; notifier: 12 attempts, 4 retries, 8 delivered, 0 duplicates ignored\nrules        batch  1:  2,998 rows 13,893 ms  lag    158  state rows     206\nrules        batch  2:    158 rows  1,104 ms  lag      0  state rows     206"
+ },
+ "24-016": {
+  "cmd": "sbt \"runMain mon.Verify\"  (exit 0)",
+  "text": "messages on the topic           6,155\n  malformed -> dead letters        30   (dead-letter topic holds 30)\n  valid messages                6,125   unique txn_ids 5,989   duplicates 136\ntransactions table              5,989   unique 5,989   RECONCILED: each transaction exactly once\nalerts                             30   unique ids 30\n+------------+-----+\n|        rule|count|\n+------------+-----+\n|blocked_card|   18|\n|       burst|    3|\n|       spike|    9|\n+------------+-----+\nnotifier received 30 alerts, 30 distinct\n+------------+----------+------------+---------------------+--------------------------------+\n|rule        |account_id|txn_id      |event_time           |detail                          |\n+------------+----------+------------+---------------------+--------------------------------+\n|burst       |A0008     |T1-000005   |2026-11-29 10:00:00.5|5 transactions within 2 s       |\n|blocked_card|A0201     |T1-000500-B1|2026-11-29 10:01:50  |card blocked at 10:00:50        |\n|blocked_card|A0201     |T1-000500-B2|2026-11-29 10:02:50  |card blocked at 10:00:50        |\n|spike       |A0117     |T1-001965   |2026-11-29 10:03:16.5|amount 8040.00 vs average 117.46|\n+------------+----------+------------+---------------------+--------------------------------+\nonly showing top 4 rows"
+ },
+ "24-017": {
+  "cmd": "sbt \"runMain mon.Monitor crash-rules 3\"  (exit 0)",
+  "text": "spend        batch  3:  2,999 rows 52,702 ms  lag  3,139  state rows      13\nspend        batch  4:  2,998 rows 51,601 ms  lag    141  state rows      13\ntransactions batch  3:  2,999 rows 108,068 ms  lag  3,139  state rows   8,911\nrules    batch  3:   5 alerts merged; notifier: 6 attempts, 1 retries, 5 delivered, 0 duplicates ignored\n!! simulated crash in 'rules' batch 3: alerts merged and notified, batch not committed (JVM halted)"
+ },
+ "24-018": {
+  "cmd": "ls checkpoints/rules/offsets checkpoints/rules/commits checkpoints/rules/state/0  (exit 0)",
+  "text": "-- rules:\n0 1 2 3 (offsets)\n0 1 2 (commits)\n-- rules state, per partition:\n0\n1\n2\n3\n_metadata"
+ },
+ "24-019": {
+  "cmd": "sbt \"runMain mon.Monitor available-now\"  (exit 0)",
+  "text": "spend        batch  5:    141 rows 71,726 ms  lag -12,293  state rows      10\nrules    batch  3:   5 alerts merged; notifier: 6 attempts, 1 retries, 0 delivered, 5 duplicates ignored\nrules        batch  3:  2,999 rows 102,049 ms  lag -9,154  state rows     209\nblocked  batch  3:   9 alerts merged; notifier: 11 attempts, 2 retries, 9 delivered, 0 duplicates ignored\nblocked      batch  3:  3,005 rows 102,294 ms  lag -9,166  state rows   8,854\nquality      batch  3:  2,999 rows 107,145 ms  lag -9,154  state rows       0\ntransactions batch  4:  2,998 rows 108,807 ms  lag -12,152  state rows  11,806\nquality      batch  4:  2,998 rows 45,274 ms  lag    141  state rows       0\nrules    batch  4:   8 alerts merged; notifier: 9 attempts, 1 retries, 8 delivered, 0 duplicates ignored\ntransactions batch  5:    141 rows 45,366 ms  lag      0  state rows  10,580\nrules        batch  4:  2,998 rows 49,790 ms  lag    141  state rows     212\nretry   blocked batch 4: MERGE into alerts: ConcurrentAppendException, attempt 2 in 500 ms\nrules        batch  5:    141 rows  3,660 ms  lag      0  state rows     212\nquality      batch  5:    141 rows 23,251 ms  lag      0  state rows       0\nblocked  batch  4:   9 alerts merged; notifier: 11 attempts, 2 retries, 9 delivered, 0 duplicates ignored\nblocked      batch  4:  2,998 rows 69,520 ms  lag    141  state rows   7,472\nblocked      batch  5:    141 rows  2,833 ms  lag      0  state rows   6,420"
+ },
+ "24-020": {
+  "cmd": "sbt \"runMain mon.Verify\"  (exit 0)",
+  "text": "messages on the topic          12,293\n  malformed -> dead letters        64   (dead-letter topic holds 81)\n  valid messages               12,229   unique txn_ids 11,973   duplicates 256\ntransactions table             11,973   unique 11,973   RECONCILED: each transaction exactly once\nalerts                             61   unique ids 61\n+------------+-----+\n|        rule|count|\n+------------+-----+\n|blocked_card|   36|\n|       burst|    6|\n|       spike|   19|\n+------------+-----+\nnotifier received 61 alerts, 61 distinct\n+------------+----------+------------+---------------------+--------------------------------+\n|rule        |account_id|txn_id      |event_time           |detail                          |\n+------------+----------+------------+---------------------+--------------------------------+\n|burst       |A0008     |T1-000005   |2026-11-29 10:00:00.5|5 transactions within 2 s       |\n|blocked_card|A0201     |T1-000500-B1|2026-11-29 10:01:50  |card blocked at 10:00:50        |\n|blocked_card|A0201     |T1-000500-B2|2026-11-29 10:02:50  |card blocked at 10:00:50        |\n|spike       |A0117     |T1-001965   |2026-11-29 10:03:16.5|amount 8040.00 vs average 117.46|\n+------------+----------+------------+---------------------+--------------------------------+\nonly showing top 4 rows"
+ },
+ "24-022": {
+  "cmd": "sbt \"runMain mon.Monitor fail-rules 6\"  (exit 0)",
+  "text": "spend        batch  6:  2,999 rows 28,215 ms  lag  3,133  state rows      16\nspend        batch  7:  2,998 rows 19,507 ms  lag    135  state rows      13\ntransactions batch  6:  2,999 rows 49,517 ms  lag  3,133  state rows  13,514\nrules    batch  6:   8 alerts merged; notifier: 9 attempts, 1 retries, 8 delivered, 0 duplicates ignored\nquery 6fa7a49d failed: java.lang.RuntimeException: simulated transient failure in 'rules' batch 6\nretry   blocked batch 6: MERGE into alerts: ConcurrentAppendException, attempt 2 in 500 ms\nquality      batch  6:  2,999 rows 50,797 ms  lag  3,133  state rows       0\nspend        batch  8:    135 rows 16,919 ms  lag      0  state rows      10\ntransactions batch  7:  2,998 rows 20,916 ms  lag    135  state rows  13,456\nquality      batch  7:  2,998 rows 25,702 ms  lag    135  state rows       0\ntransactions batch  8:    135 rows  6,814 ms  lag      0  state rows  10,598\nquality      batch  8:    135 rows  9,419 ms  lag      0  state rows       0\nblocked  batch  6:   9 alerts merged; notifier: 11 attempts, 2 retries, 9 delivered, 0 duplicates ignored\nblocked      batch  6:  3,005 rows 85,261 ms  lag  3,133  state rows   9,360\nsupervisor: a query failed (simulated transient failure in 'rules' batch 6); restart 1 of 3 in 4 s\nrules    batch  6:   8 alerts merged; notifier: 9 attempts, 1 retries, 0 delivered, 8 duplicates ignored\nrules        batch  6:  2,999 rows  8,198 ms  lag -15,292  state rows     215\nblocked  batch  7:   9 alerts merged; notifier: 11 attempts, 2 retries, 9 delivered, 0 duplicates ignored\nblocked      batch  7:  2,998 rows  8,459 ms  lag    135  state rows   7,503\nblocked      batch  8:    135 rows  1,391 ms  lag      0  state rows   7,633\nrules    batch  7:   3 alerts merged; notifier: 5 attempts, 2 retries, 3 delivered, 0 duplicates ignored\nrules        batch  7:  2,998 rows  6,839 ms  lag    135  state rows     218\nrules        batch  8:    135 rows    542 ms  lag      0  state rows     218"
+ },
+ "24-023": {
+  "cmd": "sbt \"runMain mon.Verify\"  (exit 0)",
+  "text": "messages on the topic          18,425\n  malformed -> dead letters        94   (dead-letter topic holds 111)\n  valid messages               18,331   unique txn_ids 17,963   duplicates 368\ntransactions table             17,963   unique 17,963   RECONCILED: each transaction exactly once\nalerts                             90   unique ids 90\n+------------+-----+\n|        rule|count|\n+------------+-----+\n|blocked_card|   54|\n|       burst|    9|\n|       spike|   27|\n+------------+-----+\nnotifier received 90 alerts, 90 distinct\n+------------+----------+------------+---------------------+--------------------------------+\n|rule        |account_id|txn_id      |event_time           |detail                          |\n+------------+----------+------------+---------------------+--------------------------------+\n|burst       |A0008     |T1-000005   |2026-11-29 10:00:00.5|5 transactions within 2 s       |\n|blocked_card|A0201     |T1-000500-B1|2026-11-29 10:01:50  |card blocked at 10:00:50        |\n|blocked_card|A0201     |T1-000500-B2|2026-11-29 10:02:50  |card blocked at 10:00:50        |\n|spike       |A0117     |T1-001965   |2026-11-29 10:03:16.5|amount 8040.00 vs average 117.46|\n+------------+----------+------------+---------------------+--------------------------------+\nonly showing top 4 rows"
+ },
+ "24-024": {
+  "cmd": "sbt \"runMain mon.Throughput 1000\"  (exit 0)",
+  "text": "maxOffsetsPerTrigger  1,000:  19 batches, 18,425 rows in 18.1 s;  largest batch 999 rows; batch time min 393 / max 5,007 ms; 1,017 rows/s overall"
+ },
+ "24-025": {
+  "cmd": "sbt \"runMain mon.Throughput 20000\"  (exit 0)",
+  "text": "maxOffsetsPerTrigger 20,000:   1 batches, 18,425 rows in 9.6 s;  largest batch 18,425 rows; batch time min 7,093 / max 7,093 ms; 1,926 rows/s overall"
+ },
+ "24-027": {
+  "cmd": "sbt \"runMain mon.StateBench hdfs\"  (exit 0)",
+  "text": "state store: HDFSBackedStateStoreProvider\nbatch 0:   3.7 s   state rows  150,000   memory used    30.6 MB   commit   195 ms\nbatch 1:   1.1 s   state rows  300,000   memory used    87.7 MB   commit   158 ms\nbatch 2:   1.2 s   state rows  450,000   memory used   152.6 MB   commit   286 ms\nbatch 3:   0.9 s   state rows  600,000   memory used   212.7 MB   commit   190 ms\nJVM heap in use after the run: 719 MB"
+ },
+ "24-028": {
+  "cmd": "sbt \"runMain mon.StateBench rocksdb\"  (exit 0)",
+  "text": "state store: RocksDBStateStoreProvider\nbatch 0:   4.7 s   state rows  150,000   memory used     0.2 MB   commit   697 ms\nbatch 1:   1.6 s   state rows  300,000   memory used     0.5 MB   commit   520 ms\nbatch 2:   1.4 s   state rows  450,000   memory used     0.8 MB   commit   482 ms\nbatch 3:   1.7 s   state rows  600,000   memory used     1.1 MB   commit   520 ms\nJVM heap in use after the run: 292 MB"
+ },
+ "24-030": {
+  "cmd": "wc -l logs/metrics.jsonl; tail -n 2 logs/metrics.jsonl  (exit 0)",
+  "text": "45 logs/metrics.jsonl\n{\"query\":\"rules\",\"batch\":7,\"rows\":2998,\"input_rps\":365,\"processed_rps\":438,\"duration_ms\":6839,\"lag\":135,\"state_rows\":218,\"state_mb\":0.19,\"watermark\":\"2026-11-29T10:17:10.000Z\"}\n{\"query\":\"rules\",\"batch\":8,\"rows\":135,\"input_rps\":20,\"processed_rps\":249,\"duration_ms\":542,\"lag\":0,\"state_rows\":218,\"state_mb\":0.15,\"watermark\":\"2026-11-29T10:22:10.000Z\"}"
+ },
+ "24-031": {
+  "cmd": "sbt \"runMain mon.Health\"  (exit 0)",
+  "text": "+------------+-----+----------+---+------+----------+---------------+------------------+\n|query       |batch|total_rows|lag|max_ms|state_rows|peak_state_rows|status            |\n+------------+-----+----------+---+------+----------+---------------+------------------+\n|blocked     |8    |18443     |0  |102552|7633      |9360           |WARN: slow batches|\n|quality     |8    |18425     |0  |107145|0         |0              |WARN: slow batches|\n|rules       |8    |18425     |0  |185327|218       |218            |WARN: slow batches|\n|spend       |8    |18425     |0  |71726 |10        |16             |WARN: slow batches|\n|transactions|8    |18425     |0  |108807|10598     |13514          |WARN: slow batches|\n+------------+-----+----------+---+------+----------+---------------+------------------+"
+ },
+ "25-016": {
+  "cmd": "sbt \"testOnly pipe.ValidateSpec\"  (exit 0)",
+  "text": "ValidateSpec:\n- a valid row has no issues (8 seconds, 847 milliseconds)\n- negative amount is rejected; zero is allowed (a denied claim) (528 milliseconds)\n- missing member: null and empty both count (562 milliseconds)\n- impossible and future dates are different problems (508 milliseconds)\n- unknown status, including null (416 milliseconds)\n- a row can break several rules at once, and all are reported (216 milliseconds)\nTests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "25-017": {
+  "cmd": "sbt \"testOnly * -- -l pipe.Slow\"  (exit 0)",
+  "text": "LatestSpec:\n- the highest version wins (9 seconds, 543 milliseconds)\n- exact duplicates collapse to one row (731 milliseconds)\n- BUG-17: same version twice - the later update wins, every time (2 seconds, 575 milliseconds)\n- one row per claim, and other claims are untouched (688 milliseconds)\nRegressionSpec:\nStreamingSpec:\n- streaming silver drops invalid rows and duplicates across micro-batches (2 seconds, 864 milliseconds)\nGoldSpec:\n- claims are counted per member per month; only PAID counts towards paid (505 milliseconds)\n- a member with only unpaid claims has paid = null, not 0 (184 milliseconds)\nContractSpec:\n- the input contract and the code agree on the columns (0 milliseconds)\n- every sample file from the producer has exactly the contracted header (2 milliseconds)\n- silver output has the contracted schema: names and types, in order (32 milliseconds)\n- gold output has the contracted schema (28 milliseconds)\nPropertySpec:"
+ },
+ "25-018": {
+  "cmd": "sbt \"testOnly * -- -l pipe.Slow\"  (exit 0)",
+  "text": "- properties of latest() hold for generated data, seed 1 (1 second, 386 milliseconds)\n- properties of latest() hold for generated data, seed 2 (1 second, 79 milliseconds)\n- properties of latest() hold for generated data, seed 3 (1 second, 38 milliseconds)\n- properties of latest() hold for generated data, seed 4 (872 milliseconds)\n- properties of latest() hold for generated data, seed 5 (1 second, 59 milliseconds)\n- properties of latest() hold for generated data, seed 6 (814 milliseconds)\n- properties of latest() hold for generated data, seed 7 (786 milliseconds)\n- properties of latest() hold for generated data, seed 8 (825 milliseconds)\n- properties of latest() hold for generated data, seed 9 (834 milliseconds)\n- properties of latest() hold for generated data, seed 10 (760 milliseconds)\n- properties of latest() hold for generated data, seed 11 (800 milliseconds)\n- properties of latest() hold for generated data, seed 12 (639 milliseconds)\nParseSpec:\n- parse trims, upper-cases and types every column (144 milliseconds)\n- amounts with thousands separators and currency signs are parsed (178 milliseconds)\n- unparseable values become null instead of failing the job (98 milliseconds)\n- null and empty inputs stay null (null handling) (203 milliseconds)\nQualitySpec:\nValidateSpec:\n- a valid row has no issues (186 milliseconds)\n- negative amount is rejected; zero is allowed (a denied claim) (158 milliseconds)\n- missing member: null and empty both count (201 milliseconds)\n- impossible and future dates are different problems (174 milliseconds)\n- unknown status, including null (145 milliseconds)\n- a row can break several rules at once, and all are reported (102 milliseconds)\nTests: succeeded 33, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "25-022": {
+  "cmd": "sbt \"testOnly * -- -n pipe.Slow\"  (exit 0)",
+  "text": "PipelineSpec:\n- day 1: every row is accounted for, valid or quarantined (25 seconds, 357 milliseconds)\n- day 2 updates and inserts; an older version never overwrites a newer one (13 seconds, 684 milliseconds)\n- re-running a day changes nothing (idempotent) (15 seconds, 934 milliseconds)\n- a day with no files fails loudly, before writing anything (3 milliseconds)\nLatestSpec:\nRegressionSpec:\n- gold after day 1 and day 2 matches the approved output (10 seconds, 235 milliseconds)\nStreamingSpec:\nGoldSpec:\nContractSpec:\nPropertySpec:\nParseSpec:\nQualitySpec:\n- after a full run on the fixtures, silver satisfies every quality rule (6 seconds, 7 milliseconds)\nValidateSpec:\nTests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "25-023": {
+  "cmd": "ls target/test-reports; head target/test-reports/TEST-pipe.ValidateSpec.xml  (exit 0)",
+  "text": "TEST-pipe.ContractSpec.xml\nTEST-pipe.GoldSpec.xml\nTEST-pipe.LatestSpec.xml\nTEST-pipe.ParseSpec.xml\nTEST-pipe.PipelineSpec.xml\nTEST-pipe.PropertySpec.xml\nTEST-pipe.QualitySpec.xml\nTEST-pipe.RegressionSpec.xml\nTEST-pipe.StreamingSpec.xml\nTEST-pipe.ValidateSpec.xml\n\n<?xml version='1.0' encoding='UTF-8'?>\n<testsuite hostname=\"vm\" name=\"pipe.ValidateSpec\" tests=\"0\" errors=\"0\" failures=\"0\" skipped=\"0\" time=\"0.0\" timestamp=\"2026-11-29T15:23:52\">\n          <properties>\n      <property name=\"java.specification.version\" value=\"21\"/><property name=\"sun.jnu.encoding\" value=\"UTF-8\"/><property name=\"sun.arch.data.model\" value=\"64\"/><property name=\"sbt.supershell\" value=\"false\"/><property n"
+ },
+ "25-024": {
+  "cmd": "bin/ci.sh  (exit 0)",
+  "text": "== 1/3 fast tests (unit, contract, property, streaming) ==\nTests: succeeded 33, failed 0, canceled 0, ignored 0, pending 0\n== 2/3 slow tests (integration, incremental, regression, quality) ==\nTests: succeeded 6, failed 0, canceled 0, ignored 0, pending 0\n== 3/3 package ==\nCI passed: reports in target/reports/{fast,slow}/, jar in target/scala-2.13/"
+ },
+ "25-025": {
+  "cmd": "grep '<testsuite' target/reports/*/TEST-pipe.*Spec.xml   # tests, failures, time per suite  (exit 0)",
+  "text": "target/reports/fast/TEST-pipe.ContractSpec.xml    tests=\"4\" failures=\"0\" time=\"0.099\"\ntarget/reports/fast/TEST-pipe.GoldSpec.xml        tests=\"2\" failures=\"0\" time=\"0.849\"\ntarget/reports/fast/TEST-pipe.LatestSpec.xml      tests=\"4\" failures=\"0\" time=\"14.345\"\ntarget/reports/fast/TEST-pipe.ParseSpec.xml       failures=\"0\" tests=\"4\" time=\"0.489\"\ntarget/reports/fast/TEST-pipe.PipelineSpec.xml    failures=\"0\" tests=\"0\" time=\"0.074\"\ntarget/reports/fast/TEST-pipe.PropertySpec.xml    tests=\"12\" failures=\"0\" time=\"11.012\"\ntarget/reports/fast/TEST-pipe.QualitySpec.xml     failures=\"0\" tests=\"0\" time=\"0.006\"\ntarget/reports/fast/TEST-pipe.RegressionSpec.xml  failures=\"0\" tests=\"0\" time=\"0.015\"\ntarget/reports/fast/TEST-pipe.StreamingSpec.xml   tests=\"1\" failures=\"0\" time=\"2.985\"\ntarget/reports/fast/TEST-pipe.ValidateSpec.xml    failures=\"0\" tests=\"6\" time=\"1.081\"\ntarget/reports/slow/TEST-pipe.ContractSpec.xml    failures=\"0\" tests=\"0\" time=\"0.005\"\ntarget/reports/slow/TEST-pipe.GoldSpec.xml        failures=\"0\" tests=\"0\" time=\"0.003\"\ntarget/reports/slow/TEST-pipe.LatestSpec.xml      failures=\"0\" tests=\"0\" time=\"0.002\"\ntarget/reports/slow/TEST-pipe.ParseSpec.xml       tests=\"0\" failures=\"0\" time=\"0.0\"\ntarget/reports/slow/TEST-pipe.PipelineSpec.xml    failures=\"0\" tests=\"4\" time=\"54.496\"\ntarget/reports/slow/TEST-pipe.PropertySpec.xml    tests=\"0\" failures=\"0\" time=\"0.0\"\ntarget/reports/slow/TEST-pipe.QualitySpec.xml     tests=\"1\" failures=\"0\" time=\"5.483\"\ntarget/reports/slow/TEST-pipe.RegressionSpec.xml  failures=\"0\" tests=\"1\" time=\"9.162\"\ntarget/reports/slow/TEST-pipe.StreamingSpec.xml   failures=\"0\" tests=\"0\" time=\"0.005\"\ntarget/reports/slow/TEST-pipe.ValidateSpec.xml    failures=\"0\" tests=\"0\" time=\"0.01\""
+ },
+ "25-028": {
+  "cmd": "git diff src/main/scala/pipe/Transform.scala  (exit 0)",
+  "text": "-    val w = Window.partitionBy(\"claim_id\").orderBy(col(\"version\").desc, col(\"updated_at\").desc, col(\"source_file\").desc)\n+    val w = Window.partitionBy(\"claim_id\").orderBy(col(\"version\").desc)"
+ },
+ "25-029": {
+  "cmd": "sbt \"testOnly pipe.LatestSpec pipe.RegressionSpec pipe.PipelineSpec\"  (exit 0)",
+  "text": "LatestSpec:\n- the highest version wins (9 seconds, 468 milliseconds)\n- exact duplicates collapse to one row (538 milliseconds)\n- BUG-17: same version twice - the later update wins, every time *** FAILED *** (1 second, 781 milliseconds)\n  \"[SUBMITT]ED\" did not equal \"[APPROV]ED\" (TransformSpec.scala:73)\n  Analysis:\n  \"[SUBMITT]ED\" -> \"[APPROV]ED\"\n- one row per claim, and other claims are untouched (851 milliseconds)\nRegressionSpec:\n- gold after day 1 and day 2 matches the approved output (21 seconds, 331 milliseconds)\nPipelineSpec:\n- day 1: every row is accounted for, valid or quarantined (7 seconds, 626 milliseconds)\n- day 2 updates and inserts; an older version never overwrites a newer one *** FAILED *** (11 seconds, 708 milliseconds)\n  \"[SUBMITT]ED\" did not equal \"[APPROV]ED\" same version: the later update wins (PipelineSpec.scala:29)\n  Analysis:\n  \"[SUBMITT]ED\" -> \"[APPROV]ED\"\n- re-running a day changes nothing (idempotent) (15 seconds, 726 milliseconds)\n- a day with no files fails loudly, before writing anything (2 milliseconds)\nTests: succeeded 7, failed 2, canceled 0, ignored 0, pending 0\n*** 2 TESTS FAILED ***\n[error] Failed tests:\n[error] \tpipe.LatestSpec\n[error] \tpipe.PipelineSpec",
+  "bad": 1
+ },
+ "25-030": {
+  "cmd": "git diff src/main/scala/pipe/Transform.scala  (exit 0)",
+  "text": "-      .agg(count(\"*\").as(\"claims\"), sum(when(col(\"status\") === \"PAID\", col(\"amount\"))).as(\"paid\"))\n+      .agg(count(\"*\").as(\"claims\"), sum(when(col(\"status\").isin(\"PAID\", \"APPROVED\"), col(\"amount\"))).as(\"paid\"))"
+ },
+ "25-031": {
+  "cmd": "sbt \"testOnly pipe.GoldSpec pipe.RegressionSpec\"  (exit 0)",
+  "text": "GoldSpec:\n- claims are counted per member per month; only PAID counts towards paid (9 seconds, 681 milliseconds)\n- a member with only unpaid claims has paid = null, not 0 (463 milliseconds)\nRegressionSpec:\n- gold after day 1 and day 2 matches the approved output *** FAILED *** (22 seconds, 105 milliseconds)\n  ArraySeq(\"M01,2026-10,1,120.00\", \"M01,2026-11,1,210.00\", \"M02,2026-10,1,1250.50\", \"M02,2026-11,1,33.10\", \"M03,2026-10,1,\", \"M05,2026-10,2,75.25\") did not equal List(\"M01,2026-10,1,120.00\", \"M01,2026-11,1,210.00\", \"M02,2026-10,1,1250.50\", \"M02,2026-11,1,\", \"M03,2026-10,1,\", \"M05,2026-10,2,75.25\")\n  Analysis:\n  ArraySeq$ofRef(3: \"M02,2026-11,1,33.10\" -> \"M02,2026-11,1,\")\nTests: succeeded 2, failed 1, canceled 0, ignored 0, pending 0\n*** 1 TEST FAILED ***\n[error] Failed tests:\n[error] \tpipe.RegressionSpec",
+  "bad": 1
+ },
+ "25-032": {
+  "cmd": "sbt \"testOnly pipe.ContractSpec\"  (exit 0)",
+  "text": "ContractSpec:\n- the input contract and the code agree on the columns (115 milliseconds)\n- every sample file from the producer has exactly the contracted header *** FAILED *** (34 milliseconds)\n  ArraySeq(\"claim_id\", \"version\", \"member_id\", \"service_date\", \"amount\", \"status\", \"updated_at\", \"currency\") did not equal ArraySeq(\"claim_id\", \"version\", \"member_id\", \"service_date\", \"amount\", \"status\", \"updated_at\") claims_2026-11-03.csv: header ArraySeq(claim_id, version, member_id, service_date, amount, status, updated_at, currency) (ContractSpec.scala:17)\n  Analysis:\n  ArraySeq$ofRef(7: \"currency\" -> )\n- silver output has the contracted schema: names and types, in order (5 seconds, 325 milliseconds)\n- gold output has the contracted schema (133 milliseconds)\nTests: succeeded 3, failed 1, canceled 0, ignored 0, pending 0\n*** 1 TEST FAILED ***\n[error] Failed tests:\n[error] \tpipe.ContractSpec",
+  "bad": 1
+ },
+ "25-033": {
+  "cmd": "sbt \"testOnly pipe.LatestSpec pipe.GoldSpec pipe.ContractSpec\"  (exit 0)",
+  "text": "LatestSpec:\n- the highest version wins (9 seconds, 577 milliseconds)\n- exact duplicates collapse to one row (620 milliseconds)\n- BUG-17: same version twice - the later update wins, every time (2 seconds, 593 milliseconds)\n- one row per claim, and other claims are untouched (670 milliseconds)\nGoldSpec:\n- claims are counted per member per month; only PAID counts towards paid (914 milliseconds)\n- a member with only unpaid claims has paid = null, not 0 (278 milliseconds)\nContractSpec:\n- the input contract and the code agree on the columns (0 milliseconds)\n- every sample file from the producer has exactly the contracted header (2 milliseconds)\n- silver output has the contracted schema: names and types, in order (50 milliseconds)\n- gold output has the contracted schema (34 milliseconds)\nTests: succeeded 10, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "25-035": {
+  "cmd": "bin/sample-data.sh  (exit 0)",
+  "text": "claims_2026-11-01.csv\nclaims_2026-11-02.csv"
+ },
+ "25-036": {
+  "cmd": "sbt \"run data/landing lake 2026-11-01 2026-11-02\"  (exit 0)",
+  "text": "{\"run\":\"2026-11-01-35923\",\"event\":\"start\",\"day\":\"2026-11-01\",\"files\":1}\n{\"run\":\"2026-11-01-35923\",\"event\":\"done\",\"read\":13,\"valid\":7,\"quarantined\":6,\"silver_rows\":5,\"gold_rows\":4}"
+ },
+ "25-037": {
+  "cmd": "sbt \"run data/landing lake 2026-11-02 2026-11-02\"  (exit 0)",
+  "text": "{\"run\":\"2026-11-02-83739\",\"event\":\"start\",\"day\":\"2026-11-02\",\"files\":1}\n{\"run\":\"2026-11-02-83739\",\"event\":\"done\",\"read\":6,\"valid\":6,\"quarantined\":0,\"silver_rows\":7,\"gold_rows\":6}"
+ },
+ "25-038": {
+  "cmd": "sbt \"run data/landing lake 2026-11-02 2026-11-02\"  (exit 0)",
+  "text": "{\"run\":\"2026-11-02-35458\",\"event\":\"start\",\"day\":\"2026-11-02\",\"files\":1}\n{\"run\":\"2026-11-02-35458\",\"event\":\"done\",\"read\":6,\"valid\":6,\"quarantined\":0,\"silver_rows\":7,\"gold_rows\":6}"
+ },
+ "25-039": {
+  "cmd": "sbt \"run data/landing lake 2026-11-09 2026-11-09\"  (exit 0)",
+  "text": "Exception in thread \"main\" java.lang.IllegalArgumentException: requirement failed: no input files for 2026-11-09 in data/landing\n[error] nonzero exit code returned from runner: 1\n[error] (Compile / run) nonzero exit code returned from runner: 1\n[error] Total time: 6 s, completed Nov 29, 2026, 3:31:28 PM",
+  "bad": 1
+ },
+ "25-040": {
+  "cmd": "wc -l logs/pipeline.jsonl; grep '\"event\":\"done\"' logs/pipeline.jsonl  (exit 0)",
+  "text": "6 logs/pipeline.jsonl\n{\"run\":\"2026-11-01-35923\",\"event\":\"done\",\"read\":13,\"valid\":7,\"quarantined\":6,\"silver_rows\":5,\"gold_rows\":4}\n{\"run\":\"2026-11-02-83739\",\"event\":\"done\",\"read\":6,\"valid\":6,\"quarantined\":0,\"silver_rows\":7,\"gold_rows\":6}\n{\"run\":\"2026-11-02-35458\",\"event\":\"done\",\"read\":6,\"valid\":6,\"quarantined\":0,\"silver_rows\":7,\"gold_rows\":6}"
  }
 }

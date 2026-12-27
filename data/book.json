@@ -1016,11 +1016,83 @@
  },
  "24": {
   "title": "Stateful and Reliable Streaming",
-  "lessons": []
+  "lessons": [
+   [
+    "1-stateless-and-stateful-streams.md",
+    "Stateless and stateful streams",
+    4
+   ],
+   [
+    "2-joins-and-your-own-state.md",
+    "Joins, and your own state",
+    3
+   ],
+   [
+    "3-exactly-once.md",
+    "Exactly once",
+    3
+   ],
+   [
+    "4-crashes-and-failures.md",
+    "Crashes and failures",
+    4
+   ],
+   [
+    "5-throughput-and-the-state-store.md",
+    "Throughput and the state store",
+    3
+   ],
+   [
+    "6-monitoring-and-architectures.md",
+    "Monitoring and architectures",
+    4
+   ],
+   [
+    "7-case-study-when-the-stream-fails.md",
+    "Case study: when the stream fails",
+    3
+   ]
+  ]
  },
  "25": {
   "title": "Testing Data Pipelines",
-  "lessons": []
+  "lessons": [
+   [
+    "1-what-to-test-in-a-pipeline.md",
+    "What to test in a pipeline",
+    4
+   ],
+   [
+    "2-unit-tests-with-scalatest.md",
+    "Unit tests with ScalaTest",
+    5
+   ],
+   [
+    "3-edge-cases-properties-and-contracts.md",
+    "Edge cases, properties and contracts",
+    5
+   ],
+   [
+    "4-integration-tests-and-ci.md",
+    "Integration tests, and CI",
+    5
+   ],
+   [
+    "5-break-it-on-purpose.md",
+    "Break it on purpose",
+    3
+   ],
+   [
+    "6-running-and-maintaining-the-pipeline.md",
+    "Running and maintaining the pipeline",
+    5
+   ],
+   [
+    "7-case-study-a-limit-nobody-tested.md",
+    "Case study: a limit nobody tested",
+    3
+   ]
+  ]
  },
  "26": {
   "title": "Azure Databricks and the Cloud",

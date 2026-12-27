@@ -322,6 +322,29 @@ nav:
               - "Case study: why LinkedIn built a log": chapters/ch23/8-case-study-why-linkedin-built-a-log.md
               - "Practice": chapters/ch23/practice.md
               - "Quiz and summary": chapters/ch23/quiz.md
+          - "24. Stateful and Reliable Streaming":
+              - chapters/ch24/index.md
+              - "Stateless and stateful streams": chapters/ch24/1-stateless-and-stateful-streams.md
+              - "Joins, and your own state": chapters/ch24/2-joins-and-your-own-state.md
+              - "Exactly once": chapters/ch24/3-exactly-once.md
+              - "Crashes and failures": chapters/ch24/4-crashes-and-failures.md
+              - "Throughput and the state store": chapters/ch24/5-throughput-and-the-state-store.md
+              - "Monitoring and architectures": chapters/ch24/6-monitoring-and-architectures.md
+              - "Case study: when the stream fails": chapters/ch24/7-case-study-when-the-stream-fails.md
+              - "Practice": chapters/ch24/practice.md
+              - "Quiz and summary": chapters/ch24/quiz.md
+      - "Production":
+          - "25. Testing Data Pipelines":
+              - chapters/ch25/index.md
+              - "What to test in a pipeline": chapters/ch25/1-what-to-test-in-a-pipeline.md
+              - "Unit tests with ScalaTest": chapters/ch25/2-unit-tests-with-scalatest.md
+              - "Edge cases, properties and contracts": chapters/ch25/3-edge-cases-properties-and-contracts.md
+              - "Integration tests, and CI": chapters/ch25/4-integration-tests-and-ci.md
+              - "Break it on purpose": chapters/ch25/5-break-it-on-purpose.md
+              - "Running and maintaining the pipeline": chapters/ch25/6-running-and-maintaining-the-pipeline.md
+              - "Case study: a limit nobody tested": chapters/ch25/7-case-study-a-limit-nobody-tested.md
+              - "Practice": chapters/ch25/practice.md
+              - "Quiz and summary": chapters/ch25/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

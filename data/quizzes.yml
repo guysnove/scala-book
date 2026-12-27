@@ -2046,3 +2046,181 @@
   read:
   - 4-spark-structured-streaming.md
   - Spark Structured Streaming
+24:
+- question: Which operation is stateful?
+  options:
+  - dropDuplicatesWithinWatermark
+  - filter
+  - select
+  - from_json
+  right: 0
+  why: To recognize a copy, it must remember the ids that it has already seen.
+  read:
+  - 1-stateless-and-stateful-streams.md
+  - Stateless and stateful streams
+- question: How does flatMapGroupsWithState keep per-key state bounded?
+  options:
+  - checkpoints
+  - it can’t
+  - more memory
+  - 'timeouts: remove state for keys with no activity'
+  right: 3
+  why: After 30 minutes without an event, the account is forgotten.
+  read:
+  - 2-joins-and-your-own-state.md
+  - Joins, and your own state
+- question: A stream-stream join needs…
+  options:
+  - watermarks on both sides and a time-range condition
+  - a broadcast
+  - nothing special
+  - complete mode
+  right: 0
+  why: Otherwise both sides would have to be kept forever.
+  read:
+  - 2-joins-and-your-own-state.md
+  - Joins, and your own state
+- question: Which sink is at-least-once?
+  options:
+  - Kafka
+  - Delta
+  - file (Parquet)
+  - none
+  right: 0
+  why: A batch that runs again writes its messages again.
+  read:
+  - 3-exactly-once.md
+  - Exactly once
+- question: After the crash, rules batch 3 ran again. Why no duplicate alerts?
+  options:
+  - deterministic alert ids + MERGE + an idempotency key at the notifier
+  - the retry helper
+  - Spark skipped it
+  - luck
+  right: 0
+  why: The same alert gets the same id every time, so each receiver can ignore the copy.
+  read:
+  - 3-exactly-once.md
+  - Exactly once
+- question: Two queries MERGE into one Delta table at the same time. What happened?
+  options:
+  - nothing
+  - data corruption
+  - one got a ConcurrentAppendException; a retry with backoff succeeded
+  - both blocked forever
+  right: 2
+  why: Delta noticed that the other query had changed the table, and refused. The second try worked.
+  read:
+  - 4-crashes-and-failures.md
+  - Crashes and failures
+- question: maxOffsetsPerTrigger is…
+  options:
+  - automatic backpressure
+  - a cap on each micro-batch’s size
+  - a Kafka setting
+  - a watermark
+  right: 1
+  why: After a long pause, the first batch would otherwise be huge.
+  read:
+  - 5-throughput-and-the-state-store.md
+  - Throughput and the state store
+- question: Why RocksDB for large state?
+  options:
+  - it’s always faster
+  - it needs no checkpoint
+  - it removes the watermark
+  - 'state lives off the JVM heap: stable memory, less GC'
+  right: 3
+  why: The state is outside the Java heap, so the garbage collector doesn’t have to look at it.
+  read:
+  - 5-throughput-and-the-state-store.md
+  - Throughput and the state store
+25:
+- question: Why is the 'as of' date a parameter of validate()?
+  options:
+  - so 'future date' tests give the same answer every day
+  - for logging
+  - speed
+  - Spark requires it
+  right: 0
+  why: With the real clock, a test with a “future date” would fail one day.
+  read:
+  - 2-unit-tests-with-scalatest.md
+  - Unit tests with ScalaTest
+- question: Why do all suites share one SparkSession?
+  options:
+  - for Delta
+  - starting Spark takes seconds; tests should take milliseconds
+  - Spark allows only one
+  - for reports
+  right: 1
+  why: Starting takes seconds, and the tests should run many times an hour.
+  read:
+  - 4-integration-tests-and-ci.md
+  - Integration tests, and CI
+- question: Why did BUG-17 give different answers on different runs?
+  options:
+  - timezones
+  - a Delta bug
+  - 'the window’s order wasn’t total: two rows tied on version'
+  - nulls
+  right: 2
+  why: Two rows had the same version, and which one came first was chance.
+  read:
+  - 2-unit-tests-with-scalatest.md
+  - Unit tests with ScalaTest
+- question: 'Ordering by version only: which test did NOT catch it?'
+  options:
+  - none missed it
+  - the golden regression test
+  - the BUG-17 unit test
+  - the day-2 integration test
+  right: 1
+  why: The claim was submitted or approved, never paid, so gold stayed the same.
+  read:
+  - 5-break-it-on-purpose.md
+  - Break it on purpose
+- question: What does `-l pipe.Slow` do after `testOnly * --`?
+  options:
+  - lists tests
+  - logs slow tests
+  - excludes tests tagged Slow
+  - runs only Slow tests
+  right: 2
+  why: '`-n` would run only the tests with this tag.'
+  read:
+  - 2-unit-tests-with-scalatest.md
+  - Unit tests with ScalaTest
+- question: The producer adds a column. Which test fails?
+  options:
+  - 'none: Spark ignores it'
+  - the contract test on the input header
+  - the regression test
+  - a unit test
+  right: 1
+  why: Spark reads with a fixed schema and ignores the new column, so only the contract test sees it.
+  read:
+  - 2-unit-tests-with-scalatest.md
+  - Unit tests with ScalaTest
+- question: What makes re-running a day safe?
+  options:
+  - retries
+  - deleting silver first
+  - an idempotent MERGE on claim_id + version rules, gold overwritten
+  - a bigger cluster
+  right: 2
+  why: The same rows give the same result, however often you run the day.
+  read:
+  - 4-integration-tests-and-ci.md
+  - Integration tests, and CI
+- question: Our first ci.sh lost the fast tests' reports. Why?
+  options:
+  - the second testOnly rewrote every suite’s report, with zero tests
+  - reports are optional
+  - the disk was full
+  - sbt crashed
+  right: 0
+  why: Each run writes a report for every suite, also for those with no tests.
+  read:
+  - 4-integration-tests-and-ci.md
+  - Integration tests, and CI
