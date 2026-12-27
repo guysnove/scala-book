@@ -49,4 +49,10 @@ Here’s a real style of business request, about overdrafts. Customers may go ov
 
 Otherwise, remember whether the account was in credit, take the money, and if it was in credit and now isn’t, charge the fee. Writing it out like this exposes questions the request didn’t answer. Is the fee charged only when crossing zero, or on every payment while overdrawn? Can the fee itself push the balance beyond minus 200? Ask these before coding; they’re business decisions. Our project answers them one way, and the exercises explore another.
 
+## The same rule as a flowchart
+
+{{diagram 03-007}}
+
+The same algorithm as a flowchart, which some people find easier to check. Diamonds in classic flowcharts, orange boxes here, are decisions with a yes and a no. Yes: reject, with a reason. No: take the money. Then a second decision: did we just cross zero? If yes, charge the fee. Every decision in a flowchart becomes an if, or a match, in Scala. Let’s learn those now.
+
 {{ask 03-008}}

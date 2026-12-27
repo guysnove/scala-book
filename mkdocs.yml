@@ -88,6 +88,75 @@ nav:
               - "Case study and common mistakes": chapters/ch03/8-case-study-and-common-mistakes.md
               - "Practice": chapters/ch03/practice.md
               - "Quiz and summary": chapters/ch03/quiz.md
+          - "4. Objects and Classes":
+              - chapters/ch04/index.md
+              - "Classes and objects": chapters/ch04/1-classes-and-objects.md
+              - "Inheritance and traits": chapters/ch04/2-inheritance-and-traits.md
+              - "Companion objects and case classes": chapters/ch04/3-companion-objects-and-case-classes.md
+              - "Sealed traits, and good design": chapters/ch04/4-sealed-traits-and-good-design.md
+              - "Project: a bank": chapters/ch04/5-project-a-bank.md
+              - "Case study and common mistakes": chapters/ch04/6-case-study-and-common-mistakes.md
+              - "Practice": chapters/ch04/practice.md
+              - "Quiz and summary": chapters/ch04/quiz.md
+          - "5. Collections and Functional Programming":
+              - chapters/ch05/index.md
+              - "The collections family": chapters/ch05/1-the-collections-family.md
+              - "Mutable and immutable": chapters/ch05/2-mutable-and-immutable.md
+              - "Functions as values": chapters/ch05/3-functions-as-values.md
+              - "Fold, reduce and groupBy": chapters/ch05/4-fold-reduce-and-groupby.md
+              - "Pure functions and lazy evaluation": chapters/ch05/5-pure-functions-and-lazy-evaluation.md
+              - "How fast are collections?": chapters/ch05/6-how-fast-are-collections.md
+              - "Project: transaction analytics": chapters/ch05/7-project-transaction-analytics.md
+              - "Case study and common mistakes": chapters/ch05/8-case-study-and-common-mistakes.md
+              - "Practice": chapters/ch05/practice.md
+              - "Quiz and summary": chapters/ch05/quiz.md
+          - "6. Advanced Scala and Types":
+              - chapters/ch06/index.md
+              - "Advanced patterns and generics": chapters/ch06/1-advanced-patterns-and-generics.md
+              - "Errors as values": chapters/ch06/2-errors-as-values.md
+              - "For-comprehensions and currying": chapters/ch06/3-for-comprehensions-and-currying.md
+              - "Implicits and type classes": chapters/ch06/4-implicits-and-type-classes.md
+              - "Futures and thread safety": chapters/ch06/5-futures-and-thread-safety.md
+              - "Scala 2 and Scala 3": chapters/ch06/6-scala-2-and-scala-3.md
+              - "Project: loading files in parallel": chapters/ch06/7-project-loading-files-in-parallel.md
+              - "Case study and common mistakes": chapters/ch06/8-case-study-and-common-mistakes.md
+              - "Practice": chapters/ch06/practice.md
+              - "Quiz and summary": chapters/ch06/quiz.md
+          - "7. Professional Scala Engineering":
+              - chapters/ch07/index.md
+              - "Projects, sbt and dependencies": chapters/ch07/1-projects-sbt-and-dependencies.md
+              - "Settings, logs and errors": chapters/ch07/2-settings-logs-and-errors.md
+              - "The core, and its tests": chapters/ch07/3-the-core-and-its-tests.md
+              - "Running, formatting and debugging": chapters/ch07/4-running-formatting-and-debugging.md
+              - "Profiling and packaging": chapters/ch07/5-profiling-and-packaging.md
+              - "Git, reviews and continuous integration": chapters/ch07/6-git-reviews-and-continuous-integration.md
+              - "Case study and common mistakes": chapters/ch07/7-case-study-and-common-mistakes.md
+              - "Practice": chapters/ch07/practice.md
+              - "Quiz and summary": chapters/ch07/quiz.md
+      - "Apache Spark":
+          - "8. Distributed Computing and Apache Spark":
+              - chapters/ch08/index.md
+              - "When one machine is not enough": chapters/ch08/1-when-one-machine-is-not-enough.md
+              - "Clusters and parallel work": chapters/ch08/2-clusters-and-parallel-work.md
+              - "The network, and surviving failures": chapters/ch08/3-the-network-and-surviving-failures.md
+              - "From Hadoop to Spark": chapters/ch08/4-from-hadoop-to-spark.md
+              - "Your first Spark application": chapters/ch08/5-your-first-spark-application.md
+              - "Results, and file formats": chapters/ch08/6-results-and-file-formats.md
+              - "Case study and common mistakes": chapters/ch08/7-case-study-and-common-mistakes.md
+              - "Practice": chapters/ch08/practice.md
+              - "Quiz and summary": chapters/ch08/quiz.md
+          - "9. Inside Apache Spark":
+              - chapters/ch09/index.md
+              - "A real Spark cluster": chapters/ch09/1-a-real-spark-cluster.md
+              - "Driver, executors and sessions": chapters/ch09/2-driver-executors-and-sessions.md
+              - "Packaging and submitting": chapters/ch09/3-packaging-and-submitting.md
+              - "Lazy evaluation": chapters/ch09/4-lazy-evaluation.md
+              - "Jobs, stages and tasks": chapters/ch09/5-jobs-stages-and-tasks.md
+              - "Project: the revenue report": chapters/ch09/6-project-the-revenue-report.md
+              - "Scheduling and executors": chapters/ch09/7-scheduling-and-executors.md
+              - "Lineage, recovery and a case study": chapters/ch09/8-lineage-recovery-and-a-case-study.md
+              - "Practice": chapters/ch09/practice.md
+              - "Quiz and summary": chapters/ch09/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

@@ -96,7 +96,7 @@
   - VS Code
   - the JDK
   right: 1
-  why: Sbt. Metals asks sbt to describe the build, but it’s sbt that resolves and downloads the compiler and libraries.
+  why: Metals asks sbt to describe the build, but it’s sbt that downloads the compiler and the libraries.
   read:
   - 3-your-first-sbt-project.md
   - Your first sbt project
@@ -107,7 +107,7 @@
   - the Scala version
   - the list of source files
   right: 1
-  why: The sbt version this project uses. The Scala version is in `build.sbt`.
+  why: It has one line, `sbt.version=…`. The Scala version is in `build.sbt`.
   read:
   - 3-your-first-sbt-project.md
   - Your first sbt project
@@ -129,7 +129,7 @@
   - an error
   - '2147483648'
   right: 0
-  why: 'Double: an Int times a Double gives a Double. Hover over it in VS Code to confirm.'
+  why: The number wraps around to the most negative `Int`. That is called overflow, and there is no error message.
   read:
   - 4-values-variables-and-types.md
   - Values, variables and types
@@ -140,7 +140,7 @@
   - BigDecimal, created from text
   - Double
   right: 2
-  why: '`BigDecimal`, created from text, so values like 18.50 are exact, and rounding is under your control.'
+  why: Created from text, a value like 18.50 is exact, and the rounding is under your control.
   read:
   - 4-values-variables-and-types.md
   - Values, variables and types
@@ -151,7 +151,7 @@
   - '`Ben···|`'
   - '`Ben|`'
   right: 2
-  why: Ben followed by three spaces, then the bar. Percent minus six s pads to six characters, aligned left.
+  why: '`%-6s` pads the text to six characters, aligned left: “Ben”, three spaces, and then the bar.'
   read:
   - 5-strings-and-operators.md
   - Strings and operators
@@ -162,7 +162,7 @@
   - Double
   - Long
   right: 2
-  why: 'Double: an Int times a Double gives a Double. Hover over it in VS Code to confirm.'
+  why: An `Int` times a `Double` gives a `Double`.
   read:
   - 6-type-inference-and-the-repl.md
   - Type inference and the REPL
@@ -173,7 +173,7 @@
   - '40.0'
   - compile error
   right: 0
-  why: Explanations are in this chapter’s knowledge-check section and in the workbook.
+  why: The text compiles fine, but “forty” can’t be turned into a number, so the program stops while it runs. Chapter 3 shows how to check first.
   read:
   - 7-input-output-and-a-till-receipt.md
   - Input, output and a till receipt
@@ -185,7 +185,7 @@
   - n must be a var
   - nothing
   right: 0
-  why: 'There’s no else, so for some n there’s no value. Used as a String, it’s a compile error: type mismatch, found Unit.'
+  why: 'Without `else`, there is no value when n is not positive. Used as a `String`, that is a compile error: type mismatch, found `Unit`.'
   read:
   - 2-making-decisions.md
   - Making decisions
@@ -196,7 +196,7 @@
   - returns the last case
   - MatchError
   right: 3
-  why: Match receives a value no case fits. What happens? C. A `MatchError` is thrown at run time. Add a catch all case for anything coming from outside.
+  why: A `MatchError` is thrown while the program runs. Add `case _` for anything that comes from outside.
   read:
   - 2-making-decisions.md
   - Making decisions
@@ -207,10 +207,10 @@
   - '6'
   - '1'
   right: 1
-  why: 'Four: one, two, three and four. `until` excludes the end.'
+  why: 1, 2, 3 and 4. `until` excludes the end.
   read:
-  - 6-checking-input-and-debugging.md
-  - Checking input, and debugging
+  - 3-loops.md
+  - Loops
 - question: Without `return`, a function’s result is…
   options:
   - 'null'
@@ -229,10 +229,10 @@
   - '11'
   - '6'
   right: 3
-  why: The value of the last expression in its body.
+  why: 'The names decide, not the order: a is 5 and b is 1.'
   read:
-  - 4-functions-and-scope.md
-  - Functions and scope
+  - 1-thinking-like-a-programmer.md
+  - Thinking like a programmer
 - question: 'Two methods named `describe`, one taking Int, one String:'
   options:
   - shadowing
@@ -251,7 +251,7 @@
   - '`@tailrec` with the call as the last action'
   - none
   right: 2
-  why: A tail recursive function, whose very last action is the recursive call, is compiled into a loop. Annotate it with at tail rec, and the compiler checks.
+  why: The call is the last action, so the compiler turns the function into a loop. `@tailrec` checks that.
   read:
   - 5-recursion.md
   - Recursion
@@ -262,7 +262,541 @@
   - F9
   - F10
   right: 3
-  why: F10 step over. F9 toggles a breakpoint, F5 continues, shift F5 stops.
+  why: F9 sets a breakpoint, F5 continues, and Shift+F5 stops.
   read:
   - 6-checking-input-and-debugging.md
   - Checking input, and debugging
+4:
+- question: '`class Account(owner: String)`. Outside the class, `a.owner`…'
+  options:
+  - 'doesn’t compile: no `val`'
+  - returns null
+  - works only in a case class
+  - works
+  right: 0
+  why: Without `val`, it isn’t a public field. Add `val`, or use a case class, where every parameter is a `val`.
+  read:
+  - 4-sealed-traits-and-good-design.md
+  - Sealed traits, and good design
+- question: A Scala 2 class can…
+  options:
+  - extend one class and mix in several traits
+  - extend two classes
+  - mix in at most one trait
+  - extend only traits
+  right: 0
+  why: '`extends` one class, and then any number of traits with `with`.'
+  read:
+  - 2-inheritance-and-traits.md
+  - Inheritance and traits
+- question: '`Money(3, 40)` works without `new` because…'
+  options:
+  - Money is a trait
+  - '`new` is never needed'
+  - the companion has `apply`
+  - Money is a case class
+  right: 2
+  why: The compiler turns `Money(3, 40)` into `Money.apply(3, 40)`. `Money` is a plain class with a private constructor.
+  read:
+  - 3-companion-objects-and-case-classes.md
+  - Companion objects and case classes
+- question: '`c.copy(city = "Bristol")` on a case class…'
+  options:
+  - changes c
+  - returns a new object; c is unchanged
+  - copies only city
+  - is a compile error
+  right: 1
+  why: 'It returns a new customer with that one field changed. The original is unchanged: case class fields are vals.'
+  read:
+  - 3-companion-objects-and-case-classes.md
+  - Companion objects and case classes
+- question: A match on a sealed trait forgets one case. In Scala 2, by default…
+  options:
+  - a warning, then a MatchError if that case arrives
+  - it doesn’t compile
+  - it returns None
+  - the case is ignored
+  right: 0
+  why: That is what happened with `MissingCase`. Treat the warning as an error.
+  read:
+  - 4-sealed-traits-and-good-design.md
+  - Sealed traits, and good design
+- question: '`private[bank] def add(…)` can be called from…'
+  options:
+  - any code in package `bank`
+  - anywhere
+  - only inside AccountState
+  - only subclasses
+  right: 0
+  why: Code outside the package, for example a class in another module, can’t call it.
+  read:
+  - 1-classes-and-objects.md
+  - Classes and objects
+- question: A Product **has** an InterestPolicy. This is…
+  options:
+  - composition
+  - recursion
+  - inheritance
+  - overloading
+  right: 0
+  why: The product has a policy; it isn’t one. Inheritance would be “is a”.
+  read:
+  - 4-sealed-traits-and-good-design.md
+  - Sealed traits, and good design
+- question: A new Rule needed one new class and one new line. Which principle?
+  options:
+  - single responsibility only
+  - open for extension, closed for modification
+  - don’t repeat yourself
+  - Liskov substitution
+  right: 1
+  why: New behavior came in without editing old code. The ledger only knows the trait `Rule`.
+  read:
+  - 4-sealed-traits-and-good-design.md
+  - Sealed traits, and good design
+5:
+- question: '`val xs = List(1, 2, 3); val ys = 0 :: xs`. What is `xs` now?'
+  options:
+  - List(1, 2, 3)
+  - List(0)
+  - List(0, 1, 2, 3)
+  - an error
+  right: 0
+  why: '`::` makes a new list. The old one never changes.'
+  read:
+  - 1-the-collections-family.md
+  - The collections family
+- question: 'Fastest repeated “is this value present?” checks:'
+  options:
+  - Array
+  - Set
+  - List
+  - Vector
+  right: 1
+  why: A `List`, a `Vector` or an `Array` has to scan. A `Set` jumps to the right place.
+  read:
+  - 6-how-fast-are-collections.md
+  - How fast are collections?
+- question: '`List(1, 2, 3).map(_ * 2).filter(_ > 2)`'
+  options:
+  - List(4, 6)
+  - List(3)
+  - List(6)
+  - List(2, 4, 6)
+  right: 0
+  why: '`map` gives 2, 4, 6, and `filter` keeps 4 and 6.'
+  read:
+  - 3-functions-as-values.md
+  - Functions as values
+- question: '`List("a,b", "c").map(_.split(",").toList)`'
+  options:
+  - List(a,b, c)
+  - List(a, b, c)
+  - List(List(a, b), List(c))
+  - an error
+  right: 2
+  why: '`map` keeps one result for each element, so you get a list of lists. `flatMap` would give a, b, c.'
+  read:
+  - 3-functions-as-values.md
+  - Functions as values
+- question: '`List[Int]().reduce(_ + _)`'
+  options:
+  - doesn’t compile
+  - throws an exception
+  - '0'
+  - None
+  right: 1
+  why: It throws “empty.reduceLeft”. Use `foldLeft` with 0, or `reduceOption`.
+  read:
+  - 4-fold-reduce-and-groupby.md
+  - Fold, reduce and groupBy
+- question: '`List(3, 4).foldLeft(10)(_ - _)`'
+  options:
+  - '17'
+  - '3'
+  - −17
+  - −3
+  right: 1
+  why: 10 − 3 is 7, and 7 − 4 is 3.
+  read:
+  - 4-fold-reduce-and-groupby.md
+  - Fold, reduce and groupBy
+- question: Which is pure?
+  options:
+  - a random number
+  - '`x * x`'
+  - adds to an outside total
+  - prints and returns x
+  right: 1
+  why: It depends only on x. The others print, use chance, or change something outside.
+  read:
+  - 5-pure-functions-and-lazy-evaluation.md
+  - Pure functions and lazy evaluation
+- question: '`(1 to 1000000).view.map(_ * 2).take(3).toList` runs map on…'
+  options:
+  - 2,000,000 elements
+  - '0'
+  - 1,000,000
+  - '3'
+  right: 3
+  why: 'A view is lazy: it computes only the elements that `take` needs.'
+  read:
+  - 5-pure-functions-and-lazy-evaluation.md
+  - Pure functions and lazy evaluation
+6:
+- question: Which result type can carry your own error type?
+  options:
+  - Try
+  - Either
+  - Option
+  - Future
+  right: 1
+  why: '`Option` gives no reason, and `Try` always holds an exception. `Left` can hold any type you choose.'
+  read:
+  - 2-errors-as-values.md
+  - Errors as values
+- question: '`Right(5).map(_ + 1)` and `Left("bad").map((x: Int) => x + 1)`:'
+  options:
+  - 6 and an exception
+  - Right(6), Left(bad)
+  - Right(6), Right(1)
+  - Right(5), Left(bad)
+  right: 1
+  why: '`map` changes a `Right`, and leaves a `Left` as it is.'
+  read:
+  - 2-errors-as-values.md
+  - Errors as values
+- question: '`List[+A]` means:'
+  options:
+  - one type only
+  - List[Payment] usable as List[Event]
+  - the reverse
+  - mutable
+  right: 1
+  why: 'The plus sign means covariant: a list of payments can be used as a list of events.'
+  read:
+  - 1-advanced-patterns-and-generics.md
+  - Advanced patterns and generics
+- question: 'A for-comprehension over Options becomes:'
+  options:
+  - try/catch
+  - flatMap calls ending with map
+  - a match per line
+  - a while loop
+  right: 1
+  why: Each `<-` becomes a `flatMap`, and the last one a `map`.
+  read:
+  - 3-for-comprehensions-and-currying.md
+  - For-comprehensions and currying
+- question: '`def fee(rate: BigDecimal)(amount: BigDecimal)`. `fee(0.01)` is:'
+  options:
+  - a BigDecimal
+  - a compile error
+  - a function BigDecimal => BigDecimal
+  - '0.01'
+  right: 2
+  why: Only the first list of parameters is given, so the result is a function that waits for the amount.
+  read:
+  - 3-for-comprehensions-and-currying.md
+  - For-comprehensions and currying
+- question: '“could not find implicit value for parameter s: Show[Int]”:'
+  options:
+  - private method
+  - Int isn’t a type
+  - no Show[Int] instance in scope
+  - runtime error
+  right: 2
+  why: Define or import an instance. It is a compile error, so it never surprises you at run time.
+  read:
+  - 4-implicits-and-type-classes.md
+  - Implicits and type classes
+- question: 'Two 800 ms Futures started together, then combined:'
+  options:
+  - never ends
+  - ≈400 ms
+  - ≈800 ms
+  - ≈1,600 ms
+  right: 2
+  why: They wait at the same time, on two threads, so the waits overlap.
+  read:
+  - 5-futures-and-thread-safety.md
+  - Futures and thread safety
+- question: 'Safest way for parallel tasks to produce a total:'
+  options:
+  - public var
+  - shared var and +=
+  - Thread.sleep
+  - each returns its own result, combine at the end
+  right: 3
+  why: Nothing is shared, so nothing can be lost. Spark works the same way.
+  read:
+  - 5-futures-and-thread-safety.md
+  - Futures and thread safety
+7:
+- question: 'sbt setting vs task:'
+  options:
+  - settings can’t be scoped
+  - tasks only for tests
+  - setting computed once at load; task runs each time
+  - none
+  right: 2
+  why: '`scalaVersion` is a setting. `test` is a task: it does work each time you ask.'
+  read:
+  - 1-projects-sbt-and-dependencies.md
+  - Projects, sbt and dependencies
+- question: Why doesn’t core depend on Config or Logback?
+  options:
+  - too slow
+  - pure, testable, reusable logic
+  - sbt forbids it
+  - Scala can’t use Java libraries
+  right: 1
+  why: Without files, settings and logs, `core` is easy to test, and can be used in another program, such as a Spark job.
+  read:
+  - 1-projects-sbt-and-dependencies.md
+  - Projects, sbt and dependencies
+- question: '`input-file = ${?TXN_INPUT_FILE}`:'
+  options:
+  - read a file of that name
+  - override if the variable exists
+  - variable required
+  - delete the setting
+  right: 1
+  why: 'The question mark means: only if the variable exists. Otherwise the default stays.'
+  read:
+  - 2-settings-logs-and-errors.md
+  - Settings, logs and errors
+- question: 'A badly formatted CSV line is:'
+  options:
+  - an exception that stops the run
+  - 'a value: counted, WARN, reported'
+  - fixed by guessing
+  - silently skipped
+  right: 1
+  why: One bad line must not stop the run, and must not disappear either.
+  read:
+  - 2-settings-logs-and-errors.md
+  - Settings, logs and errors
+- question: 'Most likely to catch `>` vs `>=`:'
+  options:
+  - exactly at and just past the limit
+  - no data
+  - a performance test
+  - far below the limit
+  right: 0
+  why: 'The two operators differ in only one case: when the value is exactly the limit.'
+  read:
+  - 7-case-study-and-common-mistakes.md
+  - Case study and common mistakes
+- question: '`RecordingSink` is:'
+  options:
+  - a Mockito mock
+  - a file writer
+  - a logger
+  - a hand-written double that records writes
+  right: 3
+  why: It keeps in memory what would have been written, so the test can look at it.
+  read:
+  - 3-the-core-and-its-tests.md
+  - The core, and its tests
+- question: '`sbt app/assembly` produces:'
+  options:
+  - one JAR with our code and all libraries
+  - a Docker image
+  - a ZIP of sources
+  - only our classes
+  right: 0
+  why: That is why the file runs on any computer with Java.
+  read:
+  - 1-projects-sbt-and-dependencies.md
+  - Projects, sbt and dependencies
+- question: 'Before optimizing:'
+  options:
+  - remove tests
+  - measure with a profiler on realistic input
+  - rewrite in Java
+  - add threads
+  right: 1
+  why: Most guesses about slow code are wrong. Measuring shows where the time really goes.
+  read:
+  - 3-the-core-and-its-tests.md
+  - The core, and its tests
+8:
+- question: 'Reading 1 TB from one disk at 500 MB/s takes roughly:'
+  options:
+  - 3 s
+  - 33 minutes
+  - 3 days
+  - 33 hours
+  right: 1
+  why: 1,000,000 MB ÷ 500 MB per second = 2,000 seconds, which is about 33 minutes.
+  read:
+  - 6-results-and-file-formats.md
+  - Results, and file formats
+- question: In Spark, what runs tasks?
+  options:
+  - executors
+  - the cluster manager
+  - the NameNode
+  - the driver only
+  right: 0
+  why: The driver only plans and collects. The cluster manager hands out machines.
+  read:
+  - 4-from-hadoop-to-spark.md
+  - From Hadoop to Spark
+- question: 'Scaling out means:'
+  options:
+  - a bigger machine
+  - compression
+  - more threads on one core
+  - more machines
+  right: 3
+  why: A bigger machine is called scaling up.
+  read:
+  - 2-clusters-and-parallel-work.md
+  - Clusters and parallel work
+- question: '“Move the computation to the data” is:'
+  options:
+  - caching
+  - data locality
+  - replication
+  - shuffling
+  right: 1
+  why: The program is small and the data is large, so the program should travel.
+  read:
+  - 2-clusters-and-parallel-work.md
+  - Clusters and parallel work
+- question: 'A shuffle is expensive because:'
+  options:
+  - deletes data
+  - runs on the driver
+  - GPU
+  - data is written, sent over the network and deserialized
+  right: 3
+  why: 'Disk, network, and the conversion to bytes and back: all three are slow compared with memory.'
+  read:
+  - 3-the-network-and-surviving-failures.md
+  - The network, and surviving failures
+- question: 'Spark recovers a lost partition by:'
+  options:
+  - re-running its lineage elsewhere
+  - the driver’s memory
+  - it can’t
+  - a backup of every intermediate result
+  right: 0
+  why: Unchanged input and pure functions give the same result again, so a recipe is enough.
+  read:
+  - 3-the-network-and-surviving-failures.md
+  - The network, and surviving failures
+- question: 'HDFS stores each block by default:'
+  options:
+  - only on the NameNode
+  - on 3 DataNodes
+  - in memory only
+  - once
+  right: 1
+  why: If one machine fails, two copies are left, and HDFS makes a third again.
+  read:
+  - 4-from-hadoop-to-spark.md
+  - From Hadoop to Spark
+- question: 'Our 258 MB test was faster in plain Scala because:'
+  options:
+  - corrupt CSV
+  - Scala can’t use Spark
+  - Spark is always slower
+  - Spark’s fixed overheads dominate on small data and 2 busy cores
+  right: 3
+  why: With data this small, starting Spark and planning take longer than the work itself.
+  read:
+  - 2-clusters-and-parallel-work.md
+  - Clusters and parallel work
+9:
+- question: What runs your main method?
+  options:
+  - an executor
+  - the cluster manager
+  - the driver
+  - a worker
+  right: 2
+  why: The driver runs `main`, plans the work and gathers the results.
+  read:
+  - 2-driver-executors-and-sessions.md
+  - Driver, executors and sessions
+- question: Which is an action?
+  options:
+  - groupBy
+  - withColumn
+  - filter
+  - count
+  right: 3
+  why: '`count` needs a result now, so jobs run. The other three only add steps to the plan.'
+  read:
+  - 4-lazy-evaluation.md
+  - Lazy evaluation
+- question: A job reads 6 files, filters, then reduceByKey into 6 partitions.
+  options:
+  - 3 stages, 18 tasks
+  - 1 stage, 6 tasks
+  - 2 stages, 12 tasks
+  - 2 stages, 6 tasks
+  right: 2
+  why: 'One shuffle cuts the job into two stages, and each stage has 6 partitions: 6 + 6 tasks.'
+  read:
+  - 5-jobs-stages-and-tasks.md
+  - Jobs, stages and tasks
+- question: Which is a wide dependency?
+  options:
+  - map
+  - withColumn
+  - filter
+  - reduceByKey
+  right: 3
+  why: All values of one key must come together, from every partition.
+  read:
+  - 5-jobs-stages-and-tasks.md
+  - Jobs, stages and tasks
+- question: Why does reduceByKey usually shuffle far less than groupByKey?
+  options:
+  - it combines values inside each partition before the shuffle
+  - compression
+  - it runs on the driver
+  - it skips the shuffle
+  right: 0
+  why: Only one subtotal for each key and partition has to travel, instead of every value.
+  read:
+  - 5-jobs-stages-and-tasks.md
+  - Jobs, stages and tasks
+- question: An executor dies after writing shuffle files. Spark…
+  options:
+  - restarts the whole job
+  - 'nothing: shuffle files are replicated'
+  - fails the application
+  - recomputes only the lost map outputs from lineage, then retries
+  right: 3
+  why: The lineage tells Spark how to make exactly the lost outputs again.
+  read:
+  - 8-lineage-recovery-and-a-case-study.md
+  - Lineage, recovery and a case study
+- question: '2 task slots, a stage of 8 tasks × 2 s. About:'
+  options:
+  - 2 s
+  - 4 s
+  - 8 s
+  - 16 s
+  right: 2
+  why: Two tasks at a time make 4 waves of 2 seconds.
+  read:
+  - 7-scheduling-and-executors.md
+  - Scheduling and executors
+- question: Where can you see the UI of a finished application?
+  options:
+  - nowhere
+  - the driver log only
+  - the master UI
+  - the History Server, if event logging was on
+  right: 3
+  why: Spark writes down its events, and the History Server draws the UI from them.
+  read:
+  - 6-project-the-revenue-report.md
+  - 'Project: the revenue report'

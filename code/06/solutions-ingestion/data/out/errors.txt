@@ -1,0 +1,10 @@
+# 9 errors
+branch-leeds.csv: file could not be read (FileNotFoundException)
+branch-cardiff.csv:7: '2026-11-31' is not a valid date
+branch-cardiff.csv:13: expected 5 fields, found 6
+branch-bristol.csv:5: unknown type 'REFUND'
+branch-bristol.csv:16: '-60.00' is not a positive amount
+branch-swansea.csv:14: missing account
+branch-swansea.csv:18: £7500.00 is above the £5,000 limit
+branch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)
+branch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)

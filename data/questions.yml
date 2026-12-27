@@ -260,84 +260,255 @@
   - Shift+F5 — stop
   right: 2
   why: Into the function being called.
-05-012:
-- question: You’ll read elements by position many times from a 100,000-element sequence. Best choice?
+04-009:
+- question: '`class Account(val number: String, opening: BigDecimal)`. Which line compiles outside the class?'
   options:
-  - List
-  - Vector (or Array)
-  - Set
-  - a Range of strings
+  - '`acc.opening`'
+  - '`acc.number`'
+  - '`acc.number = "X"`'
+  - '`acc.opening = 5`'
   right: 1
-  why: A Vector, or an Array if you need raw speed. A List would walk along the chain from the start every time.
+  why: '`val` makes a parameter readable from outside. Without `val`, it is only used inside.'
+04-019:
+- question: A `List[Account]` holds a `CurrentAccount` and a `SavingsAccount`. When the loop calls `acc.withdraw(x)`, whose `canWithdraw` runs?
+  options:
+  - always the one of `Account`
+  - always the one of `CurrentAccount`
+  - the actual object’s own
+  - it doesn’t compile
+  right: 2
+  why: The variable’s type is `Account`, but at run time each object uses its own rule. That’s polymorphism.
+04-030:
+- question: Why can you write `Customer("C001", "Amara", "Cardiff")` without `new`?
+  options:
+  - Scala doesn’t use `new`
+  - The compiler calls `Customer.apply` in the companion object
+  - '`Customer` is a trait'
+  - '`new` is optional for all classes'
+  right: 1
+  why: Case classes get a companion with `apply` automatically. For your own classes you write it, as `Money` does.
+04-039:
+- question: '`case class Tx(id: String, amount: BigDecimal)`. What is `Tx("T1", 5) == Tx("T1", 5)`?'
+  options:
+  - 'false: two different objects'
+  - 'true: the same contents'
+  - a compile error
+  - true only if created with `new`
+  right: 1
+  why: Case classes compare their contents.
+04-050:
+- question: Why can the compiler warn about a missing case only when the trait is sealed?
+  options:
+  - sealed traits are faster
+  - all subtypes are in one file, so the compiler knows the full list
+  - sealed traits can’t have case classes
+  - it can warn for any trait
+  right: 1
+  why: If the trait weren’t sealed, someone could add a new subtype in any other file.
+04-079:
+- question: You write a new `Rule` class. What else must change for the ledger to use it?
+  options:
+  - the `Ledger` class
+  - every other `Rule`
+  - one line in the list of rules in `Main`
+  - the `Transaction` trait
+  right: 2
+  why: The ledger depends only on the trait `Rule`, so it never needs to know the new class.
+05-012:
+- question: You need to read elements by position, many times, from a sequence of 100,000 elements. What is the best choice?
+  options:
+  - '`List`'
+  - '`Vector`'
+  - '`Set`'
+  - a `Range` of strings
+  right: 1
+  why: A `List` has to walk through its chain of cells to reach a position. A `Vector`, or an `Array`, jumps there.
 05-021:
-- question: owners.get(“NW-9999”) on a Map without that key returns...
+- question: What does `owners.get("NW-9999")` return on a `Map` without that key?
   options:
   - 'null'
   - an exception
-  - None
-  - an empty string
+  - '`None`'
+  - an empty text
   right: 2
-  why: None. `get` always returns an Option. It’s owners of the key, without get, that throws an exception.
+  why: '`get` always returns an `Option`. It’s `owners("NW-9999")`, without `get`, that throws an exception.'
 05-028:
-- question: val buf = mutable.ListBuffer(1, 2). Which line compiles?
+- question: '`val buf = mutable.ListBuffer(1, 2)`. Which line compiles?'
   options:
-  - buf = mutable.ListBuffer(3)
-  - buf += 3
-  - val buf += 3
-  - 'none: val can’t change'
+  - '`buf = mutable.ListBuffer(3)`'
+  - '`buf += 3`'
+  - '`val buf += 3`'
+  - 'none of them: a `val` can’t change'
   right: 1
-  why: val fixes the name, not the contents.
+  why: '`val` means that the name can’t point elsewhere. But the buffer itself is mutable, so its contents can change.'
 05-033:
-- question: 'What is the type of (a: Int, b: Int) → a+b?'
+- question: 'What is the type of the lambda `(a: Int, b: Int) => a + b`?'
   options:
-  - Int
-  - (Int, Int) → Int
-  - Int → Int → Int
-  - Function
+  - '`Int`'
+  - '`(Int, Int) => Int`'
+  - '`Int => Int`'
+  - '`Unit`'
   right: 1
-  why: 'A function that takes two Ints and returns an Int, written: Int, Int in brackets, arrow, Int.'
+  why: It takes two `Int`s and returns an `Int`.
 05-041:
-- question: List(“a b”, “c”).flatWMap(_.split(“ ”)) gives...
+- question: '`List("a b", "c").flatMap(_.split(" "))`. What’s the result?'
   options:
-  - List(List(a, b), List(c))
-  - List(a, b, c)
-  - List(a b, c)
-  - '3'
+  - '`List(Array(a, b), Array(c))`'
+  - '`List(a, b, c)`'
+  - '`List("a b", "c")`'
+  - an error
   right: 1
-  why: 'a flat list: a, b, c. `map` would have given a list of two arrays.'
+  why: '`flatMap` flattens the pieces into one list. `map` would have given a list of two arrays.'
 05-048:
-- question: ps.groupBy(_.account) returns...
+- question: What does `ps.groupBy(_.account)` return?
   options:
-  - List[Payment]
-  - Map[String, List{Payment]]
-  - Map[String, BigDecimal]
-  - Set[String]
+  - A list of accounts
+  - A `Map` from each account number to the list of its payments
+  - The total for each account
+  - A sorted list of payments
   right: 1
-  why: A Map from each account number to the list of that account’s payments. To get totals, you’d then map over it, or use `groupMapReduce`.
+  why: To get totals, you’d then map over it, or use `groupMapReduce`.
 05-057:
-- question: Which function is pure?
+- question: Which of these functions is pure?
   options:
-  - def now() = System.currentTimeMillis()
-  - 'def log(s: String) = printin(s)'
-  - 'def fee(a: BigDecimal) = a * 0.01'
-  - def next() = { counter += 1; counter }
+  - '`def now() = java.time.LocalTime.now()`'
+  - '`def show(x: Int) = println(x)`'
+  - '`def fee(a: BigDecimal) = a * 0.01`'
+  - '`def add(x: Int) = { total += x }`'
   right: 2
-  why: Only parameters in, only a result out.
+  why: '`fee` depends only on its parameter and changes nothing. The others read the clock, print, or change a variable outside.'
 05-064:
 - question: You check 1 million transactions against a list of 5,000 blocked merchants. What should you do first?
   options:
   - sort the list
-  - convert the blocked list to a Set
-  - use reduce
-  - use a var
+  - turn the blocked list into a `Set`
+  - use `reduce`
+  - use a `var`
   right: 1
-  why: contains on a Set is nearly constant.
+  why: '`contains` on a `List` scans up to 5,000 names each time. On a `Set`, it jumps straight to the right place.'
 05-079:
-- question: Why does Parse.transaction return Option[Transaction] instead of throwing an exception?
+- question: Why does `Parse.transaction` return an `Option`, instead of throwing an exception?
   options:
   - exceptions are illegal in Scala
-  - so bad lines become values the pipeline can count and report
-  - Options are faster
+  - so that bad lines become values the pipeline can count and report
+  - '`Option`s are faster'
   - to avoid case classes
   right: 1
-  why: 'A None is an ordinary value: the pipeline can count bad lines, report them, and carry on with the good ones. An exception would stop the whole run at the first bad line. Chapter 6 goes further, with Either, which also says why a line was rejected.'
+  why: One bad line must not stop the other 38. As values, the failures can be counted, listed and explained.
+06-016:
+- question: You check a CSV line, and must report **why** it was rejected, as one of your own error types. Which result type is best?
+  options:
+  - '`Option[Tx]`'
+  - '`Try[Tx]`'
+  - '`Either[LineError, Tx]`'
+  - '`Tx`, and throw'
+  right: 2
+  why: '`Option` can’t say why. The reason in a `Try` is always an exception. And throwing stops at the first bad line.'
+06-028:
+- question: '`for { a <- Some(1); b <- (None: Option[Int]); c <- Some(3) } yield a + b + c`. What is the result?'
+  options:
+  - '`Some(4)`'
+  - '`None`'
+  - '`Some(1)`'
+  - an exception
+  right: 1
+  why: Any `None` stops the chain, and becomes the result.
+06-036:
+- question: In Spark, `import spark.implicits._` makes a `Dataset[Customer]` work. What does it bring in?
+  options:
+  - new methods on `Customer`
+  - implicit `Encoder` instances, a type class
+  - a Java library
+  - a mutable collection
+  right: 1
+  why: An `Encoder` tells Spark how to store a type. The import also brings a few extension methods, such as `toDS`.
+06-046:
+- question: Four `Future`s each do `counter += 1` on a shared `var`, a million times. What is the final value?
+  options:
+  - always exactly 4,000,000
+  - possibly less than 4,000,000
+  - always more
+  - a compile error
+  right: 1
+  why: Read, add and write can interleave, so updates get lost, and the number is different each time.
+06-069:
+- question: Why does `readFile` end with `recover`, which turns any exception into a `FileUnreadable` value?
+  options:
+  - to make it faster
+  - 'so that the `Future` never fails: every outcome is a value the program can report'
+  - because `Future`s can’t hold an `Either`
+  - to try the file again
+  right: 1
+  why: One bad file can’t stop the others, and `main` can count and explain every failure.
+07-014:
+- question: Which line adds a Scala library, with the Scala version added to its name?
+  options:
+  - '`"org" % "lib" % "1.0"`'
+  - '`"org" %% "lib" % "1.0"`'
+  - '`"org" % "lib" %% "1.0"`'
+  - '`"org" ++ "lib"`'
+  right: 1
+  why: With `%%`, sbt turns `lib` into `lib_2.13`, to match our Scala version.
+07-043:
+- question: Why does `Pipeline` take a `LineSource`, instead of reading files itself?
+  options:
+  - it’s faster
+  - so that tests can pass in a fake, and never touch the disk
+  - Scala can’t read files in classes
+  - to avoid logging
+  right: 1
+  why: What is passed in can be replaced. That is how missing files and full disks become easy to test.
+07-081:
+- question: On the CI server, which command should check the formatting, without changing any files?
+  options:
+  - '`scalafmtAll`'
+  - '`scalafmtCheckAll`'
+  - '`scalafixAll`'
+  - '`assembly`'
+  right: 1
+  why: Developers run `scalafmtAll` to fix the layout. CI only checks, and fails the build if something isn’t formatted.
+09-026:
+- question: In client mode, which process runs your `main` method?
+  options:
+  - an executor
+  - the driver, on the machine where `spark-submit` ran
+  - the master
+  - a worker
+  right: 1
+  why: The driver runs `main`. Executors only run tasks, and the master and the workers only manage resources.
+09-034:
+- question: '`spark.read.schema(s).csv("big").filter(…).withColumn(…)`: how many jobs run?'
+  options:
+  - '0'
+  - '1'
+  - '2'
+  - one for each file
+  right: 0
+  why: There is no action. And because the schema is given, even the reading is lazy.
+09-046:
+- question: Which of these creates a stage boundary?
+  options:
+  - '`.filter(col("qty") > 0)`'
+  - '`.withColumn("rev", …)`'
+  - '`.groupBy("store").agg(sum("rev"))`'
+  - '`.select("store", "rev")`'
+  right: 2
+  why: '`groupBy` needs all rows of a store together. That is a wide dependency, so Spark shuffles, and starts a new stage.'
+09-074:
+- question: 8 tasks of 2 seconds each run with `--total-executor-cores 4` and 1 core for each executor. About how long does it take?
+  options:
+  - 2 seconds
+  - 4 seconds
+  - 8 seconds
+  - 16 seconds
+  right: 1
+  why: 4 slots give 2 waves of 2 seconds, plus a little extra for starting.
+09-082:
+- question: The driver process crashes halfway through a job. What happens?
+  options:
+  - the lineage recreates the driver
+  - an executor becomes the driver
+  - the application fails, and must be started again
+  - the History Server takes over
+  right: 2
+  why: The driver holds the plan and the lineage. Without it, the application ends.

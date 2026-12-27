@@ -5,20 +5,38 @@ lesson: 2
 
 # Mutable and immutable
 
-## Functions are values
+## Can the name change? Can the collection change?
 
-The central idea of functional programming: a function is a value, just like a number or a string. You can store it in a val, pass it to another function, and return it from a function. Here’s a function stored in a val called `addVat`. Its type, on the left of the equals sign, is written with an arrow: `BigDecimal => BigDecimal`.
+{{code 05/collections-fp/src/main/scala/Mutability.scala 1-31}}
 
-Read it as: a function that takes a `BigDecimal` and gives back a `BigDecimal`. Its value, on the right, is a lambda: an anonymous function, a function with no name. `amount` arrow amount times 1.2. The parameter, an arrow, and the result. There are shorter ways to write lambdas. When the type can’t be worked out, write it on the parameter.
+Two separate questions are easy to mix up: can this name point to something else, and can this collection change? First: val with an immutable List. Neither can change. Adding makes a new list, with a new name. var with an immutable List: the list still can’t change, but the name can be moved to point at a new list. val with a mutable `ListBuffer`: the name always points to the same buffer, but the buffer’s contents can change, with `+=`.
 
-And when each parameter is used exactly once, you can replace it with an underscore: `_ * 2` means x arrow x times two. Underscore plus underscore means: a and b, arrow a plus b. And a higher order function is a function that takes a function as a parameter, or returns one. You’ll use them constantly: map, filter and fold are all higher order functions.
+When you’re done building, `toList` gives you an immutable list. And here’s why immutability is the default. A mutable map of today’s withdrawal limits, and a second name, `reportCopy`, which looks like a copy but is the same object. Someone blocks Ben’s card by setting his limit to zero. The immutable version: updated returns a new map, and the snapshot is untouched.
 
-{{code 05/collections-fp/src/main/scala/HigherOrder.scala 1-21}}
+{{output 05-023}}
 
-`add` VAT, a function value with its type written out. `double`, with the type on the parameter instead. `applyTwice` takes a function, f, whose type is `Int => Int`, and a number, and applies f twice. It’s a `HigherOrder` function because one of its parameters is a function. `feeAt` returns a function. Give it a rate, and it gives you back a fee calculator for that rate.
+Look at the report: it shows NW-2001 with a limit of zero. The report never changed it; someone else did, through another name. And the immutable snapshot still says 300 while the new version says zero.
 
-This is a powerful way to build configured functions. Calling `applyTwice` with double, with a lambda that adds ten, and with the underscore form, times three. And functions stored in a Map, by name. A map of operations is a simple way to choose behavior from data, for example from a configuration file.
+## Two names, one object
 
-`add` VAT of a hundred: 1.20. `applyTwice` with double, on five: double of double of five, 20. With plus ten: 25. With times three: 45. The student fee calculator gives two pounds ten on 4.20, the standard one four pounds 20. And the operations from the map: add gives ten, max gives seven.
+{{diagram 05-024}}
 
-{{ask 05-033}}
+Here’s what happened. `val reportCopy = todaysLimits` doesn’t copy the map: both names point at the same object in memory. So a change through one name is visible through the other. In a small program you can keep track. In a large one, with many functions and many threads running at once, a value changing behind your back is one of the hardest bugs to find.
+
+We’ll see a real, tragic example in this chapter’s case study. With immutable collections, the problem can’t happen. An update creates a new version, and anyone holding the old one keeps exactly what they had. And sharing is cheap, because, as with lists, the new version reuses most of the old one’s structure.
+
+## An immutable List refuses
+
+{{code 05/collections-fp/broken/UpdateList.scala.txt 1-8}}
+
+What if you try to change an element of an immutable List, the way we did with an array? The compiler says: “value update is not a member of List[Double]”. `amounts(1) = …` is Scala’s way of calling a method named `update`, and List simply doesn’t have one. The compiler even suggests: did you mean updated? `updated` is the immutable alternative: it returns a new list.
+
+{{output 05-026}}
+
+Immutability isn’t a convention you have to remember: the compiler enforces it.
+
+## When is mutable fine?
+
+So is mutable ever OK? Yes, in a small, controlled space. Data that’s passed around, shared or returned: immutable. Building a large collection inside one function: a mutable buffer is fine, as long as you return an immutable copy and the mutation never escapes. Data used by several threads at once: immutable, which is safe without any locking. And Spark: its datasets are immutable by design. Every transformation creates a new dataset; you’ll see why that matters for reliability at the end of this chapter.
+
+{{ask 05-028}}

@@ -179,9 +179,389 @@
   - c>s
   - c>t
   - c>u
+03-007:
+  alt: 'The overdraft rule as a flowchart. Start with the question: would the balance fall below minus 200? If yes, reject. If no, subtract the amount. Then ask: was the account in credit, and is it now below zero? If yes, subtract the fee of 15. If no, the transaction is done.'
+  box: 230
+  rows:
+  - - s|balance − amount < −200?||hot
+    - x|Reject||bad
+  - - 'a|Accept: subtract the amount'
+  - - q|In credit before, below zero now?||hot
+    - f|Subtract the £15 fee
+  - - e|Done||good
+  edges:
+  - s>x:yes
+  - s>a:no
+  - a>q
+  - q>f:yes
+  - q>e:no
+  - f>e
 03-081:
   chain:
   - Old, unused code|not used for years, still in the program
   - A reused flag|a setting that used to switch the old code on
   - 7 of 8 servers updated|one still ran the old version
   - Old logic woke up|no alert stopped it quickly
+04-004:
+  alt: 'The class BankAccount is a blueprint. It has an owner, a number and a balance, and the methods deposit and withdraw. Two objects are built from it: the account NW-1001 of Amara with £350, and the account NW-2001 of Ben with £40.'
+  rows:
+  - - c|class BankAccount|owner, number, balance; deposit, withdraw|hot
+  - - a|an object|Amara, NW-1001, £350.00
+    - b|an object|Ben, NW-2001, £40.00
+  edges:
+  - c>a:new
+  - c>b:new
+04-014:
+  alt: The abstract class Account has a number, a balance and the method withdraw. Two classes extend it. CurrentAccount may go overdrawn, up to a limit. SavingsAccount may never be overdrawn, and earns interest.
+  rows:
+  - - a|Account (abstract)|number, balance, withdraw|hot
+  - - c|CurrentAccount|may go overdrawn, up to a limit
+    - s|SavingsAccount|never overdrawn, earns interest
+  edges:
+  - c>a:is an
+  - s>a:is an
+04-023:
+  alt: A call to feeFor starts at the rightmost trait, Logged, which prints the fee. It goes one step down to Capped, at most £5.00, then to Minimum, at least £0.50, and then to BasicCharge, 2% of the amount. The results come back up the same way.
+  box: 420
+  vgap: 26
+  rows:
+  - - l|Logged|prints the fee|hot
+  - - c|Capped|at most £5.00
+  - - m|Minimum|at least £0.50
+  - - b|BasicCharge|2% of the amount
+  edges:
+  - l>c:super.feeFor
+  - c>m:super.feeFor
+  - m>b:super.feeFor
+04-035:
+  alt: The variables p1 and p2 each point at their own object in memory. Both objects contain the same card number, 4000-0001. p1 eq p2 is false, because they are two different objects.
+  rows:
+  - - a|val p1|new PlainCard(4000-0001)
+    - o|an object in memory|number = 4000-0001
+  - - b|val p2|new PlainCard(4000-0001)
+    - q|another object in memory|number = 4000-0001
+  edges:
+  - a>o
+  - b>q
+04-055:
+  alt: Three CSV files with customers, accounts and transactions are read by Main.scala and turned into the types of Model.scala, which are case classes and sealed traits. Rules.scala has the trait Rule and one class for each rule. Ledger.scala holds the private balances, processes each transaction and uses the rules to check it. Main.scala loads, processes and reports.
+  rows:
+  - - f|CSV files|customers, accounts, transactions
+    - x|Main.scala|load, process, report|hot
+  - - m|Model.scala|case classes, sealed traits
+    - l|Ledger.scala|private balances, process(tx)
+    - r|Rules.scala|trait Rule, one class per rule
+  edges:
+  - f>x:read
+  - x>m:creates
+  - x>l:uses
+  - l>r:asks
+04-081:
+  chain:
+  - Ground software|wrote the values in pound-force seconds
+  - 'A file of numbers|no unit attached: just 12.3, 4.5…'
+  - 'Navigation software|read them as newton-seconds: the path was slowly wrong'
+05-003:
+  alt: 'Iterable is anything you can loop over. It has three families. Seq keeps elements in order, so each has a position. Set has no duplicates, and answers: is it in here? Map looks up a value by its key. Three kinds of Seq are List, linked and cheap at the front; Vector, fast by position; and Range, numbers that are computed, such as 1 to 10. Array is Java’s fixed-size array. It is used like a Seq,
+    but it can change.'
+  rows:
+  - - i|Iterable|anything you can loop over|hot
+  - - q|Seq|in order, by position
+    - 's|Set|no duplicates: is it in here?'
+    - m|Map|look up by key
+  - - l|List|linked, cheap at the front
+    - v|Vector|fast by position
+    - r|Range|1 to 10, computed
+  edges:
+  - i>q
+  - i>s
+  - i>m
+  - q>l
+  - q>v
+  - q>r
+05-006:
+  alt: 'The list accounts is a chain of cells: NW-1001 points to NW-1002, which points to NW-2001, which points to Nil, the empty list. The list more has one new cell, NW-3001, that points to the first cell of accounts. Nothing is copied.'
+  width: 820
+  box: 130
+  gap: 30
+  rows:
+  - - m|NW-3001|the new cell|hot
+    - a|NW-1001
+    - b|NW-1002
+    - c|NW-2001
+    - n|Nil|the empty list|soft
+  edges:
+  - m>a
+  - a>b
+  - b>c
+  - c>n
+05-024:
+  alt: The names todaysLimits and reportCopy both point at the same map in memory. When NW-2001 is set to 0 through the first name, the second name shows the change as well.
+  rows:
+  - - a|todaysLimits|a name
+    - m|one mutable Map in memory|NW-1001 → 500, NW-2001 → 0|bad
+    - b|reportCopy|another name
+  edges:
+  - a>m
+  - b>m
+05-049:
+  chain:
+  - “  eating out ”|raw text
+  - trim|spaces at the ends go
+  - upper|capital letters
+  - noSpaces|spaces become _
+  - “EATING_OUT”|clean
+05-065:
+  chain:
+  - Read|lines of text (side effect)
+  - Parse|text → Option[Transaction] (pure)
+  - Analyze|groupBy, fold, scanLeft (pure)
+  - Print|the report (side effect)
+06-030:
+  alt: 'The trait Show[A] has one method, show, which turns an A into text. There are three instances: Show[BigDecimal] gives £1,234,567.50; Show[LocalDate] gives 2026/11/28; Show[List[A]] gives [£10.00, £2,500.75] and uses the instance for its elements.'
+  rows:
+  - - 't|trait Show[A]|def show(a: A): String|hot'
+  - - b|Show[BigDecimal]|£1,234,567.50
+    - d|Show[LocalDate]|2026/11/28
+    - l|Show[List[A]]|[£10.00, £2,500.75]
+  edges:
+  - t>b
+  - t>d
+  - t>l
+06-050:
+  alt: 'The file manifest.txt lists which files to load. The Reader loads each file in its own Future, and turns a failure into a value. Validate turns each line into an Either: an IngestError or a transaction. removeDuplicates is a fold across all files. Report and Main describe the errors, write two output files, and set the exit code.'
+  rows:
+  - - m|manifest.txt|which files to load
+    - r|Reader|one Future per file; a failure becomes a value|hot
+    - 'v|Validate|each line: Either[IngestError, Tx]'
+  - - o|Report and Main|errors in words, output files, exit code
+    - d|removeDuplicates|a fold across all files
+  edges:
+  - m>r
+  - r>v
+  - v>d
+  - d>o
+06-071:
+  chain:
+  - Reused code|from Ariane 4, with a function that had no purpose after lift-off
+  - A conversion overflowed|the value was too large for 16 bits
+  - Not protected|4 of 7 such variables were; this one was not
+  - Shut down on any exception|both units ran the same code, so both failed
+07-004:
+  alt: The project has two modules. app holds configuration, files, logging and Main, and its tests use fakes. app depends on core. core holds the pure business logic and its tests. Around them are build.sbt and project/ for the build, data/input/ for sample data, scripts/ and .github/ for automatic checks, and README and docs/.
+  rows:
+  - - a|app/|settings, files, logging, Main; tests with fakes|soft
+    - c|core/|pure business logic and its tests|hot
+  - - b|build.sbt, project/|modules, dependencies, plugins
+    - s|scripts/, .github/|automatic checks
+  - - d|data/input/|sample input (synthetic)
+    - r|README, docs/|how to build, run and review
+  edges:
+  - a>c:depends on
+07-030:
+  chain:
+  - A line of text|T0057,2026-11-14,NW-1001,PAYMENT,GAMBLING,49.99
+  - Parser|Right(Transaction(… GAMBLING, 49.99))
+  - Processor|account, id, date and limit are fine|soft
+  - Blocked category|Left(BlockedCategory(GAMBLING))|bad
+  - Outcome|Rejection(T0057, …)
+  - Reports|a line in rejections.csv, and a DEBUG message
+07-031:
+  alt: The testing pyramid. At the bottom are many unit tests, which each check one function in milliseconds. In the middle are some integration tests, which check that the parts work together. At the top are a few end-to-end tests of the whole system.
+  width: 460
+  rows:
+  - - e|A few end-to-end tests|the whole system; slow
+  - - i|Some integration tests|do the parts work together?
+  - - u|Many unit tests|one function each; milliseconds|hot
+07-075:
+  chain:
+  - Branch|git switch -c feature/x
+  - Commit|small, well described changes
+  - Push|git push -u origin feature/x
+  - Pull request|describe what and why; the checks run
+  - Review|comments, changes, approval
+  - Merge|into main; delete the branch
+07-083:
+  chain:
+  - A new rule|with a regular expression that could take enormous time
+  - The tests passed|they checked what it matched, not how much CPU it used
+  - Released everywhere at once|rules skipped the staged rollout
+  - Slow recovery|internal tools depended on the same systems
+08-008:
+  alt: One driver plans the work and collects the results. Below it are four nodes, which are ordinary computers. On each node runs an executor, with its own cores and memory, which runs tasks. A cluster manager, such as YARN, Kubernetes or Spark's own, hands out the machines. Everything is connected by the network.
+  rows:
+  - - d|Driver|plans the work, collects the results|hot
+    - m|Cluster manager|hands out the machines|soft
+  - - 'a|Node 1|executor: cores + memory'
+    - 'b|Node 2|executor: cores + memory'
+    - 'c|Node 3|executor: cores + memory'
+    - 'e|Node 4|executor: cores + memory'
+  edges:
+  - d>a:tasks
+  - d>b
+  - d>c
+  - d>e
+08-013:
+  alt: A dataset of 6 million transactions is one logical table. It is stored as eight partitions of 750,000 rows each. Executor 1 and executor 2 each run one task per partition at a time, until all partitions are done.
+  rows:
+  - - t|6,000,000 transactions|one logical dataset|hot
+  - - p1|Partitions 0 to 3|750,000 rows each
+    - p2|Partitions 4 to 7|750,000 rows each
+  - - e1|Executor 1|one task per partition
+    - e2|Executor 2|one task per partition
+  edges:
+  - t>p1
+  - t>p2
+  - p1>e1
+  - p2>e2
+08-018:
+  alt: 'Block 7 of a dataset is on node A. Good: the task for block 7 runs on node A, and only the small program travels. Bad: the task runs on node B, and the large block must first be copied over the network.'
+  rows:
+  - - b|Node A|holds block 7|hot
+    - '-'
+    - c|Node B|does not hold block 7
+  - - 't|Task on node A|the program travels: kilobytes|good'
+    - '-'
+    - 'u|Task on node B|the block travels: megabytes or more|bad'
+  edges:
+  - b>t
+  - b>u:copy the block
+08-021:
+  chain:
+  - Read|partition 2 of the file
+  - map|keep two columns
+  - filter|only November
+  - Partition 2|lost with its executor!|bad
+  - Run the recipe again|on another executor|good
+08-026:
+  alt: A file of 400 MB is split into blocks 1 to 4. Each block is stored on three of four DataNodes. DataNode 1 holds blocks 1, 2 and 3. DataNode 2 holds 1, 2 and 4. DataNode 3 holds 1, 3 and 4. DataNode 4 holds 2, 3 and 4. The NameNode knows which block is where.
+  rows:
+  - - f|transactions.csv|400 MB = blocks 1, 2, 3, 4|hot
+    - n|NameNode|knows which block is where|soft
+  - - a|DataNode 1|blocks 1, 2, 3
+    - b|DataNode 2|blocks 1, 2, 4
+    - c|DataNode 3|blocks 1, 3, 4
+    - d|DataNode 4|blocks 2, 3, 4
+  edges:
+  - f>a
+  - f>b
+  - f>c
+  - f>d
+08-027:
+  chain:
+  - Input|lines of a file
+  - Map|(category, amount) pairs
+  - Shuffle|bring equal keys together|hot
+  - Reduce|one sum per category
+  - Output|written to disk
+08-028:
+  alt: The ResourceManager schedules the whole cluster. Each machine has a NodeManager with containers. On machine 1 are the Spark driver and an executor. On machine 2 is an executor. On machine 3 are an executor and a container of another application.
+  rows:
+  - - r|ResourceManager|schedules the whole cluster|hot
+  - - 'a|NodeManager 1|container: Spark driver; container: executor'
+    - 'b|NodeManager 2|container: executor'
+    - 'c|NodeManager 3|container: executor; container: another application'
+  edges:
+  - r>a
+  - r>b
+  - r>c
+08-044:
+  alt: Does the data fit on one machine, and does the job finish in time? If yes, use plain Scala. If no, use Spark.
+  rows:
+  - - q|Does it fit on one machine, and finish in time?||hot
+  - - y|Plain Scala|no fixed cost, but the time grows with the data
+    - n|Spark|some seconds of fixed cost, then the work is divided
+  edges:
+  - q>y:yes
+  - q>n:no
+09-003:
+  chain:
+  - Your Scala code|transformations and an action
+  - A plan|a graph of steps (DAG)
+  - Jobs and stages|cut at every shuffle|hot
+  - Tasks|one for each partition
+  - Executors|run the tasks, send back results
+09-012:
+  alt: 'The driver holds your main method, the SparkSession and two schedulers. Step 1: it asks the cluster manager for executors. Step 2: the cluster manager starts an executor on each worker machine. Step 3: the driver sends tasks directly to the executors. Step 4: results and status come back to the driver.'
+  rows:
+  - - d|Driver|main method, SparkSession, schedulers|hot
+    - m|Cluster manager|standalone, YARN or Kubernetes|soft
+  - - 'a|Executor 0|on worker machine 1: task slots, cache, shuffle files'
+    - 'b|Executor 1|on worker machine 2: task slots, cache, shuffle files'
+  edges:
+  - d>m:1. ask for executors
+  - m>b:2. start
+  - d<>a:3. tasks, 4. results
+09-036:
+  alt: Stage 0 has the steps textFile, filter, map and filter, with 6 partitions and so 6 tasks. Then comes a shuffle. Stage 1 has the steps reduceByKey and collect, with 6 partitions and so 6 tasks.
+  chain:
+  - 'Stage 0|textFile, filter, map, filter: 6 partitions, 6 tasks'
+  - Shuffle|bring equal keys together|hot
+  - 'Stage 1|reduceByKey, collect: 6 partitions, 6 tasks'
+09-041:
+  alt: 'Narrow: input partitions 0, 1 and 2 each go to exactly one output partition. Examples are map, filter, withColumn, select and union. Wide: input partitions 0, 1 and 2 each send data to every key group. Examples are groupBy, reduceByKey, join, distinct, orderBy and repartition.'
+  rows:
+  - - a0|partition 0||good
+    - a1|partition 1||good
+    - '-'
+    - b0|partition 0||hot
+    - b1|partition 1||hot
+  - - c0|partition 0||good
+    - c1|partition 1||good
+    - '-'
+    - d0|key group 0||hot
+    - d1|key group 1||hot
+  - - n|Narrow|map, filter, select, withColumn, union
+    - '-'
+    - w|Wide|groupBy, join, distinct, orderBy, repartition
+  edges:
+  - a0>c0
+  - a1>c1
+  - b0>d0
+  - b0>d1
+  - b1>d0
+  - b1>d1
+09-044:
+  alt: Each map task sorts its output by target partition and saves it on the local disk of its executor. Each reduce task then fetches its block from every map output, over the network. The MapOutputTracker in the driver knows where every block is.
+  rows:
+  - - m0|Map task 0|writes one sorted file to the local disk
+    - m1|Map task 1|writes one sorted file to the local disk
+    - 't|MapOutputTracker|in the driver: knows where every block is|soft'
+  - - r0|Reduce task 0|its block from every file|hot
+    - r1|Reduce task 1|its block from every file|hot
+    - r2|Reduce task 2|its block from every file|hot
+  edges:
+  - m0>r0
+  - m0>r1
+  - m0>r2
+  - m1>r0
+  - m1>r1
+  - m1>r2
+09-065:
+  alt: The DAGScheduler turns a job into stages and submits a stage when the stages before it are done. It hands a set of tasks to the TaskScheduler, which gives waiting tasks to free slots on executor 1 and executor 2.
+  rows:
+  - - d|DAGScheduler|jobs into stages; waits until earlier stages are done
+    - t|TaskScheduler|gives waiting tasks to free slots|hot
+  - - a|Executor 1|1 slot
+    - b|Executor 2|1 slot
+  edges:
+  - d>t:one task per partition
+  - t>a
+  - t>b
+09-078:
+  alt: Four map outputs are on the disks of two executors. Executor 1 crashes, and map outputs 1 and 3 are gone. A reduce task gets FetchFailed. Spark looks up the lineage and runs the map stage again, for partitions 1 and 3 only.
+  rows:
+  - - m0|map output 0|on executor 0|good
+    - 'm1|map output 1|on executor 1: lost|bad'
+    - m2|map output 2|on executor 0|good
+    - 'm3|map output 3|on executor 1: lost|bad'
+  - - '-'
+    - f|FetchFailed|a reduce task can’t get its block|hot
+    - '-'
+  - - r|Run the map stage again|only for partitions 1 and 3|good
+    - s|Run the reduce task again|only the unfinished one|good
+  edges:
+  - m1>f
+  - m3>f
+  - f>r
+  - r>s

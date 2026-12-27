@@ -1,74 +1,4 @@
 {
- "05-005": {
-  "cmd": "sbt \"runMain Arrays\"",
-  "text": "length 4, first 72.4, last 1240.0\nafter amounts(1) = 350.0: 72.4, 350.0, 49.99, 1240.0\nprinted directly: [D@6ad5c04e\nnew Array[Int](3): [0, 0, 0]\namounts(4): Index 4 out of bounds for length 4"
- },
- "05-008": {
-  "cmd": "sbt \"runMain Lists\"",
-  "text": "head NW-1001, tail List(NW-1002, NW-2001), size 3\nmore = List(NW-3001, NW-1001, NW-1002, NW-2001)\naccounts is unchanged: List(NW-1001, NW-1002, NW-2001)\nappended = List(NW-1001, NW-1002, NW-2001, NW-4001)\ncontains NW-1002? true; index of NW-2001: 2\nreverse List(NW-2001, NW-1002, NW-1001); sorted List(1, 3, 5, 9); take 2 List(NW-1001, NW-1002); drop 1 List(NW-1002, NW-2001)\nList() is Nil? true; Nil.isEmpty true"
- },
- "05-010": {
-  "cmd": "sbt \"runMain Sequences\"",
-  "text": "Vector1: first 10, size 3\nInclusive: first 1, size 5\ndays(3) = THU; updated: Vector(Mon, TUE, WED, THU, FRI); original: Vector(MON, TUE, WED, THU, FRI)\nSeq(1, 2, 3) is a $colon$colon"
- },
- "05-014": {
-  "cmd": "sbt \"runMain Sets\"",
-  "text": "list 6 items, set 4: Set(RENT, GROCERIES, TRAVEL, UTILITIES)\nblocked contains CRYPTO? true; blocked(\"RENT\") false\nunion Set(RENT, GROCERIES, UTILITIES, TRAVEL)\nintersect Set(GROCERIES)\ndiff Set(RENT, UTILITIES)\nadd Set(GAMBLING, CRYPTO, LOTTERY); blocked is still Set(GAMBLING, CRYPTO)"
- },
- "05-016": {
-  "cmd": "sbt \"runMain Maps\"",
-  "text": "owners(\"NW-1001\") = Amara Okafor\nget NW-2001: Some(Ben Hughes); get NW-9999: None\ngetOrElse: unknown\nupdated 3 entries: List(NW-1001, NW-2001, NW-4001)\nowners still has 3\n  NW-1001  Amara Okafor\n  NW-2001  Ben Hughes\n  NW-3001  Chloe Martin\nowners(\"NW-9999\"): key not found: NW-9999"
- },
- "05-018": {
-  "cmd": "sbt \"runMain Tuples\"",
-  "text": "tx = (2026-11-03,NW-1001,300.00); date 2026-11-03; amount 300.00\nNW-1001 on 2026-11-03: £300.00\nsmallest £49.99, largest £1240.00\npair = (NW-1001,Amara); swapped (Amara,NW-1001)\nzip: List((Amara,-135), (Ben,-75), (Chloe,2800))"
- },
- "05-023": {
-  "cmd": "sbt \"runMain Mutability\"",
-  "text": "immutable: fixed List(1, 2, 3), bigger List(1, 2, 3, 4)\nvar:       growing List(1, 2, 3, 4)\nmutable:   buffer ListBuffer(1, 2, 3, 4) -> toList List(1, 2, 3, 4)\nreport shows NW-2001 limit 0   <- changed behind the report's back\nimmutable snapshot still 300; new version 0"
- },
- "05-026": {
-  "cmd": "sbt compile",
-  "text": "[error] collections-fp/src/main/scala/UpdateList.scala:5:5: value update is not a member of List[Double]\n[error] did you mean updated?\n[error]     amounts(1) = 350.00\n[error]     ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 7 s, completed Nov 28, 2026, 5:59:15 AM",
-  "bad": 1
- },
- "05-038": {
-  "cmd": "sbt \"runMain MapFilter\"",
-  "text": "map:     List(1240.00, 420.00, 72.40, 2400.00, 30.00)\nmap:     List(1488.000, 504.000, 86.880, 2880.000, 36.000)\nfilter:  List(NW-2001, NW-3001)\nfilterNot: List(72.40, 30.00)\nmap:     List(List(NW-1001, NW-1002), List(NW-2001), List(NW-3001, NW-3002, NW-3003))\nflatMap: List(NW-1001, NW-1002, NW-2001, NW-3001, NW-3002, NW-3003)\nflatMap with Option: List(12.5, 7.0)\nforeach: RENT TRAVEL GROCERIES TRAVEL GROCERIES \nchained: groceries total £102.40"
- },
- "05-040": {
-  "cmd": "sbt compile",
-  "text": "[error] collections-fp/src/main/scala/WrongType.scala:6:46: type mismatch;\n[error]  found   : BigDecimal\n[error]  required: String\n[error]     val amounts: List[String] = spends.map(_.amount)\n[error]                                              ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 8 s, completed Nov 28, 2026, 5:59:51 AM",
-  "bad": 1
- },
- "05-044": {
-  "cmd": "sbt \"runMain FoldReduce\"",
-  "text": "foldLeft total: 237.60\nopening 250.00 -> closing 487.60\nreduce max: 1850.00\nrunning balances (scanLeft): List(250.00, 2100.00, 1800.00, 560.00, 487.60)\nfold into text: 1850.00 | -300.00 | -1240.00 | -72.40\nbuilt-ins: sum 237.60, max 1850.00, min -1240.00, count<0 3\nfoldLeft on empty: 0\nreduce on empty: empty.reduceLeft\nreduceOption on empty: None"
- },
- "05-051": {
-  "cmd": "sbt \"runMain Compose\"",
-  "text": "[  rent ] -> RENT / RENT\n[Eating out] -> EATING_OUT / EATING_OUT\n[groceries] -> GROCERIES / GROCERIES\n[ 72.40] -> Some(72.4)\n[-5] -> None\n[abc] -> None"
- },
- "05-054": {
-  "cmd": "sbt \"runMain Purity\"",
-  "text": "pure:   4.00 4.00  (a = 4.00, a + a = 8.00)\nimpure: 4.00 then 5.00 for the SAME call; callCount = 2\nreplace call by value: 8.00 == 8.00 -> true\nimpure version: equal results true, but callCount is now 5, not the same as before"
- },
- "05-056": {
-  "cmd": "sbt \"runMain Lazy\"",
-  "text": "1. val vs lazy val\n    computing val\n  defined both; now using later twice:\n    computing lazy val\n  later = 42, again 42\n2. strict List vs view\n    map 1\n    map 2\n    map 3\n    map 4\n    map 5\n  strict result List(10, 20)\n    map 1\n    map 2\n  view result List(10, 20)\n3. LazyList: an infinite sequence, computed on demand\n  first 4 balances: List(1000.00, 1004.00, 1008.02, 1012.05)\n  first month above £1,040: 10"
- },
- "05-059": {
-  "cmd": "sbt \"runMain Styles\"",
-  "text": "imperative: (20.3000,3)\nfunctional: (20.3000,3)"
- },
- "05-062": {
-  "cmd": "sbt \"runMain Performance\"",
-  "text": "  prepend 50000 to a List (::)                     17.77 ms\n  append 50000 to a List (:+)                   13690.20 ms\n  append 50000 to a Vector (:+)                    28.20 ms\n  10,000 lookups by position: List               1966.84 ms\n  10,000 lookups by position: Vector                2.96 ms\n  10,000 contains: List                          2538.41 ms\n  10,000 contains: Set                              3.91 ms\nround 2\n  prepend 50000 to a List (::)                      2.37 ms\n  append 50000 to a List (:+)                   13283.67 ms\n  append 50000 to a Vector (:+)                     1.54 ms\n  10,000 lookups by position: List               1482.02 ms\n  10,000 lookups by position: Vector                0.07 ms\n  10,000 contains: List                          2043.59 ms\n  10,000 contains: Set                              0.79 ms"
- },
- "05-073": {
-  "cmd": "sbt run   (continued)",
-  "text": "Largest 5 payments\n  T005 2026-09-05 NW-3001 RENT          £  1,650.00\n  T016 2026-10-05 NW-3001 RENT          £  1,650.00\n  T030 2026-11-05 NW-3001 RENT          £  1,650.00\n  T003 2026-09-02 NW-1001 RENT          £  1,240.00\n  T014 2026-10-02 NW-1001 RENT          £  1,240.00\n\nMost frequent merchants\n  Harbour Lettings   6 payments £  8,670.00\n  StreamFlix         3 payments £    555.20\n  ATM                3 payments £    400.00\n\nAccounts\n  NW-1001 Amara Okafor  opening £    250.00  closing £  1,517.50  (12 transactions)\n  NW-2001 Ben Hughes    opening £     40.00  closing £    547.85  (7 transactions)\n  NW-3001 Chloe Martin  opening £  5,200.00  closing £ 11,042.48  (14 transactions)\n\nRunning balance: NW-2001 Ben Hughes\n  2026-09-03 LOAN          £    320.00 £    360.00\n  2026-09-14 CASH          £   -100.00 £    260.00\n  2026-10-03 LOAN          £    320.00 £    580.00\n  2026-10-16 SUBSCRIPTIONS £    -90.73 £    489.27\n  2026-10-18 EATING_OUT    £    -61.42 £    427.85\n  2026-10-19 CASH          £   -200.00 £    227.85\n  2026-11-03 LOAN          £    320.00 £    547.85"
- },
  "01-022": {
   "cmd": "ls -l data/landing; wc -l data/landing/*.csv | tail -n 1; du -sh data/landing",
   "text": "total 51336\n-rw-r--r-- 1 root root 7316243 Nov 23 23:56 sales_2026-11-09.csv\n-rw-r--r-- 1 root root 7736196 Nov 23 23:56 sales_2026-11-10.csv\n-rw-r--r-- 1 root root 7058465 Nov 23 23:56 sales_2026-11-11.csv\n-rw-r--r-- 1 root root 7943082 Nov 23 23:57 sales_2026-11-12.csv\n-rw-r--r-- 1 root root 7705330 Nov 23 23:57 sales_2026-11-13.csv\n-rw-r--r-- 1 root root 7764546 Nov 23 23:57 sales_2026-11-14.csv\n-rw-r--r-- 1 root root 7024943 Nov 23 23:57 sales_2026-11-15.csv\n  1050023 total\n51M\tdata/landing"
@@ -348,8 +278,8 @@
   "text": "month  1  interest  10.00  payment  100.00  balance   910.00\nmonth  2  interest   9.10  payment  100.00  balance   819.10\nmonth  3  interest   8.19  payment  100.00  balance   727.29\nmonth  4  interest   7.27  payment  100.00  balance   634.56\nmonth  5  interest   6.35  payment  100.00  balance   540.91\nmonth  6  interest   5.41  payment  100.00  balance   446.32\nmonth  7  interest   4.46  payment  100.00  balance   350.78\nmonth  8  interest   3.51  payment  100.00  balance   254.29\nmonth  9  interest   2.54  payment  100.00  balance   156.83\nmonth 10  interest   1.57  payment  100.00  balance    58.40\nmonth 11  interest   0.58  payment   58.98  balance     0.00\nPaid off in 11 months; total interest £58.98"
  },
  "03-075": {
-  "cmd": "sbt run",
-  "text": "date        type          amount  result                                               balance\n------------------------------------------------------------------------------------------------\n2026-11-02  DEPOSIT      1850.00  accepted                                             2100.00\n2026-11-02  PAYMENT        72.40  accepted                                             2027.60\n2026-11-03  WITHDRAWAL    300.00  accepted                                             1727.60\n2026-11-03  WITHDRAWAL    350.00  REJECTED: over the daily withdrawal limit (600.00)   1727.60\n2026-11-04  PAYMENT        49.99  REJECTED: category GAMBLING is blocked               1727.60\n2026-11-05  PAYMENT       -20.00  REJECTED: amount must be positive                    1727.60\n2026-11-06  PAYMENT      1240.00  accepted                                              487.60\n2026-11-07  WITHDRAWAL    650.00  REJECTED: single withdrawal above 500.00              487.60\n2026-11-08  PAYMENT       610.00  accepted + fee 15.00                                 -137.40\n2026-11-09  TRANSFER       25.00  REJECTED: unknown transaction type TRANSFER          -137.40\n2026-11-10  PAYMENT       180.00  REJECTED: over the overdraft limit (200.00)          -137.40\n2026-11-12  DEPOSIT      7500.00  accepted (flagged for review)                        7362.60\n2026-11-12  PAYMENT          abc  REJECTED: amount is not a number                     7362.60\n------------------------------------------------------------------------------------------------\naccepted: 6   rejected: 7   fees charged: 15.00   closing balance: 7362.60"
+  "cmd": "",
+  "text": "Rules in force:\n  opening.balance          250.00\n  overdraft.limit          200.00\n  overdraft.fee            15.00\n  max.single.withdrawal    500.00\n  daily.withdrawal.limit   600.00\n  blocked.categories       GAMBLING,CRYPTO\n  large.deposit.review     5000.00\n  max.payment              1000.00\n\ndate        type          amount  result                                               balance\n------------------------------------------------------------------------------------------------\n2026-11-02  DEPOSIT      1850.00  accepted                                             2100.00\n2026-11-02  PAYMENT        72.40  accepted                                             2027.60\n2026-11-03  WITHDRAWAL    300.00  accepted                                             1727.60\n2026-11-03  WITHDRAWAL    350.00  REJECTED: over the daily withdrawal limit (600.00)   1727.60\n2026-11-04  PAYMENT        49.99  REJECTED: category GAMBLING is blocked               1727.60\n2026-11-05  PAYMENT       -20.00  REJECTED: amount must be positive                    1727.60\n2026-11-06  PAYMENT      1240.00  REJECTED: payment above 1000.00                      1727.60\n2026-11-07  WITHDRAWAL    650.00  REJECTED: single withdrawal above 500.00             1727.60\n2026-11-08  PAYMENT       610.00  accepted                                             1117.60\n2026-11-09  TRANSFER       25.00  REJECTED: unknown transaction type TRANSFER          1117.60\n2026-11-10  PAYMENT       180.00  accepted                                              937.60\n2026-11-12  DEPOSIT      7500.00  accepted (flagged for review)                        8437.60\n2026-11-12  PAYMENT          abc  REJECTED: amount is not a number                     8437.60\n------------------------------------------------------------------------------------------------\naccepted: 6   rejected: 7   fees charged: 0.00   closing balance: 8437.60"
  },
  "03-076": {
   "cmd": "sbt \"run rules-relaxed.conf\"",
@@ -359,5 +289,518 @@
   "cmd": "sbt \"run rules-broken.conf\"",
   "text": "Exception in thread \"main\" java.lang.IllegalArgumentException: rules.conf has no setting 'overdraft.fee'\n\tat BankCalculator$.setting(BankCalculator.scala:23)\n\tat BankCalculator$.money(BankCalculator.scala:27)\n\tat BankCalculator$.main(BankCalculator.scala:64)\n\tat BankCalculator.main(BankCalculator.scala)",
   "bad": 1
+ },
+ "04-007": {
+  "cmd": "sbt \"runMain Classes\"",
+  "text": "NW-1001 (Amara Okafor): £350.00\nNW-1002 (Ben Hughes): £40.00\nBen withdraws £60: false\nBen withdraws £25: true\nNW-1002 (Ben Hughes): £15.00\nAmara's owner field: Amara Okafor, balance: 350.00\nRefused: requirement failed: deposit must be positive, got -5"
+ },
+ "04-012": {
+  "cmd": "sbt compile",
+  "text": "[error] oop-basics/src/main/scala/PrivateAccess.scala:5:7: variable balance in class BankAccount cannot be accessed as a member of BankAccount from object PrivateAccess\n[error]     a.balance = BigDecimal(\"1000000.00\")\n[error]       ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed",
+  "bad": 1
+ },
+ "04-017": {
+  "cmd": "sbt \"runMain Inheritance\"",
+  "text": "current  NW-2001  £  -150.00   withdraw 250 accepted: true\nsavings  NW-2002  £   953.17   withdraw 250 accepted: true\nwithdraw 250 from savings with £100: false"
+ },
+ "04-021": {
+  "cmd": "sbt \"runMain Traits\"",
+  "text": "CARDIFF BAY: List(opened at 09:00, cash delivered)\nFlatFee: fee on £250 = 1.00\nPercentFee: fee on £250 = 2.50"
+ },
+ "04-025": {
+  "cmd": "sbt \"runMain Stackable\"",
+  "text": "    fee on £10 = £0.50\n    fee on £100 = £2.00\n    fee on £1000 = £5.00"
+ },
+ "04-027": {
+  "cmd": "sbt \"runMain Companion\"",
+  "text": "coffee £3.40, lunch £8.95, total £12.35\na week of lunches: £44.75\na big number: £1,234,567.89\nparse \"£12.50\": Some(£12.50)\nparse \"12.5\":   None\nzero: £0.00"
+ },
+ "04-029": {
+  "cmd": "sbt \"runMain Objects\"",
+  "text": "main starts\n  (BankConfig is being created now)\nNorthwind Bank (invented)\nNW-1001\nNW-1002\nsame object everywhere: true; fee 15.00"
+ },
+ "04-032": {
+  "cmd": "sbt \"runMain CaseClasses\"",
+  "text": "plain class:  PlainCustomer@1bc6a36e == PlainCustomer@1ff8b8f ? false\ncase class:   Customer(C001,Amara Okafor,Cardiff,false)\nc1 == c2 ? true\ncopy:         Customer(C001,Amara Okafor,Bristol,false)   (original still Cardiff)\nmatch:        Amara Okafor is in Bristol\nfields:       List((id,C001), (name,Amara Okafor), (city,Cardiff), (loyal,false))"
+ },
+ "04-033": {
+  "cmd": "",
+  "text": "scala> case class Point(x: Int, y: Int)\nclass Point\n\nscala> val p = Point(1, 2)\nval p: Point = Point(1,2)\n\nscala> p == Point(1, 2)\nval res0: Boolean = true\n\nscala> p.copy(y = 5)\nval res1: Point = Point(1,5)\n\nscala> val Point(a, b) = p\nval a: Int = 1\nval b: Int = 2\n\nscala> Set(Point(1, 2), Point(1, 2)).size\nval res2: Int = 1",
+  "label": "In the REPL"
+ },
+ "04-037": {
+  "cmd": "sbt \"runMain Equality\"",
+  "text": "plain:  p1 == p2 false   p1 == p1 true\nequals: c1 == c2 true   c1 eq c2 false   Set size 1\ncase:   k1 == k2 true   k1 eq k2 false   Set size 1\nplain Set size 2   Map lookup Some(Amara)"
+ },
+ "04-042": {
+  "cmd": "sbt \"runMain Sealed\"",
+  "text": "deposit of £1850.00 from salary                  balance £ 2100.00\nLARGE cash withdrawal of £400.00 at Cardiff Bay  balance £ 1700.00\ntransfer of £500.00 to NW-2002                   balance £ 1200.00\nfee of £15.00 (overdraft)                        balance £ 1185.00"
+ },
+ "04-044": {
+  "cmd": "sbt compile",
+  "text": "[warn] oop-basics/src/main/scala/MissingCase.scala:3:44: match may not be exhaustive.\n[warn] It would fail on the following input: Fee(_, _)\n[warn]   def effect(t: Transaction): BigDecimal = t match {\n[warn]                                            ^\n[warn] one warning found"
+ },
+ "04-045": {
+  "cmd": "sbt \"runMain MissingCase\"",
+  "text": "Exception in thread \"main\" scala.MatchError: Fee(15.00,overdraft) (of class Fee)\n\tat MissingCase$.effect(MissingCase.scala:3)\n\tat MissingCase$.main(MissingCase.scala:8)\n\tat MissingCase.main(MissingCase.scala)\n[error] nonzero exit code returned from runner: 1",
+  "bad": 1
+ },
+ "04-048": {
+  "cmd": "sbt \"runMain Patterns\"",
+  "text": "TRAVEL        420  Ben Hughes: student purchase over £300\nCASINO         50  card 0003: blocked merchant\nTRAVEL       2400  large purchase at TRAVEL\nGROCERIES      30  ok\nnegative Int -5\nInt 42\nString of length 7\na Person called Chloe Martin\nsomething else\nNW-1001 belongs to Amara Okafor\nNW-9999: no such account\n4 purchases, total £2900"
+ },
+ "04-049": {
+  "cmd": "",
+  "text": "scala> val owners = Map(\"NW-1001\" -> \"Amara\", \"NW-2001\" -> \"Ben\")\n\nscala> owners.get(\"NW-1001\")\nval res0: Option[String] = Some(Amara)\n\nscala> owners.get(\"NW-9999\")\nval res1: Option[String] = None\n\nscala> owners.getOrElse(\"NW-9999\", \"unknown\")\nval res2: String = unknown\n\nscala> owners.get(\"NW-9999\") match { case Some(n) => n; case None => \"no such account\" }\nval res3: String = no such account\n\nscala> owners.get(\"NW-1001\").isDefined\nval res4: Boolean = true",
+  "label": "In the REPL"
+ },
+ "04-053": {
+  "cmd": "sbt \"runMain Composition\"",
+  "text": "Everyday    on £ 1000: interest £  0.00, fee £2.00\nSaver       on £ 1000: interest £  3.33, fee £0.00\nSaver Plus  on £ 1000: interest £  1.67, fee £0.00\nEveryday    on £ 8000: interest £  0.00, fee £2.00\nSaver       on £ 8000: interest £ 26.67, fee £0.00\nSaver Plus  on £ 8000: interest £ 33.33, fee £0.00"
+ },
+ "04-068": {
+  "cmd": "sbt run",
+  "text": "Rules: positive amount · blocked categories · max single withdrawal · daily withdrawal limit · overdraft limit\n----------------------------------------------------------------------------------------------------\n2026-11-02  NW-1001  Deposit      1850.00  accepted\n2026-11-02  NW-2001  Deposit       320.00  accepted\n2026-11-03  NW-1001  Withdrawal    300.00  accepted\n2026-11-03  NW-1001  Withdrawal    350.00  REJECTED: over the daily withdrawal limit (600.00)\n2026-11-04  NW-1001  Payment        49.99  REJECTED: category GAMBLING is blocked\n2026-11-04  NW-2001  Payment       420.00  accepted + fee 15.00\n2026-11-05  NW-1001  Transfer      500.00  accepted\n2026-11-06  NW-1001  Payment      1240.00  accepted\n2026-11-06  NW-3001  Withdrawal    650.00  REJECTED: single withdrawal above 500.00\n2026-11-07  NW-2001  Payment        30.00  REJECTED: over the overdraft limit (100.00)\n2026-11-08  NW-1002  Withdrawal    100.00  accepted\n2026-11-09  NW-9999  Deposit        10.00  REJECTED: unknown account NW-9999\n2026-11-10  NW-3001  Payment      2400.00  accepted\n2026-11-12  NW-1001  Payment       180.00  accepted + fee 15.00\n----------------------------------------------------------------------------------------------------\nNW-1001  Amara Okafor  Standard Current  £  -135.00\nNW-1002  Amara Okafor  Standard Savings  £  3400.00\nNW-2001  Ben Hughes    Student  Current  £   -75.00\nNW-3001  Chloe Martin  Premium  Current  £  2800.00"
+ },
+ "04-074": {
+  "cmd": "sbt run",
+  "text": "Rules: positive amount · blocked categories · max single withdrawal · daily withdrawal limit · overdraft limit · student payment cap\n----------------------------------------------------------------------------------------------------\n2026-11-02  NW-1001  Deposit      1850.00  accepted\n2026-11-02  NW-2001  Deposit       320.00  accepted\n2026-11-03  NW-1001  Withdrawal    300.00  accepted\n2026-11-03  NW-1001  Withdrawal    350.00  REJECTED: over the daily withdrawal limit (600.00)\n2026-11-04  NW-1001  Payment        49.99  REJECTED: category GAMBLING is blocked\n2026-11-04  NW-2001  Payment       420.00  REJECTED: students may not pay more than 300.00 at once\n2026-11-05  NW-1001  Transfer      500.00  accepted\n2026-11-06  NW-1001  Payment      1240.00  accepted\n2026-11-06  NW-3001  Withdrawal    650.00  REJECTED: single withdrawal above 500.00\n2026-11-07  NW-2001  Payment        30.00  accepted\n2026-11-08  NW-1002  Withdrawal    100.00  accepted\n2026-11-09  NW-9999  Deposit        10.00  REJECTED: unknown account NW-9999\n2026-11-10  NW-3001  Payment      2400.00  accepted\n2026-11-12  NW-1001  Payment       180.00  accepted + fee 15.00\n----------------------------------------------------------------------------------------------------\nNW-1001  Amara Okafor  Standard Current  £  -135.00\nNW-1002  Amara Okafor  Standard Savings  £  3400.00\nNW-2001  Ben Hughes    Student  Current  £   330.00\nNW-3001  Chloe Martin  Premium  Current  £  2800.00"
+ },
+ "04-077": {
+  "cmd": "sbt compile",
+  "text": "[warn] bank-system/src/main/scala/bank/Ledger.scala:48:11: match may not be exhaustive.\n[warn] It would fail on the following input: StandingOrder(_, _, _, _)\n[warn]           tx match {\n[warn]           ^\n[warn] one warning found"
+ },
+ "04-078": {
+  "cmd": "sbt compile",
+  "text": ""
+ },
+ "05-005": {
+  "cmd": "sbt \"runMain Arrays\"",
+  "text": "length 4, first 72.4, last 1240.0\nafter amounts(1) = 350.0: 72.4, 350.0, 49.99, 1240.0\nprinted directly: [D@6ad5c04e\nnew Array[Int](3): [0, 0, 0]\namounts(4): Index 4 out of bounds for length 4"
+ },
+ "05-008": {
+  "cmd": "sbt \"runMain Lists\"",
+  "text": "head NW-1001, tail List(NW-1002, NW-2001), size 3\nmore = List(NW-3001, NW-1001, NW-1002, NW-2001)\naccounts is unchanged: List(NW-1001, NW-1002, NW-2001)\nappended = List(NW-1001, NW-1002, NW-2001, NW-4001)\ncontains NW-1002? true; index of NW-2001: 2\nreverse List(NW-2001, NW-1002, NW-1001); sorted List(1, 3, 5, 9); take 2 List(NW-1001, NW-1002); drop 1 List(NW-1002, NW-2001)\nList() is Nil? true; Nil.isEmpty true"
+ },
+ "05-010": {
+  "cmd": "sbt \"runMain Sequences\"",
+  "text": "Vector1: first 10, size 3\nInclusive: first 1, size 5\ndays(3) = THU; updated: Vector(Mon, TUE, WED, THU, FRI); original: Vector(MON, TUE, WED, THU, FRI)\nSeq(1, 2, 3) is a $colon$colon"
+ },
+ "05-014": {
+  "cmd": "sbt \"runMain Sets\"",
+  "text": "list 6 items, set 4: Set(RENT, GROCERIES, TRAVEL, UTILITIES)\nblocked contains CRYPTO? true; blocked(\"RENT\") false\nunion Set(RENT, GROCERIES, UTILITIES, TRAVEL)\nintersect Set(GROCERIES)\ndiff Set(RENT, UTILITIES)\nadd Set(GAMBLING, CRYPTO, LOTTERY); blocked is still Set(GAMBLING, CRYPTO)"
+ },
+ "05-016": {
+  "cmd": "sbt \"runMain Maps\"",
+  "text": "owners(\"NW-1001\") = Amara Okafor\nget NW-2001: Some(Ben Hughes); get NW-9999: None\ngetOrElse: unknown\nupdated 3 entries: List(NW-1001, NW-2001, NW-4001)\nowners still has 3\n  NW-1001  Amara Okafor\n  NW-2001  Ben Hughes\n  NW-3001  Chloe Martin\nowners(\"NW-9999\"): key not found: NW-9999"
+ },
+ "05-018": {
+  "cmd": "sbt \"runMain Tuples\"",
+  "text": "tx = (2026-11-03,NW-1001,300.00); date 2026-11-03; amount 300.00\nNW-1001 on 2026-11-03: £300.00\nsmallest £49.99, largest £1240.00\npair = (NW-1001,Amara); swapped (Amara,NW-1001)\nzip: List((Amara,-135), (Ben,-75), (Chloe,2800))"
+ },
+ "05-023": {
+  "cmd": "sbt \"runMain Mutability\"",
+  "text": "immutable: fixed List(1, 2, 3), bigger List(1, 2, 3, 4)\nvar:       growing List(1, 2, 3, 4)\nmutable:   buffer ListBuffer(1, 2, 3, 4) -> toList List(1, 2, 3, 4)\nreport shows NW-2001 limit 0   <- changed behind the report's back\nimmutable snapshot still 300; new version 0"
+ },
+ "05-026": {
+  "cmd": "sbt compile",
+  "text": "[error] collections-fp/src/main/scala/UpdateList.scala:5:5: value update is not a member of List[Double]\n[error] did you mean updated?\n[error]     amounts(1) = 350.00\n[error]     ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 7 s, completed Nov 28, 2026, 5:59:15 AM",
+  "bad": 1
+ },
+ "05-031": {
+  "cmd": "sbt \"runMain HigherOrder\"",
+  "text": "addVat(100) = 120.00\napplyTwice(double, 5) = 20\napplyTwice(x => x + 10, 5) = 25\napplyTwice(_ * 3, 5) = 45\nfee on £420: student 2.10, standard 4.20\nadd(7, 3) = 10\nmax(7, 3) = 7"
+ },
+ "05-038": {
+  "cmd": "sbt \"runMain MapFilter\"",
+  "text": "map:     List(1240.00, 420.00, 72.40, 2400.00, 30.00)\nmap:     List(1488.000, 504.000, 86.880, 2880.000, 36.000)\nfilter:  List(NW-2001, NW-3001)\nfilterNot: List(72.40, 30.00)\nmap:     List(List(NW-1001, NW-1002), List(NW-2001), List(NW-3001, NW-3002, NW-3003))\nflatMap: List(NW-1001, NW-1002, NW-2001, NW-3001, NW-3002, NW-3003)\nflatMap with Option: List(12.5, 7.0)\nforeach: RENT TRAVEL GROCERIES TRAVEL GROCERIES \nchained: groceries total £102.40"
+ },
+ "05-040": {
+  "cmd": "sbt compile",
+  "text": "[error] collections-fp/src/main/scala/WrongType.scala:6:46: type mismatch;\n[error]  found   : BigDecimal\n[error]  required: String\n[error]     val amounts: List[String] = spends.map(_.amount)\n[error]                                              ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 8 s, completed Nov 28, 2026, 5:59:51 AM",
+  "bad": 1
+ },
+ "05-044": {
+  "cmd": "sbt \"runMain FoldReduce\"",
+  "text": "foldLeft total: 237.60\nopening 250.00 -> closing 487.60\nreduce max: 1850.00\nrunning balances (scanLeft): List(250.00, 2100.00, 1800.00, 560.00, 487.60)\nfold into text: 1850.00 | -300.00 | -1240.00 | -72.40\nbuilt-ins: sum 237.60, max 1850.00, min -1240.00, count<0 3\nfoldLeft on empty: 0\nreduce on empty: empty.reduceLeft\nreduceOption on empty: None"
+ },
+ "05-051": {
+  "cmd": "sbt \"runMain Compose\"",
+  "text": "[  rent ] -> RENT / RENT\n[Eating out] -> EATING_OUT / EATING_OUT\n[groceries] -> GROCERIES / GROCERIES\n[ 72.40] -> Some(72.4)\n[-5] -> None\n[abc] -> None"
+ },
+ "05-054": {
+  "cmd": "sbt \"runMain Purity\"",
+  "text": "pure:   4.00 4.00  (a = 4.00, a + a = 8.00)\nimpure: 4.00 then 5.00 for the SAME call; callCount = 2\nreplace call by value: 8.00 == 8.00 -> true\nimpure version: equal results true, but callCount is now 5, not the same as before"
+ },
+ "05-056": {
+  "cmd": "sbt \"runMain Lazy\"",
+  "text": "1. val vs lazy val\n    computing val\n  defined both; now using later twice:\n    computing lazy val\n  later = 42, again 42\n2. strict List vs view\n    map 1\n    map 2\n    map 3\n    map 4\n    map 5\n  strict result List(10, 20)\n    map 1\n    map 2\n  view result List(10, 20)\n3. LazyList: an infinite sequence, computed on demand\n  first 4 balances: List(1000.00, 1004.00, 1008.02, 1012.05)\n  first month above £1,040: 10"
+ },
+ "05-059": {
+  "cmd": "sbt \"runMain Styles\"",
+  "text": "imperative: (20.3000,3)\nfunctional: (20.3000,3)"
+ },
+ "05-062": {
+  "cmd": "sbt \"runMain Performance\"",
+  "text": "  prepend 50000 to a List (::)                     17.77 ms\n  append 50000 to a List (:+)                   13690.20 ms\n  append 50000 to a Vector (:+)                    28.20 ms\n  10,000 lookups by position: List               1966.84 ms\n  10,000 lookups by position: Vector                2.96 ms\n  10,000 contains: List                          2538.41 ms\n  10,000 contains: Set                              3.91 ms\nround 2\n  prepend 50000 to a List (::)                      2.37 ms\n  append 50000 to a List (:+)                   13283.67 ms\n  append 50000 to a Vector (:+)                     1.54 ms\n  10,000 lookups by position: List               1482.02 ms\n  10,000 lookups by position: Vector                0.07 ms\n  10,000 contains: List                          2043.59 ms\n  10,000 contains: Set                              0.79 ms"
+ },
+ "05-073": {
+  "cmd": "sbt run   (first part)",
+  "text": "Read 39 lines: 33 valid, 6 rejected\n  rejected: T017,2026-10-14,NW-1001,PAYMENT,GROCERIES,FreshMart,12,50\n  rejected: T018,2026-10-15,NW-2001,PAYMENT,TRAVEL,RailCo,abc\n  rejected: T025,2026-10-31,NW-3001,PAYMENT,EATING_OUT,Noodle Bar\n  rejected: T031,2026-11-09,NW-2001,TRANSFERX,OTHER,Unknown,10.00\n  rejected: T033,2026-11-12,NW-1001,PAYMENT,GROCERIES,FreshMart,-15.00\n  rejected: T039,2026-13-01,NW-1001,PAYMENT,GROCERIES,FreshMart,8.20\n\nSpending by category\n  RENT           £  8,670.00\n  SUBSCRIPTIONS  £    838.66\n  EATING_OUT     £    816.63\n  UTILITIES      £    542.72\n  CASH           £    400.00\n  GROCERIES      £    224.16\n\nMonth      money in     money out          net\n  2026-09 £  6,370.00 £  3,656.38 £  2,713.62\n  2026-10 £  6,370.00 £  3,864.98 £  2,505.02\n  2026-11 £  6,370.00 £  3,970.81 £  2,399.19"
+ },
+ "05-074": {
+  "cmd": "sbt run   (continued)",
+  "text": "Largest 5 payments\n  T005 2026-09-05 NW-3001 RENT          £  1,650.00\n  T016 2026-10-05 NW-3001 RENT          £  1,650.00\n  T030 2026-11-05 NW-3001 RENT          £  1,650.00\n  T003 2026-09-02 NW-1001 RENT          £  1,240.00\n  T014 2026-10-02 NW-1001 RENT          £  1,240.00\n\nMost frequent merchants\n  Harbour Lettings   6 payments £  8,670.00\n  StreamFlix         3 payments £    555.20\n  ATM                3 payments £    400.00\n\nAccounts\n  NW-1001 Amara Okafor  opening £    250.00  closing £  1,517.50  (12 transactions)\n  NW-2001 Ben Hughes    opening £     40.00  closing £    547.85  (7 transactions)\n  NW-3001 Chloe Martin  opening £  5,200.00  closing £ 11,042.48  (14 transactions)\n\nRunning balance: NW-2001 Ben Hughes\n  2026-09-03 LOAN          £    320.00 £    360.00\n  2026-09-14 CASH          £   -100.00 £    260.00\n  2026-10-03 LOAN          £    320.00 £    580.00\n  2026-10-16 SUBSCRIPTIONS £    -90.73 £    489.27\n  2026-10-18 EATING_OUT    £    -61.42 £    427.85\n  2026-10-19 CASH          £   -200.00 £    227.85\n  2026-11-03 LOAN          £    320.00 £    547.85"
+ },
+ "05-078": {
+  "cmd": "sbt run   (the new section)",
+  "text": "October -> November by category\n  CASH           £    200.00 £    100.00    -50.0%\n  EATING_OUT     £    426.19 £      0.00   -100.0%\n  GROCERIES      £      0.00 £    224.16       new\n  RENT           £  2,890.00 £  2,890.00      0.0%\n  SUBSCRIPTIONS  £    348.79 £    401.35     15.1%\n  UTILITIES      £      0.00 £    355.30       new"
+ },
+ "06-004": {
+  "cmd": "sbt \"runMain AdvancedPatterns\"",
+  "text": "\"\"                           -> empty line\n\"solo\"                       -> one field: solo\n\"HEADER,a,b,c\"               -> header with 3 more fields\n\"T1,2026-11-02,NW-3001,50\"   -> T1: premium-range account 3001 at NW\n\"T2,2026-11-03,NW-1001,20\"   -> T2: dated month 11 of 2026\n\"a,b,c\"                      -> exactly three fields, starting a, b\n\"T3,bad-date,NW-1001,5,x\"    -> 5 fields\nList(money in, money out, unknown (XX))\nbank NW, number 2001\nNW-20X1: no match"
+ },
+ "06-006": {
+  "cmd": "sbt \"runMain Generics\"",
+  "text": "page 1: List(T1, T2)\npage 2: List(T3, T4)\npage 3: List(T5)\nPage(List(t1, t2),1,2)\npayments 60; refunds 12"
+ },
+ "06-009": {
+  "cmd": "sbt \"runMain Variance\"",
+  "text": "a List[Payment] used as a List[Event]: 2 events\nFeed[Payment] passed as Feed[Event]: 2\nSink[Event] used where a Sink[Payment] is needed: logged event T3\nBox holds Payment(T4,1)"
+ },
+ "06-011": {
+  "cmd": "sbt compile",
+  "text": "[error] advanced-scala/src/main/scala/Invariant.scala:7:54: type mismatch;\n[error]  found   : Invariant.Box[Invariant.Payment]\n[error]  required: Invariant.Box[Invariant.Event]\n[error] Note: Invariant.Payment <: Invariant.Event, but class Box is invariant in type A.\n[error] You may wish to define A as +A instead. (SLS 4.5)\n[error]   def main(args: Array[String]): Unit = println(open(new Box[Payment](Payment(\"T1\"))))\n[error]                                                      ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 9 s, completed Nov 28, 2026, 6:25:44 AM",
+  "bad": 1
+ },
+ "06-014": {
+  "cmd": "sbt \"runMain OptionTryEither\"",
+  "text": "Option: Some(0.86) None 0 Some(86.00)\nTry:    Success(12.50) Failure(java.lang.NumberFormatException: Character , is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.)\n        recover: Success(0)\n        toOption: None\nEither: validate(72.40) = Right(72.40)\nEither: validate(-5) = Left(-5 must be positive)\nEither: validate(abc) = Left('abc' is not a number)\n        map on Right: Right(20); map on Left: Left('x' is not a number)\n        fold: ERROR 'x' is not a number"
+ },
+ "06-018": {
+  "cmd": "sbt \"runMain ErrorModel\"",
+  "text": "2 valid: List(T1, T5)\n  line 2: '2026-11-31' is not a date\n  line 3: '-4' is not a positive amount\n  line 4: expected 4 fields, found 3  (structure problem)\nerrors by kind: Map(BadDate -> 1, WrongFieldCount -> 1, BadAmount -> 1)"
+ },
+ "06-021": {
+  "cmd": "sbt \"runMain Exceptions\"",
+  "text": "caught: NW-1001 exceeded its limit of 200 (account NW-1001)\nfinally: always runs, error or not\ntry as an expression: 84\nSuccess(build.sbt has 13 lines)\nFailure(java.io.FileNotFoundException: missing.csv (No such file or directory))"
+ },
+ "06-025": {
+  "cmd": "sbt \"runMain ForComprehensions\"",
+  "text": "NW-1001: Some(200) Some(200)\nNW-9999: None None\nList: List(NW-1001/Oct, NW-1001/Nov, NW-2001/Nov)\nEither, all Right: Right(186)\nEither stops at the first Left: Left(no rate for JPY)"
+ },
+ "06-027": {
+  "cmd": "sbt \"runMain Currying\"",
+  "text": "fee(0.01)(420) = 4.20\nstudent fees: List(2.10, 0.15)\n£100 -> €115.50\ncurried: 11.60\nfoldLeft is curried too: 6"
+ },
+ "06-031": {
+  "cmd": "sbt \"runMain Implicits\"",
+  "text": "[run-0042 DRY] ingestion started\n[manual] explicit context\n£1,234,567.50\n2026/11/28\n[£10.00, £2,500.75]\nVAT on £420: 84.00"
+ },
+ "06-033": {
+  "cmd": "sbt compile",
+  "text": "[error] advanced-scala/src/main/scala/MissingImplicit.scala:5:55: could not find implicit value for parameter s: MissingImplicit.Show[Int]\n[error]   def main(args: Array[String]): Unit = println(render(42))\n[error]                                                       ^\n[error] one error found\n[error] (Compile / compileIncremental) Compilation failed\n[error] Total time: 9 s, completed Nov 28, 2026, 6:26:22 AM",
+  "bad": 1
+ },
+ "06-035": {
+  "cmd": "sbt \"runMain JavaInterop\"",
+  "text": "2026-11-28 is a SATURDAY; weekend? true\ndays until 2027-01-01: 34\nJava list [NW-1001, NW-2001] -> Scala List(nw-1001, nw-2001)\nback to Java: SeqWrapper of size 2\nJava get of a missing key: null; wrapped in Option: None; present: Some(Amara)"
+ },
+ "06-039": {
+  "cmd": "sbt \"runMain Futures\"",
+  "text": "  Bristol  done on scala-execution-context-global-20\n  Cardiff  done on scala-execution-context-global-19\ncombined: 140 after 1028 ms (two 800 ms jobs)\n  Bristol  done on scala-execution-context-global-20\n  Cardiff  done on scala-execution-context-global-19\n  Swansea  done on scala-execution-context-global-20\nsequence: List(70, 70, 70)\n  recovered: Leeds feed unavailable\nwith recover: -1\ntimeout: Future timed out after [1 second]"
+ },
+ "06-042": {
+  "cmd": "sbt \"runMain ThreadSafety\"",
+  "text": "expected        20000000\nunsafe var      19288258\nAtomicLong      20000000\nsynchronized    20000000\nno shared state 20000000"
+ },
+ "06-044": {
+  "cmd": "sbt \"runMain ParallelSpeed\"",
+  "text": "CPU cores available: 2\nround 1\n  4 jobs, one after another        1473 ms\n  4 jobs as Futures                1208 ms\nround 2\n  4 jobs, one after another         921 ms\n  4 jobs as Futures                 933 ms\n  same results: true"
+ },
+ "06-049": {
+  "cmd": "sbt run   (Scala 3.3.6)",
+  "text": "kinds: List(Deposit, Payment, Withdrawal)\nnet: £310.00\nVAT on £420: 84.00\nKind.valueOf(\"Payment\") = Payment"
+ },
+ "06-060": {
+  "cmd": "sbt run",
+  "text": "Ingesting 4 files in parallel: branch-cardiff.csv, branch-bristol.csv, branch-swansea.csv, branch-leeds.csv\nAll files finished in 275 ms\n\nPer file\n  branch-cardiff.csv    24 lines   21 accepted   3 rejected\n  branch-bristol.csv    20 lines   18 accepted   2 rejected\n  branch-swansea.csv    16 lines   14 accepted   2 rejected\n  branch-leeds.csv: file could not be read (FileNotFoundException)\n\nErrors (8)\n  branch-leeds.csv: file could not be read (FileNotFoundException)\n  branch-cardiff.csv:7: '2026-11-31' is not a valid date\n  branch-cardiff.csv:13: expected 5 fields, found 6\n  branch-bristol.csv:5: unknown type 'REFUND'\n  branch-bristol.csv:16: '-60.00' is not a positive amount\n  branch-swansea.csv:14: missing account\n  branch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)\n  branch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)\n\nAccepted 53 transactions, total by type:\n  Deposit     £ 25,397.50\n  Payment     £ 11,214.23\n  Withdrawal  £  5,590.79\n\nWrote data/out/accepted.csv and data/out/errors.txt\nPARTIAL: 1 file(s) could not be read\n[error] nonzero exit code returned from runner: 2\n[error] (Compile / run) nonzero exit code returned from runner: 2\n[error] Total time: 3 s, completed Nov 28, 2026, 6:39:25 AM",
+  "bad": 1
+ },
+ "06-061": {
+  "cmd": "cat data/out/errors.txt; head data/out/accepted.csv",
+  "text": "# 8 errors\nbranch-leeds.csv: file could not be read (FileNotFoundException)\nbranch-cardiff.csv:7: '2026-11-31' is not a valid date\nbranch-cardiff.csv:13: expected 5 fields, found 6\nbranch-bristol.csv:5: unknown type 'REFUND'\nbranch-bristol.csv:16: '-60.00' is not a positive amount\nbranch-swansea.csv:14: missing account\nbranch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)\nbranch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)\n\nid,date,account,type,amount,file\nCDF-0001,2026-11-03,NW-1001,PAYMENT,393.96,branch-cardiff.csv\nCDF-0002,2026-11-26,NW-2001,WITHDRAWAL,268.17,branch-cardiff.csv\nCDF-0003,2026-11-04,NW-2001,WITHDRAWAL,169.89,branch-cardiff.csv"
+ },
+ "06-064": {
+  "cmd": "sbt compile",
+  "text": "[warn] async-ingestion/src/main/scala/ingest/Report.scala:9:48: match may not be exhaustive.\n[warn] It would fail on the following input: FutureDate(_, _, _)\n[warn]   implicit val errors: Describe[IngestError] = {\n[warn]                                                ^\n[warn] one warning found"
+ },
+ "06-068": {
+  "cmd": "sbt run   (the errors section)",
+  "text": "Errors (9)\n  branch-leeds.csv: file could not be read (FileNotFoundException)\n  branch-cardiff.csv:7: '2026-11-31' is not a valid date\n  branch-cardiff.csv:13: expected 5 fields, found 6\n  branch-bristol.csv:5: unknown type 'REFUND'\n  branch-bristol.csv:16: '-60.00' is not a positive amount\n  branch-swansea.csv:14: missing account\n  branch-swansea.csv:18: 2026-12-02 is in the future\n  branch-cardiff.csv:19: duplicate id CDF-0009 (first seen at branch-cardiff.csv:10)\n  branch-swansea.csv:9: duplicate id CDF-0003 (first seen at branch-cardiff.csv:4)",
+  "bad": 1
+ },
+ "07-007": {
+  "cmd": "sbt projects",
+  "text": "[info] In file:txn-processor/\n[info] \t   app\n[info] \t   core\n[info] \t * root"
+ },
+ "07-011": {
+  "cmd": "sbt \"show app/libraryDependencies\" app/dependencyTree",
+  "text": "[info] * org.scala-lang:scala-library:2.13.18\n[info] * org.scalatest:scalatest:3.2.19:test\n[info] * com.typesafe:config:1.4.3\n[info] * com.typesafe.scala-logging:scala-logging:3.9.5\n[info] * ch.qos.logback:logback-classic:1.5.18\n[info] com.northwind.training:txn-app_2.13:1.0.0 [S]\n[info]   +-ch.qos.logback:logback-classic:1.5.18\n[info]   | +-ch.qos.logback:logback-core:1.5.18\n[info]   | +-org.slf4j:slf4j-api:2.0.17\n[info]   | \n[info]   +-com.northwind.training:txn-core_2.13:1.0.0 [S]\n[info]   +-com.typesafe.scala-logging:scala-logging_2.13:3.9.5 [S]\n[info]   | +-org.scala-lang:scala-reflect:2.13.18 [S]\n[info]   | +-org.scala-lang:scala-reflect:2.13.8 (evicted by: 2.13.18)\n[info]   | +-org.slf4j:slf4j-api:1.7.36 (evicted by: 2.0.17)\n[info]   | +-org.slf4j:slf4j-api:2.0.17\n[info]   | \n[info]   +-com.typesafe:config:1.4.3\n[info]   "
+ },
+ "07-035": {
+  "cmd": "sbt test",
+  "text": "[info] ParserSpec:\n[info] - a valid line becomes a Transaction\n[info] - type names are case-insensitive\n[info] - a wrong number of fields is reported with the line number\n[info] - an impossible date is a BadDate\n[info] - zero, negative and non-numeric amounts are rejected\n[info] - an empty account is a MissingField\n[info] ProcessorSpec:\n[info] - transactions are applied in date order, whatever the file order\n[info] - going from credit into overdraft charges one fee\n[info] - duplicates, unknown accounts and other months are rejected, not dropped\n[info] - every input transaction is either accepted or rejected\n[info] RulesSpec:\n[info] - a student may go overdrawn down to exactly the limit\n[info] - one penny beyond the limit is rejected\n[info] - deposits are never blocked by the overdraft rule\n[info] - the first violation wins\n[info] - blocked categories are rejected\n[info] SummarySpec:\n[info] - closing = opening + money in - money out - fees, for every account\n[info] Total number of tests run: 16\n[info] Tests: succeeded 16, failed 0, canceled 0, ignored 0, pending 0\n[test log] ERROR cannot read tx.csv: tx.csv\n[test log] ERROR rejection rate 66.7% is above 10.0%\n[test log] ERROR could not write reports: disk full\n[info] PipelineSpec:\n[info] - a normal run writes three reports and completes\n[info] - a missing input file is a failure with exit code 1\n[info] - too many rejections gives exit code 2, but the reports are still written\n[info] - a sink that cannot write turns into a failure, not a crash\n[info] Total number of tests run: 4\n[info] Tests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0"
+ },
+ "07-036": {
+  "cmd": "the change: >= became >",
+  "text": "@@ -20 +20 @@ object Rules {\n-    Either.cond(t.kind == Kind.Deposit || after >= -limit, (), Violation.Overdraft(after, limit))\n+    Either.cond(t.kind == Kind.Deposit || after > -limit, (), Violation.Overdraft(after, limit))"
+ },
+ "07-037": {
+  "cmd": "sbt \"core/testOnly txn.core.RulesSpec\"",
+  "text": "[info] RulesSpec:\n[info] - a student may go overdrawn down to exactly the limit *** FAILED ***\n[info]   Left(Overdraft(-100.00, 100)) was not equal to Right(<(), the Unit value>) (RulesSpec.scala:19)\n[info] - one penny beyond the limit is rejected\n[info] - deposits are never blocked by the overdraft rule\n[info] - the first violation wins\n[info] - blocked categories are rejected\n[info] Run completed in 746 milliseconds.\n[info] Total number of tests run: 5\n[info] Suites: completed 1, aborted 0\n[info] Tests: succeeded 4, failed 1, canceled 0, ignored 0, pending 0\n[info] *** 1 TEST FAILED ***\n[error] Failed tests:\n[error] \ttxn.core.RulesSpec\n[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful\n[error] Total time: 8 s, completed Nov 28, 2026, 7:13:06 AM",
+  "bad": 1
+ },
+ "07-038": {
+  "cmd": "sbt \"core/testOnly txn.core.RulesSpec\"   (after the fix)",
+  "text": "[info] Tests: succeeded 5, failed 0, canceled 0, ignored 0, pending 0\n[info] All tests passed."
+ },
+ "07-044": {
+  "cmd": "sbt app/run",
+  "text": "[info] 07:12:39.217 INFO  Main$ - starting: period 2026-11, input data/input/transactions-2026-11.csv\n[info] 07:12:39.263 INFO  Pipeline - read 64 transaction lines and 4 accounts for 2026-11\n[info] 07:12:39.342 WARN  Pipeline - line 18: '-4.00' is not a positive amount\n[info] 07:12:39.343 WARN  Pipeline - line 32: expected 6 fields, found 7\n[info] 07:12:39.344 WARN  Pipeline - line 44: '2026-11-31' is not a date\n[info] 07:12:39.344 WARN  Pipeline - line 59: unknown type 'REFUND'\n[info] 07:12:39.387 INFO  Pipeline - accepted 55, rejected 5, overdraft fees 1\n[info] 07:12:39.468 INFO  Pipeline - wrote data/output/summary.txt\n[info] 07:12:39.468 INFO  Pipeline - wrote data/output/rejections.csv\n[info] 07:12:39.469 INFO  Pipeline - wrote data/output/accepted.csv\n[info] 07:12:39.471 INFO  Main$ - finished in 1082 ms: Completed(55,9) (exit code 0)"
+ },
+ "07-045": {
+  "cmd": "cat data/output/summary.txt",
+  "text": "Transaction summary for 2026-11\nlines read 64, format errors 4, accepted 55, rejected 5, fees 1\n\naccount  owner              opening           in          out         fees      closing\nNW-1001  Amara Okafor        250.00     2,950.00     2,938.94         0.00       261.06\nNW-2001  Ben Hughes           40.00       560.00       675.77        15.00       -90.77\nNW-3001  Chloe Martin      5,200.00     4,200.00     3,907.03         0.00     5,492.97\nNW-4001  Dev Patel           900.00     2,300.00     1,443.40         0.00     1,756.60\n\nSpending by category\n  RENT               3,870.00\n  EATING_OUT         1,611.59\n  SUBSCRIPTIONS      1,405.88\n  TRAVEL               655.02\n  CASH                 630.00\n  UTILITIES            501.36\n  GROCERIES            291.29\n\nRejections by reason\n  BlockedCategory    1\n  DuplicateId        1\n  OutOfPeriod        1\n  OverLimit          1\n  UnknownAccount     1\n\nLargest payments\n  T0006 2026-11-04 NW-3001 RENT             1,650.00\n  T0004 2026-11-02 NW-1001 RENT             1,240.00\n  T0007 2026-11-04 NW-4001 RENT               980.00"
+ },
+ "07-047": {
+  "cmd": "cat data/output/rejections.csv",
+  "text": "source,line_or_id,reason\nformat,line 18,\"'-4.00' is not a positive amount\"\nformat,line 32,\"expected 6 fields, found 7\"\nformat,line 44,\"'2026-11-31' is not a date\"\nformat,line 59,\"unknown type 'REFUND'\"\nrule,T0100,\"2026-10-31 is outside 2026-11\"\nrule,T0056,\"payment 6400.00 above the single-payment limit 5000.00\"\nrule,T0057,\"category GAMBLING is blocked\"\nrule,T0058,\"unknown account NW-9999\"\nrule,T0010,\"duplicate id T0010\""
+ },
+ "07-048": {
+  "cmd": "grep -E 'DEBUG|WARN' logs/txn-processor.log | head",
+  "text": "2026-11-28 07:12:15.095 [main] WARN  txn.app.Pipeline - line 18: '-4.00' is not a positive amount\n2026-11-28 07:12:15.096 [main] WARN  txn.app.Pipeline - line 32: expected 6 fields, found 7\n2026-11-28 07:12:15.097 [main] WARN  txn.app.Pipeline - line 44: '2026-11-31' is not a date\n2026-11-28 07:12:15.098 [main] WARN  txn.app.Pipeline - line 59: unknown type 'REFUND'\n2026-11-28 07:12:15.137 [main] DEBUG txn.app.Pipeline - rejected T0100: 2026-10-31 is outside 2026-11\n2026-11-28 07:12:15.138 [main] DEBUG txn.app.Pipeline - rejected T0056: payment 6400.00 above the single-payment limit 5000.00\n2026-11-28 07:12:15.138 [main] DEBUG txn.app.Pipeline - rejected T0057: category GAMBLING is blocked\n2026-11-28 07:12:15.138 [main] DEBUG txn.app.Pipeline - rejected T0058: unknown account NW-9999"
+ },
+ "07-050": {
+  "cmd": "sbt scalafmtCheckAll",
+  "text": "[info] scalafmt: Checking 6 Scala sources (txn-processor/core)...\n[info] scalafmt: Checking 4 Scala sources (txn-processor/core)...\n[warn] scalafmt: txn-processor/core/src/main/scala/txn/core/Summary.scala isn't formatted properly!\n[info] scalafmt: Checking 6 Scala sources (txn-processor/app)...\n[info] scalafmt: Checking 1 Scala sources (txn-processor/app)...\n[error] scalafmt: 1 files must be formatted (txn-processor/core)\n[error] (core / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (txn-processor/core)\n[error] Total time: 6 s, completed Nov 28, 2026, 7:13:45 AM",
+  "bad": 1
+ },
+ "07-051": {
+  "cmd": "sbt scalafmtAll scalafmtCheckAll",
+  "text": "[info] scalafmt: Formatting 1 Scala sources (txn-processor/core)...\n[info] scalafmt: Reformatted 1 Scala sources"
+ },
+ "07-052": {
+  "cmd": "compare with the original",
+  "text": "Summary.scala is back to its original formatting"
+ },
+ "07-053": {
+  "cmd": "sbt core/compile",
+  "text": "[warn] txn-processor/core/src/main/scala/txn/core/Processor.scala:4:19: Unused import\n[warn] import scala.util.Try\n[warn]                   ^\n[warn] one warning found"
+ },
+ "07-054": {
+  "cmd": "sbt \"core/scalafixAll --check\"",
+  "text": "[info] Running scalafix on 6 Scala sources\n[info] Running scalafix on 4 Scala sources\n[error] --- txn-processor/core/src/main/scala/txn/core/Processor.scala\n[error] +++ <expected fix>\n[error] @@ -1,7 +1,6 @@\n[error]  package txn.core\n[error]  \n[error]  import java.time.YearMonth\n[error] -import scala.util.Try\n[error]  \n[error]  final case class Rejection(transaction: Transaction, violation: Violation)\n[error]  final case class Fee(account: String, transactionId: String, amount: BigDecimal)\n[error] (core / scalafixAll) scalafix.sbt.ScalafixFailed: TestError",
+  "bad": 1
+ },
+ "07-055": {
+  "cmd": "sbt core/scalafixAll; head Processor.scala",
+  "text": "[info] Running scalafix on 6 Scala sources\npackage txn.core\n\nimport java.time.YearMonth"
+ },
+ "07-058": {
+  "cmd": "sbt \"app/runMain txn.app.Generate 200000 data/input/large.csv\"",
+  "text": "[info] wrote 200000 lines to data/input/large.csv"
+ },
+ "07-059": {
+  "cmd": "java -XX:StartFlightRecording=filename=profile.jfr,settings=profile -Dprocessor.input-file=data/input/large.csv … -jar txn-processor.jar",
+  "text": "[0.563s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.\n07:49:59.702 INFO  Pipeline - accepted 199996, rejected 4, overdraft fees 1\n07:50:01.121 INFO  Pipeline - wrote data/output-large/accepted.csv\n07:50:01.129 INFO  Main$ - finished in 3315 ms: Completed(199996,4) (exit code 0)"
+ },
+ "07-060": {
+  "cmd": "jfr view hot-methods profile.jfr",
+  "text": "                                          Java Methods that Executes the Most\n\nMethod                                                                                                  Sample\n------------------------------------------------------------------------------------------------------- ------\ntxn.core.Summary$.$anonfun$largestPayments$2(Transaction)                                                    5\njava.lang.String.equals(Object)                                                                              1\njava.math.BigInteger.add(BigInteger)                                                                          \nscala.math.BigDecimal.$plus(BigDecimal)                                                                       \ntxn.core.Summary$.$anonfun$accounts$3(Transaction)                                                            \nscala.collection.immutable.HashSet.incl(Object)                                                               \njava.lang.AbstractStringBuilder.append(String)                                                                \njava.lang.StringLatin1.toUpperCase(String, byte[], Locale)                                                    \njava.time.format.DateTimeFormatterBuilder$CompositePrinterParser.parse(...)                                   \njava.util.Arrays.copyOf(Object[], int)                                                                        \nscala.collection.immutable.List.filter(Function1)"
+ },
+ "07-061": {
+  "cmd": "jfr view gc profile.jfr",
+  "text": "                                Garbage Collections\n\nStart    GC ID Type                     Heap Before GC Heap After GC Longest Pause\n-------- ----- ------------------------ -------------- ------------- -------------\n07:49:57     2 Young Garbage Collection        18.7 MB        6.3 MB       3.64 ms\n07:49:58     3 Young Garbage Collection        59.3 MB       43.0 MB       43.9 ms\n07:49:58     4 Young Garbage Collection        48.0 MB       45.0 MB       8.01 ms\n07:49:58     5 Young Garbage Collection        67.0 MB       48.5 MB       13.3 ms\n07:49:58     6 Young Garbage Collection        74.5 MB       53.5 MB       13.2 ms\n07:49:58     7 Young Garbage Collection        89.5 MB       59.9 MB       17.8 ms\n07:49:58     8 Young Garbage Collection        98.9 MB       67.5 MB       23.3 ms\n07:49:58     9 Young Garbage Collection       178.5 MB       95.5 MB       95.6 ms\n07:49:58    10 Young Garbage Collection       165.5 MB      111.5 MB       51.2 ms"
+ },
+ "07-062": {
+  "cmd": "jfr summary profile.jfr",
+  "text": " Duration: 3 s\n jdk.ExecutionSample                       161          1771\n jdk.GarbageCollection                      15           345"
+ },
+ "07-063": {
+  "cmd": "sbt app/assembly",
+  "text": "[info] Built: txn-processor/app/target/scala-2.13/txn-processor.jar\n-rw-r--r-- 1 root root 11386282 Nov 28 07:49 app/target/scala-2.13/txn-processor.jar"
+ },
+ "07-064": {
+  "cmd": "unzip -l app/target/scala-2.13/txn-processor.jar   (excerpts)",
+  "text": "Archive:  app/target/scala-2.13/txn-processor.jar\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n      799  2010-01-01 00:00   application.conf\n     4482  2010-01-01 00:00   com/typesafe/config/Config.class\n      754  2010-01-01 00:00   logback.xml\n     3444  2010-01-01 00:00   txn/app/Main$.class\n      772  2010-01-01 00:00   txn/app/Main.class\n 26921887                     5551 files"
+ },
+ "07-065": {
+  "cmd": "java -jar app/target/scala-2.13/txn-processor.jar",
+  "text": "07:49:47.058 INFO  Main$ - starting: period 2026-11, input data/input/transactions-2026-11.csv\n07:49:47.081 INFO  Pipeline - read 64 transaction lines and 4 accounts for 2026-11\n07:49:47.100 WARN  Pipeline - line 18: '-4.00' is not a positive amount\n07:49:47.100 WARN  Pipeline - line 32: expected 6 fields, found 7\n07:49:47.100 WARN  Pipeline - line 44: '2026-11-31' is not a date\n07:49:47.100 WARN  Pipeline - line 59: unknown type 'REFUND'\n07:49:47.120 INFO  Pipeline - accepted 55, rejected 5, overdraft fees 1\n07:49:47.158 INFO  Pipeline - wrote data/output/summary.txt\n07:49:47.158 INFO  Pipeline - wrote data/output/rejections.csv\n07:49:47.159 INFO  Pipeline - wrote data/output/accepted.csv\n07:49:47.160 INFO  Main$ - finished in 456 ms: Completed(55,9) (exit code 0)\nexit code: 0"
+ },
+ "07-066": {
+  "cmd": "java -Dprocessor.max-rejection-rate=0.05 -jar app/target/scala-2.13/txn-processor.jar",
+  "text": "07:49:47.678 INFO  Pipeline - wrote data/output/accepted.csv\n07:49:47.679 ERROR Pipeline - rejection rate 14.1% is above 5.0%\n07:49:47.680 INFO  Main$ - finished in 458 ms: TooManyRejections(0.140625) (exit code 2)\nexit code: 2"
+ },
+ "07-067": {
+  "cmd": "TXN_INPUT_FILE=data/input/missing.csv java -jar app/target/scala-2.13/txn-processor.jar",
+  "text": "07:49:48.156 ERROR Pipeline - cannot read data/input/missing.csv: data/input/missing.csv (No such file or directory)\n07:49:48.156 INFO  Main$ - finished in 413 ms: Failed(cannot read data/input/missing.csv: data/input/missing.csv (No such file or directory)) (exit code 1)\nexit code: 1"
+ },
+ "07-068": {
+  "cmd": "git init -b main; git status --short",
+  "text": "?? .github/\n?? .gitignore\n?? .scalafix.conf\n?? .scalafmt.conf\n?? README.md\n?? app/\n?? build.sbt\n?? core/"
+ },
+ "07-069": {
+  "cmd": "git add .; git commit -m \"Initial version of txn-processor\"; git log --oneline",
+  "text": "5300a00 Initial version of txn-processor"
+ },
+ "07-070": {
+  "cmd": "git switch -c feature/lower-student-overdraft; git branch",
+  "text": "* feature/lower-student-overdraft\n  main\nSwitched to a new branch 'feature/lower-student-overdraft'"
+ },
+ "07-071": {
+  "cmd": "git diff",
+  "text": "diff --git a/app/src/main/resources/application.conf b/app/src/main/resources/application.conf\nindex 505cab7..b578db5 100644\n--- a/app/src/main/resources/application.conf\n+++ b/app/src/main/resources/application.conf\n@@ -17,6 +17,6 @@ processor {\n     max-single-payment = 5000.00\n     blocked-categories = [GAMBLING, CRYPTO]\n     overdraft-fee      = 15.00\n-    overdraft-limits { standard = 200.00, student = 100.00, premium = 1000.00 }\n+    overdraft-limits { standard = 200.00, student = 75.00, premium = 1000.00 }"
+ },
+ "07-072": {
+  "cmd": "git commit -am \"Lower the student overdraft limit to 75\"; git log --oneline --graph --all",
+  "text": "* d832945 Lower the student overdraft limit to 75\n* 5300a00 Initial version of txn-processor"
+ },
+ "07-073": {
+  "cmd": "git switch main; git merge --no-ff feature/lower-student-overdraft; git log --oneline --graph",
+  "text": "*   97dd656 Merge feature/lower-student-overdraft\n|\\  \n| * d832945 Lower the student overdraft limit to 75\n|/  \n* 5300a00 Initial version of txn-processor"
+ },
+ "07-079": {
+  "cmd": "./scripts/ci.sh",
+  "text": "[info] scalafmt: Checking 1 Scala sources (txn-processor/core)...\n[info] Running scalafix on 1 Scala sources (incremental)\n[info] Running scalafix on 6 Scala sources\n[info] Running scalafix on 1 Scala sources\n[info] Tests: succeeded 16, failed 0, canceled 0, ignored 0, pending 0\n[info] All tests passed.\n[info] Tests: succeeded 4, failed 0, canceled 0, ignored 0, pending 0\n[info] All tests passed.\n[info] Built: txn-processor/app/target/scala-2.13/txn-processor.jar\nCI checks passed: formatted, lint-clean, tested, packaged."
+ },
+ "08-003": {
+  "cmd": "sbt \"runMain fundamentals.SingleMachine load-all\"",
+  "text": "loaded 6,000,000 lines into memory\nException in thread \"main\" java.lang.OutOfMemoryError: Java heap space\n[error] nonzero exit code returned from runner: 1\n[error] (Compile / runMain) nonzero exit code returned from runner: 1",
+  "bad": 1
+ },
+ "08-005": {
+  "cmd": "sbt \"runMain fundamentals.SingleMachine stream\"",
+  "text": "  CASH            251,000,000.00\n  EATING_OUT      251,000,000.00\n  GROCERIES       250,990,000.00\n  RENT            250,990,000.00\n  TRAVEL          251,000,000.00\n  UTILITIES       250,990,000.00\nsingle machine (stream): 2.5 s on 1 thread"
+ },
+ "08-012": {
+  "cmd": "sbt \"runMain fundamentals.Caching\"",
+  "text": "without cache: every query reads the CSV files again\n  count travel                              1,000,000 rows in 10.4 s\n  count rent                                1,000,000 rows in 4.3 s\nwith cache:\n  count all (fills the cache)               6,000,000 rows in 9.6 s\n  count travel                              1,000,000 rows in 1.3 s\n  count rent                                1,000,000 rows in 0.7 s\ncached in executor memory: 60.3 MB"
+ },
+ "08-016": {
+  "cmd": "ls -la data/transactions; head -n 4 …part-00000…csv; du -sh data/transactions",
+  "text": "           0  _SUCCESS\n    33513032  part-00000-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n    33513032  part-00001-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n    33513032  part-00002-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n    33513032  part-00003-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n    33513032  part-00004-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n    33513032  part-00005-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n    33513032  part-00006-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n    33513032  part-00007-939030b3-656c-4a45-9dd3-75ae7760d8d8-c000.csv\n\nid,date,account,category,amount\nT000000000,2026-11-01,NW-1000,GROCERIES,1.0\nT000000001,2026-11-02,NW-3919,TRAVEL,80.07\nT000000002,2026-11-03,NW-1838,UTILITIES,159.14\n\n258M\tdata/transactions"
+ },
+ "08-023": {
+  "cmd": "sbt \"runMain fundamentals.FaultTolerance\"",
+  "text": "  partition 0 done (attempt 0)\n  partition 1 done (attempt 0)\n  !! simulated machine failure in partition 2 (attempt 0)\n  partition 3 done (attempt 0)\n10:23:28 ERROR Executor: Exception in task 2.0 in stage 0.0 (TID 2)\n  partition 2 done (attempt 1)\ntotal = 500500 (expected 500500)"
+ },
+ "08-036": {
+  "cmd": "sbt \"runMain fundamentals.Distributed local[1]\"",
+  "text": "input partitions: 3\n  CASH            251,000,000.00   1,000,000\n  EATING_OUT      251,000,000.00   1,000,000\n  GROCERIES       250,990,000.00   1,000,000\n  RENT            250,990,000.00   1,000,000\n  TRAVEL          251,000,000.00   1,000,000\n  UTILITIES       250,990,000.00   1,000,000\nSpark (local[1]): 16.5 s with 1 parallel task slot(s)"
+ },
+ "08-037": {
+  "cmd": "sbt \"runMain fundamentals.Distributed local[2]\"",
+  "text": "input partitions: 3\n  CASH            251,000,000.00   1,000,000\n  EATING_OUT      251,000,000.00   1,000,000\n  GROCERIES       250,990,000.00   1,000,000\n  RENT            250,990,000.00   1,000,000\n  TRAVEL          251,000,000.00   1,000,000\n  UTILITIES       250,990,000.00   1,000,000\nSpark (local[2]): 19.2 s with 2 parallel task slot(s)"
+ },
+ "08-049": {
+  "cmd": "sbt \"runMain fundamentals.Partitions\"",
+  "text": "partition 0: records 1, 2, 3        task  0 on task 0.0 in stage 0.0 (TID 0)\npartition 1: records 4, 5, 6        task  1 on task 1.0 in stage 0.0 (TID 1)\npartition 2: records 7, 8, 9        task  2 on task 2.0 in stage 0.0 (TID 2)\npartition 3: records 10, 11, 12     task  3 on task 3.0 in stage 0.0 (TID 3)\nlineage (how Spark could rebuild the result):\n(4) MapPartitionsRDD[3] at filter at Partitions.scala:20 []\n |  MapPartitionsRDD[2] at map at Partitions.scala:20 []\n |  ParallelCollectionRDD[0] at parallelize at Partitions.scala:13 []\nresult: 6, 12, 18, 24"
+ },
+ "08-047": {
+  "cmd": "sbt \"runMain fundamentals.Formats\"",
+  "text": "CSV        268.1 MB\nParquet     68.1 MB\nround 1: sum of one column\n  from CSV (reads every byte)        total 1,505,970,000.00 in 6.0 s\n  from Parquet (reads one column)    total 1,505,970,000.00 in 2.1 s\nround 2: sum of one column\n  from CSV (reads every byte)        total 1,505,970,000.00 in 5.0 s\n  from Parquet (reads one column)    total 1,505,970,000.00 in 0.8 s"
+ },
+ "09-005": {
+  "cmd": "curl -O https://dlcdn.apache.org/spark/spark-4.2.1/spark-4.2.1-bin-hadoop3.tgz (and .sha512); sha512sum -c spark-4.2.1-bin-hadoop3.tgz.sha512",
+  "text": "555086267 spark-4.2.1-bin-hadoop3.tgz\n158 spark-4.2.1-bin-hadoop3.tgz.sha512\nspark-4.2.1-bin-hadoop3.tgz: OK"
+ },
+ "09-006": {
+  "cmd": "ls $SPARK_HOME; cat $SPARK_HOME/RELEASE; ls $SPARK_HOME/jars | wc -l",
+  "text": "LICENSE\nNOTICE\nR\nREADME.md\nRELEASE\nbin\nconf\ndata\nexamples\njars\nkubernetes\nlicenses\nlogs\npython\nsbin\nwork\nyarn\n\nSpark 4.2.1 (git revision 61761839608) built for Hadoop 3.5.0\nBuild flags: -B -Pyarn -Pkubernetes -Psparkr -Phadoop-3 -Phive -Phive-thriftserver\n\n277\nspark-core_2.13-4.2.1.jar\nspark-sql_2.13-4.2.1.jar"
+ },
+ "09-010": {
+  "cmd": "jps -l | grep spark",
+  "text": "21016 org.apache.spark.deploy.history.HistoryServer\n20699 org.apache.spark.deploy.master.Master\n20797 org.apache.spark.deploy.worker.Worker\n20894 org.apache.spark.deploy.worker.Worker"
+ },
+ "09-016": {
+  "cmd": "",
+  "text": "spark-internals$ $SPARK_HOME/bin/spark-shell --master spark://localhost:7077 --properties-file spark.conf\nWARNING: Using incubator modules: jdk.incubator.vector\nWelcome to\n      ____              __\n     / __/__  ___ _____/ /__\n    _\\ \\/ _ \\/ _ `/ __/  '_/\n   /___/ .__/\\_,_/_/ /_/\\_\\   version 4.2.1\n      /_/\n         \nUsing Scala version 2.13.18 (OpenJDK 64-Bit Server VM, Java 21.0.12.1)\nType in expressions to have them evaluated.\nType :help for more information.\n26/11/28 11:21:25 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes \nwhere applicable\nSpark context Web UI available at http://localhost:4040\nSpark context available as 'sc' (master = spark://localhost:7077, app id = app-20261128112127-0001).\nSpark session available as 'spark'."
+ },
+ "09-017": {
+  "cmd": "",
+  "text": "scala> spark\nval res0: org.apache.spark.sql.SparkSession = org.apache.spark.sql.classic.SparkSession@14cc127b\nscala> sc\nval res1: org.apache.spark.SparkContext = org.apache.spark.SparkContext@2901e61e\nscala> spark.sparkContext eq sc\nval res2: Boolean = true\nscala> sc.defaultParallelism\nval res3: Int = 2",
+  "label": "In the Spark shell"
+ },
+ "09-024": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Anatomy target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "WARNING: Using incubator modules: jdk.incubator.vector\n26/11/28 11:26:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\nSpark version       : 4.2.1\napplication id      : app-20261128112649-0002\nmaster              : spark://localhost:7077\ndeploy mode         : client\ndriver runs on      : localhost\ndefault parallelism : 2\ndriver process id   : 26455\nexecutor 0 runs in process 26636\nexecutor 1 runs in process 26641\nsame SparkContext?  : true"
+ },
+ "09-031": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Lazy target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "read (schema given)                            5.41 s  jobs run: 0\nfilter: quantity > 0                           0.12 s  jobs run: 0\nwithColumn: revenue = qty * price              0.08 s  jobs run: 0\ngroupBy store, sum revenue                     0.35 s  jobs run: 0\nACTION count()                                19.84 s  jobs run: 3\nACTION orderBy + take(3)                       7.80 s  jobs run: 2\nACTION count() again (computed again)          4.46 s  jobs run: 3\n40 stores; top 3: ST39 17,318,100, ST14 17,299,650, ST29 17,279,850\nread with inferSchema (a hidden action!)      17.05 s  jobs run: 2"
+ },
+ "09-032": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Lazy target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- HashAggregate(keys=[store#2], functions=[sum(revenue#7)])\n   +- Exchange hashpartitioning(store#2, 200), ENSURE_REQUIREMENTS, [plan_id=294]\n      +- HashAggregate(keys=[store#2], functions=[partial_sum(revenue#7)])\n         +- Project [store#2, (cast(quantity#4 as double) * price#5) AS revenue#7]\n            +- Filter (isnotnull(quantity#4) AND (quantity#4 > 0))\n               +- FileScan csv [store#2,quantity#4,price#5] Batched: false, DataFilters: [isnotnull(quantity#4), (quantity#4 > 0)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:spark-internals/data/sales], PartitionFilters: [], PushedFilters: [IsNotNull(quantity), GreaterThan(quantity,0)], ReadSchema: struct<store:string,quantity:int,price:double>"
+ },
+ "09-037": {
+  "cmd": "",
+  "text": "scala> val nums = sc.parallelize(1 to 100, 4)\nval nums: org.apache.spark.rdd.RDD[Int] = ParallelCollectionRDD[0] at parallelize at <console>:1\nscala> val picked = nums.map(_ * 2).filter(_ % 3 == 0)\nval picked: org.apache.spark.rdd.RDD[Int] = MapPartitionsRDD[2] at filter at <console>:1\nscala> picked.count()\nval res4: Long = 33                                                             "
+ },
+ "09-038": {
+  "cmd": "",
+  "text": "scala> val sums = nums.map(n => (n % 5, n)).reduceByKey(_ + _)\nval sums: org.apache.spark.rdd.RDD[(Int, Int)] = ShuffledRDD[4] at reduceByKey at <console>:1\nscala> sums.collect()\nval res5: Array[(Int, Int)] = Array((4,1030), (0,1050), (1,970), (2,990), (3,1010))\nscala> println(sums.toDebugString)\n(4) ShuffledRDD[4] at reduceByKey at <console>:1 []\n +-(4) MapPartitionsRDD[3] at map at <console>:1 []\n    |  ParallelCollectionRDD[0] at parallelize at <console>:1 []"
+ },
+ "09-040": {
+  "cmd": "$SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class solutions.JobsStagesTasks ../solutions/target/scala-2.13/ch09-solutions_2.13-1.0.jar",
+  "text": "map + filter + count                             jobs 1  stages 1  tasks 4\nmap + reduceByKey + collect                      jobs 1  stages 2  tasks 8\nmap + reduceByKey(8) + sortByKey + collect       jobs 2  stages 4  tasks 25"
+ },
+ "09-043": {
+  "cmd": "$SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Dependencies target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "partitions: lines 6, sold 6, totals 6\nsold depends on    : OneToOneDependency\ntotals depends on  : ShuffleDependency\nlineage of totals (each indentation step = a new stage):\n(6) ShuffledRDD[5] at reduceByKey at Dependencies.scala:17 []\n +-(6) MapPartitionsRDD[4] at filter at Dependencies.scala:15 []\n    |  MapPartitionsRDD[3] at map at Dependencies.scala:14 []\n    |  MapPartitionsRDD[2] at filter at Dependencies.scala:13 []\n    |  data/sales MapPartitionsRDD[1] at textFile at Dependencies.scala:12 []\n    |  data/sales HadoopRDD[0] at textFile at Dependencies.scala:12 []\nsame answer: true (40 stores)\nstage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC\n0      job 0: reduceByKey             6   11.5s  111.9 MB     3.4 KB          -       -  503ms\n1      job 0: reduceByKey             6    1.7s         -          -     3.4 KB       -    0ms\n2      job 1: groupByKey              6    3.8s  111.9 MB   210.3 KB          -       -  470ms\n3      job 1: groupByKey              6    4.3s         -          -   210.3 KB       -   43ms"
+ },
+ "09-050": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --conf spark.sql.adaptive.enabled=false --class internals.Pipeline target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "   7.1 s  + executor 1 added on 127.0.0.1 (1 core)\n   8.8 s  + executor 0 added on 127.0.0.1 (1 core)\n  10.8 s  job 0 started: stages 0\n  10.8 s    stage 0 (attempt 0) submitted: 1 tasks\n  13.5 s  job 0 ended: JobSucceeded\n  14.4 s  job 1 started: stages 1, 2\n  14.4 s    stage 1 (attempt 0) submitted: 2 tasks\n  28.3 s    stage 2 (attempt 0) submitted: 200 tasks\n  39.5 s  job 1 ended: JobSucceeded\n  39.6 s  job 2 started: stages 3, 4, 5\n  39.6 s    stage 4 (attempt 0) submitted: 200 tasks\n  44.8 s    stage 5 (attempt 0) submitted: 44 tasks\n  52.1 s  job 2 ended: JobSucceeded\n  52.4 s  job 3 started: stages 6\n  52.5 s    stage 6 (attempt 0) submitted: 1 tasks\n  52.6 s  job 3 ended: JobSucceeded\n  53.0 s  job 4 started: stages 7\n  53.0 s    stage 7 (attempt 0) submitted: 1 tasks\n  53.5 s  job 4 ended: JobSucceeded"
+ },
+ "09-051": {
+  "cmd": "=",
+  "text": "stage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC\n0      job 0: write the report        1    2.6s    0.7 KB          -          -       -   26ms\n1      job 1: write the report        2   14.0s  111.9 MB     7.7 KB          -       - 1130ms\n2      job 1: write the report      200   11.2s         -          -     7.7 KB       -  110ms\n4      job 2: write the report      200    5.2s         -     4.2 KB     7.7 KB       -  284ms\n5      job 2: write the report       44    7.4s         -          -     4.2 KB       -  345ms\n6      job 3: show the first rows     1    0.1s         -          -          -       -    0ms\n7      job 4: show the first rows     1    0.6s   10.5 KB          -          -       -    0ms",
+  "label": "Numbers for each stage"
+ },
+ "09-055": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Pipeline target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "   6.4 s  + executor 1 added on 127.0.0.1 (1 core)\n   6.5 s  + executor 0 added on 127.0.0.1 (1 core)\n   8.6 s  job 0 started: stages 0\n   8.6 s    stage 0 (attempt 0) submitted: 1 tasks\n  11.3 s  job 0 ended: JobSucceeded\n  12.2 s  job 1 started: stages 1\n  12.2 s    stage 1 (attempt 0) submitted: 2 tasks\n  29.8 s  job 1 ended: JobSucceeded\n  30.2 s  job 2 started: stages 2, 3\n  30.2 s    stage 3 (attempt 0) submitted: 1 tasks\n  31.5 s  job 2 ended: JobSucceeded\n  31.6 s  job 3 started: stages 4, 5\n  31.6 s    stage 5 (attempt 0) submitted: 1 tasks\n  32.4 s  job 3 ended: JobSucceeded\n  32.6 s  job 4 started: stages 6, 7, 8\n  32.7 s    stage 8 (attempt 0) submitted: 1 tasks\n  34.1 s  job 4 ended: JobSucceeded\n  34.5 s  job 5 started: stages 9\n  34.5 s    stage 9 (attempt 0) submitted: 1 tasks\n  35.0 s  job 5 ended: JobSucceeded\n  35.3 s  job 6 started: stages 10\n  35.3 s    stage 10 (attempt 0) submitted: 1 tasks\n  36.0 s  job 6 ended: JobSucceeded"
+ },
+ "09-056": {
+  "cmd": "=",
+  "text": "stage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC\n0      job 0: write the report        1    2.6s    0.7 KB          -          -       -   10ms\n1      job 1: write the report        2   17.5s  111.9 MB     7.7 KB          -       - 2062ms\n3      job 2: write the report        1    1.3s         -          -     7.7 KB       -    0ms\n5      job 3: write the report        1    0.8s         -     4.2 KB     7.7 KB       -    0ms\n8      job 4: write the report        1    1.4s         -          -     4.2 KB       -    0ms\n9      job 5: show the first rows     1    0.5s         -          -          -       -    0ms\n10     job 6: show the first rows     1    0.7s    1.6 KB          -          -       -    0ms",
+  "label": "Numbers for each stage"
+ },
+ "09-062": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --conf spark.sql.autoBroadcastJoinThreshold=-1 --class internals.Pipeline target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "Stage metrics:\nstage  job                        tasks    time     input  shuffle W  shuffle R   spill     GC\n0      job 1: write the report        2   19.3s  111.9 MB    33.0 MB          -       -  694ms\n1      job 0: write the report        1   18.5s    0.7 KB     2.9 KB          -       -    9ms\n4      job 2: write the report        2    7.5s         -     7.7 KB    33.0 MB       -  564ms\n8      job 3: write the report        1    0.9s         -          -     7.7 KB       -    0ms\n12     job 4: write the report        1    0.2s         -     4.2 KB     7.7 KB       -    0ms\n17     job 5: write the report        1    1.9s         -          -     4.2 KB       -   15ms\n18     job 6: show the first rows     1    0.9s         -          -          -       -    0ms\n19     job 7: show the first rows     1    0.4s    1.6 KB          -          -       -    0ms"
+ },
+ "09-067": {
+  "cmd": "$SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Scheduling target/scala-2.13/spark-internals_2.13-1.0.jar 8",
+  "text": "8 tasks on 2 executor(s) with 1 core each: 8.4 s\nexecutor 0   | 11111111333333335555555577777777 |\nexecutor 1   | 00000000222222224444444466666666 |\n           each character = 0.25 s; the digit is the partition number"
+ },
+ "09-068": {
+  "cmd": "$SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Scheduling target/scala-2.13/spark-internals_2.13-1.0.jar 5",
+  "text": "5 tasks on 2 executor(s) with 1 core each: 6.5 s\nexecutor 0   | 00000000 33333333        |\nexecutor 1   | 111111112222222244444444 |\n           each character = 0.25 s; the digit is the partition number"
+ },
+ "09-069": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --total-executor-cores 1 --class internals.Scheduling target/scala-2.13/spark-internals_2.13-1.0.jar 8",
+  "text": "8 tasks on 1 executor(s) with 1 core each: 16.5 s\nexecutor 0   |000000001111111122222222 3333333344444444555555556666666677777777 |\n           each character = 0.25 s; the digit is the partition number"
+ },
+ "09-072": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --conf spark.dynamicAllocation.enabled=true --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.dynamicAllocation.minExecutors=0 --conf spark.dynamicAllocation.executorIdleTimeout=10s --class internals.Allocation target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "burst 1: 6 tasks\n   0.2 s  job 0 started: stages 0\n   0.3 s    stage 0 (attempt 0) submitted: 6 tasks\n   9.7 s  + executor 0 added on 127.0.0.1 (1 core)\n  11.2 s  + executor 1 added on 127.0.0.1 (1 core)\n  22.2 s  job 0 ended: JobSucceeded\nidle for 25 s\n  36.5 s  - executor 0 removed: Executor killed by driver.\n  37.3 s  - executor 1 removed: Executor killed by driver.\nburst 2: 6 tasks\n  47.3 s  job 1 started: stages 1\n  47.3 s    stage 1 (attempt 0) submitted: 6 tasks\n  56.9 s  + executor 2 added on 127.0.0.1 (1 core)\n  58.4 s  + executor 3 added on 127.0.0.1 (1 core)\n  69.0 s  job 1 ended: JobSucceeded"
+ },
+ "09-077": {
+  "cmd": "SPARK_HOME/bin/spark-submit --master spark://localhost:7077 --properties-file spark.conf --class internals.Recovery target/scala-2.13/spark-internals_2.13-1.0.jar",
+  "text": "   0.4 s  job 0 started: stages 0\n   0.4 s    stage 0 (attempt 0) submitted: 2 tasks\n   5.4 s  + executor 1 added on 127.0.0.1 (1 core)\n   6.7 s  + executor 0 added on 127.0.0.1 (1 core)\n   7.5 s  job 0 ended: JobSucceeded\n   8.6 s  job 1 started: stages 1, 2\n   8.6 s    stage 1 (attempt 0) submitted: 4 tasks\n  11.3 s    stage 2 (attempt 0) submitted: 4 tasks\n26/11/28 11:34:18 ERROR TaskSchedulerImpl: Lost executor 1 on 127.0.0.1: Command exited with code 1\n26/11/28 11:34:18 WARN TaskSetManager: Lost task 1.0 in stage 2.0 (TID 7) (127.0.0.1 executor 1): ExecutorLostFailure (executor 1 exited caused by one of the running tasks) Reason: Command exited with code 1\n  15.0 s      task for partition 1 on executor 1 FAILED: ExecutorLostFailure\n  15.0 s  - executor 1 removed: Command exited with code 1\n  19.7 s  + executor 2 added on 127.0.0.1 (1 core)\n26/11/28 11:34:24 WARN TaskSetManager: Lost task 3.0 in stage 2.0 (TID 10) (127.0.0.1 executor 2): FetchFailed(null, shuffleId=0, mapIndex=-1, mapId=-1, reduceId=3, message=\norg.apache.spark.shuffle.MetadataFetchFailedException: Missing an output location for shuffle 0 partition 3\n  21.3 s      task for partition 3 on executor 2 FAILED: FetchFailed\n  21.5 s    stage 1 (attempt 1) submitted: 2 tasks\n  22.3 s    stage 2 (attempt 1) submitted: 1 tasks\n  25.4 s  job 1 ended: JobSucceeded\nresult: 400000 values in 10 keys: (0,40000), (1,40000), (2,40000) ..."
  }
 }

@@ -120,7 +120,7 @@
    [
     "1-thinking-like-a-programmer.md",
     "Thinking like a programmer",
-    4
+    5
    ],
    [
     "2-making-decisions.md",
@@ -161,27 +161,253 @@
  },
  "4": {
   "title": "Objects and Classes",
-  "lessons": []
+  "lessons": [
+   [
+    "1-classes-and-objects.md",
+    "Classes and objects",
+    7
+   ],
+   [
+    "2-inheritance-and-traits.md",
+    "Inheritance and traits",
+    8
+   ],
+   [
+    "3-companion-objects-and-case-classes.md",
+    "Companion objects and case classes",
+    8
+   ],
+   [
+    "4-sealed-traits-and-good-design.md",
+    "Sealed traits, and good design",
+    9
+   ],
+   [
+    "5-project-a-bank.md",
+    "Project: a bank",
+    13
+   ],
+   [
+    "6-case-study-and-common-mistakes.md",
+    "Case study and common mistakes",
+    6
+   ]
+  ]
  },
  "5": {
   "title": "Collections and Functional Programming",
-  "lessons": []
+  "lessons": [
+   [
+    "1-the-collections-family.md",
+    "The collections family",
+    10
+   ],
+   [
+    "2-mutable-and-immutable.md",
+    "Mutable and immutable",
+    4
+   ],
+   [
+    "3-functions-as-values.md",
+    "Functions as values",
+    6
+   ],
+   [
+    "4-fold-reduce-and-groupby.md",
+    "Fold, reduce and groupBy",
+    3
+   ],
+   [
+    "5-pure-functions-and-lazy-evaluation.md",
+    "Pure functions and lazy evaluation",
+    7
+   ],
+   [
+    "6-how-fast-are-collections.md",
+    "How fast are collections?",
+    3
+   ],
+   [
+    "7-project-transaction-analytics.md",
+    "Project: transaction analytics",
+    8
+   ],
+   [
+    "8-case-study-and-common-mistakes.md",
+    "Case study and common mistakes",
+    6
+   ]
+  ]
  },
  "6": {
   "title": "Advanced Scala and Types",
-  "lessons": []
+  "lessons": [
+   [
+    "1-advanced-patterns-and-generics.md",
+    "Advanced patterns and generics",
+    5
+   ],
+   [
+    "2-errors-as-values.md",
+    "Errors as values",
+    6
+   ],
+   [
+    "3-for-comprehensions-and-currying.md",
+    "For-comprehensions and currying",
+    3
+   ],
+   [
+    "4-implicits-and-type-classes.md",
+    "Implicits and type classes",
+    4
+   ],
+   [
+    "5-futures-and-thread-safety.md",
+    "Futures and thread safety",
+    6
+   ],
+   [
+    "6-scala-2-and-scala-3.md",
+    "Scala 2 and Scala 3",
+    3
+   ],
+   [
+    "7-project-loading-files-in-parallel.md",
+    "Project: loading files in parallel",
+    9
+   ],
+   [
+    "8-case-study-and-common-mistakes.md",
+    "Case study and common mistakes",
+    5
+   ]
+  ]
  },
  "7": {
   "title": "Professional Scala Engineering",
-  "lessons": []
+  "lessons": [
+   [
+    "1-projects-sbt-and-dependencies.md",
+    "Projects, sbt and dependencies",
+    7
+   ],
+   [
+    "2-settings-logs-and-errors.md",
+    "Settings, logs and errors",
+    8
+   ],
+   [
+    "3-the-core-and-its-tests.md",
+    "The core, and its tests",
+    11
+   ],
+   [
+    "4-running-formatting-and-debugging.md",
+    "Running, formatting and debugging",
+    4
+   ],
+   [
+    "5-profiling-and-packaging.md",
+    "Profiling and packaging",
+    3
+   ],
+   [
+    "6-git-reviews-and-continuous-integration.md",
+    "Git, reviews and continuous integration",
+    6
+   ],
+   [
+    "7-case-study-and-common-mistakes.md",
+    "Case study and common mistakes",
+    4
+   ]
+  ]
  },
  "8": {
   "title": "Distributed Computing and Apache Spark",
-  "lessons": []
+  "lessons": [
+   [
+    "1-when-one-machine-is-not-enough.md",
+    "When one machine is not enough",
+    4
+   ],
+   [
+    "2-clusters-and-parallel-work.md",
+    "Clusters and parallel work",
+    7
+   ],
+   [
+    "3-the-network-and-surviving-failures.md",
+    "The network, and surviving failures",
+    4
+   ],
+   [
+    "4-from-hadoop-to-spark.md",
+    "From Hadoop to Spark",
+    7
+   ],
+   [
+    "5-your-first-spark-application.md",
+    "Your first Spark application",
+    6
+   ],
+   [
+    "6-results-and-file-formats.md",
+    "Results, and file formats",
+    4
+   ],
+   [
+    "7-case-study-and-common-mistakes.md",
+    "Case study and common mistakes",
+    5
+   ]
+  ]
  },
  "9": {
   "title": "Inside Apache Spark",
-  "lessons": []
+  "lessons": [
+   [
+    "1-a-real-spark-cluster.md",
+    "A real Spark cluster",
+    5
+   ],
+   [
+    "2-driver-executors-and-sessions.md",
+    "Driver, executors and sessions",
+    6
+   ],
+   [
+    "3-packaging-and-submitting.md",
+    "Packaging and submitting",
+    4
+   ],
+   [
+    "4-lazy-evaluation.md",
+    "Lazy evaluation",
+    5
+   ],
+   [
+    "5-jobs-stages-and-tasks.md",
+    "Jobs, stages and tasks",
+    8
+   ],
+   [
+    "6-project-the-revenue-report.md",
+    "Project: the revenue report",
+    13
+   ],
+   [
+    "7-scheduling-and-executors.md",
+    "Scheduling and executors",
+    6
+   ],
+   [
+    "8-lineage-recovery-and-a-case-study.md",
+    "Lineage, recovery and a case study",
+    8
+   ]
+  ]
  },
  "10": {
   "title": "RDDs, DataFrames and Datasets",
