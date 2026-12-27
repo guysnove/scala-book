@@ -116,7 +116,7 @@ Three more VS Code and Metals features you’ll use daily. First, the Command Pa
 
 Second, “go to definition”. Click on a name and press F12, and the cursor jumps to the place where that name is defined. In a long program, or in a library, this is how you find out where something comes from. Ctrl and a click does the same with the mouse.
 
-<div class="pair"><div markdown="1">
+<div class="pair" markdown="1"><div markdown="1">
 **Before**
 
 ```scala

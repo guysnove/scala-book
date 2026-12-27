@@ -9,7 +9,7 @@ lesson: 3
 
 ### What a for-comprehension really is
 
-<div class="pair"><div markdown="1">
+<div class="pair" markdown="1"><div markdown="1">
 **You write**
 
 ```scala

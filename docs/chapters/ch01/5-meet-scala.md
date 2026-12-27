@@ -17,7 +17,7 @@ Writing Spark code in Scala gives you its complete interface, the compiler check
 
 ## The same task, two styles (a preview)
 
-<div class="pair"><div markdown="1">
+<div class="pair" markdown="1"><div markdown="1">
 **Step by step (imperative)**
 
 ```scala
