@@ -599,3 +599,76 @@
   - d>b
   - d>c
   - d>e
+13-039:
+  alt: 'Four layers, from bottom to top: object storage, such as S3 or ADLS; open file formats, such as Parquet; an open table format, which adds a transaction log, such as Delta Lake, Iceberg or Hudi; and a catalog, which holds the names of the tables and the permissions.'
+  box: 460
+  vgap: 16
+  rows:
+  - - 'c|Catalog|names of tables, permissions: Hive metastore, Unity Catalog'
+  - - 't|Open table format|a transaction log: Delta Lake, Iceberg, Hudi|hot'
+  - - f|Open file formats|Parquet, ORC, Avro, JSON, CSV
+  - - 's|Object storage|S3, ADLS, GCS: cheap and huge'
+13-048:
+  alt: Writer 1 runs an UPDATE and writer 2 a DELETE. Both read files X and Y of version 1. Writer 2 writes 002.json first, and is committed. Writer 1 finds that 002.json is taken, checks whether version 2 changed files that it read, and fails with a conflict. It must try again.
+  rows:
+  - - 'a|Writer 1: UPDATE|reads files X and Y of version 1'
+    - 'b|Writer 2: DELETE|reads files X and Y of version 1'
+  - - c|002.json is taken|did version 2 change my files?
+    - d|Writes 002.json first|committed|good
+  - - 'e|Yes: conflict|try again|bad'
+    - '-'
+  edges:
+  - a>c
+  - b>d
+  - d>c
+  - c>e
+13-069:
+  chain:
+  - 1. Bronze|add the raw file, replacing that day
+  - 2. Silver|latest change of each order; MERGE|hot
+  - '3. Erasure|requests: delete and unlink'
+  - 4. Gold|rebuild the reports with SQL
+  - 5. Checks|the counts must add up|good
+14-008:
+  alt: Five tables around claims. claims has the primary key claim_id and the foreign keys member_id, provider_id and diagnosis_code, which point to members, providers and diagnoses. claim_lines has the primary key claim_id and line_no; it points to claims and, with procedure_code, to procedures.
+  rows:
+  - - m|members|PK member_id
+    - p|providers|PK provider_id
+    - d|diagnoses|PK diagnosis_code
+  - - c|claims|PK claim_id; FK member_id, provider_id, diagnosis_code|hot
+  - - l|claim_lines|PK claim_id + line_no; FK procedure_code
+    - r|procedures|PK procedure_code
+  edges:
+  - c>m
+  - c>p
+  - c>d
+  - l>c
+  - l>r
+14-024:
+  chain:
+  - 1. Business process|claims and their payment
+  - 2. Grain|one row = one claim line|hot
+  - '3. Dimensions|who, what, where, when: member, provider, diagnosis, procedure, date'
+  - '4. Facts|the numbers: units, billed, allowed, paid'
+14-025:
+  alt: 'In the middle is the fact table fact_claim_line, with one row for each claim line and the measures units, billed, allowed and paid. Around it are five dimensions, each one join away: dim_date, dim_member with history, dim_provider, dim_diagnosis and dim_procedure.'
+  rows:
+  - - d|dim_date|every attribute of a day
+    - 'm|dim_member|type 2: keeps history'
+    - p|dim_provider|specialty, network
+  - - 'f|fact_claim_line|one row per claim line: units, billed, allowed, paid|hot'
+  - - g|dim_diagnosis|code, category
+    - r|dim_procedure|code, category
+  edges:
+  - f>d
+  - f>m
+  - f>p
+  - f>g
+  - f>r
+14-035:
+  chain:
+  - dims|reference data and first versions
+  - scd|changes, type 1 and type 2
+  - facts|find the key that was valid on the date|hot
+  - checks|grain, keys, totals|good
+  - marts|summaries for the teams

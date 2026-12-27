@@ -244,6 +244,13 @@ def on_pre_build(config):
     if not out.exists() or out.read_text(encoding="utf-8") != js: out.write_text(js, encoding="utf-8")
 
 
+def sqlbox_(arg):
+    """A small database on the page. The mark may name the database and a first query; ⏎ stands for a new line."""
+    if not arg: return '<section class="sqlbox"><noscript>This part needs JavaScript.</noscript></section>'
+    db, _, q = arg.partition("|"); q = re.sub(r" ?⏎ ?", "\n", q.strip())
+    return f'<section class="sqlbox one" data-db="{db.strip()}" data-sql="{esc(q, True)}"><h3>Try it yourself</h3><noscript>This part needs JavaScript.</noscript></section>'
+
+
 MARK = re.compile(r"^\{\{(code|output|diagram|picture|lessons|quiz|ask|exercise|sim|sqlbox|words|contents|taskflow|glossary|graph)(?: (.*?))?\}\}$", re.M)
 
 
@@ -267,7 +274,7 @@ def on_page_markdown(md, page, config, files):
     def one(m):
         kind, arg = m[1], m[2] or ""
         h = {"code": lambda: code(arg), "output": lambda: output(arg), "diagram": lambda: diagram(arg), "picture": lambda: picture(arg, up), "lessons": lambda: lessons(n, up), "quiz": lambda: quiz(n), "ask": lambda: ask(arg), "exercise": lambda: exercise(arg),
-             "sim": lambda: f'<section class="sim" data-sim="{arg}"><noscript>This part needs JavaScript.</noscript></section>', "sqlbox": lambda: '<section class="sqlbox"><noscript>This part needs JavaScript.</noscript></section>',
+             "sim": lambda: f'<section class="sim" data-sim="{arg}"><noscript>This part needs JavaScript.</noscript></section>', "sqlbox": lambda: sqlbox_(arg),
              "words": lambda: words_of(n), "contents": lambda: contents(up), "taskflow": taskflow, "glossary": glossary, "graph": lambda: graph(up)}[kind]()
         page.slots.append(h)
         return f'\n<div class="slot-{len(page.slots) - 1}"></div>\n'

@@ -192,6 +192,31 @@ nav:
               - "Case study: counting in and out": chapters/ch12/8-case-study-counting-in-and-out.md
               - "Practice": chapters/ch12/practice.md
               - "Quiz and summary": chapters/ch12/quiz.md
+          - "13. Spark SQL and Delta Lake":
+              - chapters/ch13/index.md
+              - "SQL basics": chapters/ch13/1-sql-basics.md
+              - "Joins, subqueries and CTEs": chapters/ch13/2-joins-subqueries-and-ctes.md
+              - "Advanced SQL, windows and plans": chapters/ch13/3-advanced-sql-windows-and-plans.md
+              - "Lakes, warehouses and the Delta log": chapters/ch13/4-lakes-warehouses-and-the-delta-log.md
+              - "ACID transactions and schemas": chapters/ch13/5-acid-transactions-and-schemas.md
+              - "Changing data, and time travel": chapters/ch13/6-changing-data-and-time-travel.md
+              - "Keeping tables healthy": chapters/ch13/7-keeping-tables-healthy.md
+              - "Project: a Delta reporting pipeline": chapters/ch13/8-project-a-delta-reporting-pipeline.md
+              - "Case study: why table formats exist": chapters/ch13/9-case-study-why-table-formats-exist.md
+              - "Practice": chapters/ch13/practice.md
+              - "Quiz and summary": chapters/ch13/quiz.md
+      - "Data engineering":
+          - "14. Data Modeling and Data Warehousing":
+              - chapters/ch14/index.md
+              - "Relational design": chapters/ch14/1-relational-design.md
+              - "Keys, and advanced SQL": chapters/ch14/2-keys-and-advanced-sql.md
+              - "Data warehouse fundamentals": chapters/ch14/3-data-warehouse-fundamentals.md
+              - "Slowly changing dimensions": chapters/ch14/4-slowly-changing-dimensions.md
+              - "Project: a claims data warehouse": chapters/ch14/5-project-a-claims-data-warehouse.md
+              - "Dimension patterns": chapters/ch14/6-dimension-patterns.md
+              - "Performance, and a case study": chapters/ch14/7-performance-and-a-case-study.md
+              - "Practice": chapters/ch14/practice.md
+              - "Quiz and summary": chapters/ch14/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

@@ -539,3 +539,12 @@
   - use append mode
   right: 1
   why: The goal is fewer and larger files. Partitioning by customer would make even more of them.
+13-014:
+- question: What does `WHERE customer_id = NULL` return?
+  options:
+  - the rows without a customer
+  - no rows
+  - an error
+  - every row
+  right: 1
+  why: A comparison with NULL is unknown, not true. Write `IS NULL`.

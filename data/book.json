@@ -541,11 +541,93 @@
  },
  "13": {
   "title": "Spark SQL and Delta Lake",
-  "lessons": []
+  "lessons": [
+   [
+    "1-sql-basics.md",
+    "SQL basics",
+    6
+   ],
+   [
+    "2-joins-subqueries-and-ctes.md",
+    "Joins, subqueries and CTEs",
+    5
+   ],
+   [
+    "3-advanced-sql-windows-and-plans.md",
+    "Advanced SQL, windows and plans",
+    6
+   ],
+   [
+    "4-lakes-warehouses-and-the-delta-log.md",
+    "Lakes, warehouses and the Delta log",
+    6
+   ],
+   [
+    "5-acid-transactions-and-schemas.md",
+    "ACID transactions and schemas",
+    5
+   ],
+   [
+    "6-changing-data-and-time-travel.md",
+    "Changing data, and time travel",
+    5
+   ],
+   [
+    "7-keeping-tables-healthy.md",
+    "Keeping tables healthy",
+    5
+   ],
+   [
+    "8-project-a-delta-reporting-pipeline.md",
+    "Project: a Delta reporting pipeline",
+    8
+   ],
+   [
+    "9-case-study-why-table-formats-exist.md",
+    "Case study: why table formats exist",
+    3
+   ]
+  ]
  },
  "14": {
   "title": "Data Modeling and Data Warehousing",
-  "lessons": []
+  "lessons": [
+   [
+    "1-relational-design.md",
+    "Relational design",
+    8
+   ],
+   [
+    "2-keys-and-advanced-sql.md",
+    "Keys, and advanced SQL",
+    5
+   ],
+   [
+    "3-data-warehouse-fundamentals.md",
+    "Data warehouse fundamentals",
+    5
+   ],
+   [
+    "4-slowly-changing-dimensions.md",
+    "Slowly changing dimensions",
+    4
+   ],
+   [
+    "5-project-a-claims-data-warehouse.md",
+    "Project: a claims data warehouse",
+    8
+   ],
+   [
+    "6-dimension-patterns.md",
+    "Dimension patterns",
+    6
+   ],
+   [
+    "7-performance-and-a-case-study.md",
+    "Performance, and a case study",
+    6
+   ]
+  ]
  },
  "15": {
   "title": "Data Ingestion",

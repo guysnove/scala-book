@@ -1067,3 +1067,181 @@
   read:
   - 6-your-own-functions-and-reuse.md
   - Your own functions, and reuse
+13:
+- question: Which clause filters groups after aggregation?
+  options:
+  - HAVING
+  - QUALIFY
+  - WHERE
+  - ORDER BY
+  right: 0
+  why: '`WHERE` works before the grouping, and `QUALIFY` works on window functions.'
+  read:
+  - 3-advanced-sql-windows-and-plans.md
+  - Advanced SQL, windows and plans
+- question: A Spark SQL query and the equivalent DataFrame code…
+  options:
+  - SQL is always faster
+  - can’t be mixed
+  - go through the same optimizer and usually get the same plan
+  - DataFrames are always faster
+  right: 2
+  why: Catalyst makes the same plan from both, so choose by readability.
+  read:
+  - 3-advanced-sql-windows-and-plans.md
+  - Advanced SQL, windows and plans
+- question: What makes a folder of Parquet files a Delta table?
+  options:
+  - a special Parquet version
+  - file names
+  - the `_delta_log` transaction log
+  - a database server
+  right: 2
+  why: Without the log, a reader would mix old and new files.
+  read:
+  - 4-lakes-warehouses-and-the-delta-log.md
+  - Lakes, warehouses and the Delta log
+- question: A Delta overwrite fails half way. Readers then see…
+  options:
+  - an empty table
+  - half old and half new data
+  - an error until repaired
+  - the previous version, unchanged
+  right: 3
+  why: The failed job never wrote its commit, so no reader sees its files.
+  read:
+  - 5-acid-transactions-and-schemas.md
+  - ACID transactions and schemas
+- question: You append a DataFrame with an extra column to a Delta table. By default…
+  options:
+  - the table is rewritten
+  - the column is renamed
+  - the column is dropped silently
+  - the write is rejected (schema enforcement)
+  right: 3
+  why: You allow the change on purpose, with `mergeSchema`.
+  read:
+  - 5-acid-transactions-and-schemas.md
+  - ACID transactions and schemas
+- question: Upserting a day of changes into a Delta table is done with…
+  options:
+  - a full rebuild every time
+  - UNION
+  - INSERT OVERWRITE
+  - MERGE INTO … WHEN MATCHED … WHEN NOT MATCHED
+  right: 3
+  why: It is one statement and one transaction, for rows that exist and rows that are new.
+  read:
+  - 6-changing-data-and-time-travel.md
+  - Changing data, and time travel
+- question: After DELETE, old rows are still readable with VERSION AS OF until…
+  options:
+  - OptimizE runs
+  - 'never: they’re gone at once'
+  - the next query
+  - VACUUM removes the old files (after the retention period)
+  right: 3
+  why: The old files stay on disk, for time travel, until they are older than the limit and `VACUUM` runs.
+  read:
+  - 7-keeping-tables-healthy.md
+  - Keeping tables healthy
+- question: '`OPTIMIZE … ZORDER BY (customer_id)` helps because…'
+  options:
+  - it partitions by customer_id
+  - it adds an index server
+  - it compacts files and clusters rows so min/max statistics can skip files
+  - it caches the table
+  right: 2
+  why: When equal customers are together, the smallest and largest value of each file tell Spark which files it can skip.
+  read:
+  - 7-keeping-tables-healthy.md
+  - Keeping tables healthy
+14:
+- question: A table keyed by (claim_id, line_no) stores procedure_description. Which normal form does this break?
+  options:
+  - none
+  - 3NF
+  - 2NF
+  - 1NF
+  right: 2
+  why: The description depends only on the procedure, which is not even part of the key.
+  read:
+  - 1-relational-design.md
+  - Relational design
+- question: Why does a warehouse dimension need a surrogate key?
+  options:
+  - business keys are too long
+  - for encryption
+  - Spark requires it
+  - Type 2 keeps several versions of the same business key
+  right: 3
+  why: Without it, two versions of the same member could not be told apart.
+  read:
+  - 2-keys-and-advanced-sql.md
+  - Keys, and advanced SQL
+- question: The first thing to declare when designing a fact table is…
+  options:
+  - its partitions
+  - its indexes
+  - its file format
+  - its grain
+  right: 3
+  why: Every later decision depends on what one row means.
+  read:
+  - 3-data-warehouse-fundamentals.md
+  - Data warehouse fundamentals
+- question: A clinic’s name had a typo. Which SCD type fixes it?
+  options:
+  - Type 0
+  - Type 1
+  - Type 2
+  - Type 3
+  right: 1
+  why: The old name was never true, so there is no history to keep.
+  read:
+  - 4-slowly-changing-dimensions.md
+  - Slowly changing dimensions
+- question: PMPM for a quarter is…
+  options:
+  - the average of the monthly PMPMs
+  - total paid ÷ total member months
+  - the sum of monthly PMPMs
+  - the median PMPM
+  right: 1
+  why: Months with more members must count more.
+  read:
+  - 2-keys-and-advanced-sql.md
+  - Keys, and advanced SQL
+- question: Which fact table answers “how long from submission to payment?”
+  options:
+  - periodic snapshot
+  - accumulating snapshot
+  - transaction
+  - factless
+  right: 1
+  why: It has one row for each claim, with a date for every milestone.
+  read:
+  - 3-data-warehouse-fundamentals.md
+  - Data warehouse fundamentals
+- question: Compared with a star, a snowflake…
+  options:
+  - has no fact table
+  - 'normalizes dimensions: less repetition, more joins'
+  - can’t use surrogate keys
+  - has fewer joins
+  right: 1
+  why: The specialty, for example, becomes its own table.
+  read:
+  - 3-data-warehouse-fundamentals.md
+  - Data warehouse fundamentals
+- question: On this chapter’s Delta tables, keys were enforced…
+  options:
+  - by FOREIGN KEY constraints
+  - not at all
+  - 'by pipeline checks: uniqueness and orphan (anti-join) counts'
+  - by PRIMARY KEY constraints
+  right: 2
+  why: Compare the number of rows with the number of different keys, and look for orphans with an anti join.
+  read:
+  - 2-keys-and-advanced-sql.md
+  - Keys, and advanced SQL
