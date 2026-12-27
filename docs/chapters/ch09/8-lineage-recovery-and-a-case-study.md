@@ -26,27 +26,27 @@ Those are recomputed from lineage, and only those. A straggler, a task much slow
 
 {{code 09/spark-internals/src/main/scala/internals/Recovery.scala 1-28}}
 
-This program crashes an executor in the middle of a job. It is a small job: 400,000 numbers in four partitions, mapped to ten keys. That’s stage zero, the map side, which writes shuffle files. `reduceByKey`, into four partitions: stage one, the reduce side, which reads them. And in stage one, each task sleeps for three seconds.
+This program crashes an executor in the middle of a job. It is a small job: 400,000 numbers in four partitions, mapped to ten keys. That’s stage 0, the map side, which writes shuffle files. `reduceByKey`, into four partitions: stage 1, the reduce side, which reads them. And in stage 1, each task sleeps for three seconds.
 
-Then the task for partition one, on its first attempt, calls Runtime `getRuntime` halt. That’s not an exception: it kills the executor’s whole Java process instantly, like pulling the power cable. The crash is simulated, and clearly marked in the code. The executor’s shuffle files are lost with it.
+Then the task for partition 1, on its first attempt, calls Runtime `getRuntime` halt. That’s not an exception: it kills the executor’s whole Java process instantly, like pulling the power cable. The crash is simulated, and clearly marked in the code. The executor’s shuffle files are lost with it.
 
 {{output 09-077}}
 
-After a short job to warm up, job one starts, with stages one and two. Stage one, the map side, four tasks; then stage two, the reduce side. Then the crash. Lost executor one: command exited with code one. The task for partition one failed with `ExecutorLostFailure`, and executor one is removed. About five seconds later the master has started a replacement, executor two, on the worker that lost its executor. Next, a reduce task asks for its blocks, and gets a `FetchFailed` error: missing an output location for shuffle zero.
+After a short job to warm up, job 1 starts, with stages 1 and 2. Stage 1, the map side, four tasks; then stage 2, the reduce side. Then the crash. Lost executor 1: command exited with code 1. The task for partition 1 failed with `ExecutorLostFailure`, and executor 1 is removed. About five seconds later the master has started a replacement, executor 2, on the worker that lost its executor. Next, a reduce task asks for its blocks, and gets a `FetchFailed` error: missing an output location for shuffle zero.
 
-One of the map outputs lived on the dead executor. And here’s lineage at work. Stage one, attempt one, is submitted with just two tasks, not four: the two map outputs that had lived on executor one. Spark re-ran only those partitions, from their recipe. Then stage two, attempt one, with just one task: the only reduce task that still hadn’t finished. And the result: 400,000 values in ten keys, all correct. Job succeeded. Nothing was copied in advance; the recipe was enough.
+One of the map outputs lived on the dead executor. And here’s lineage at work. Stage 1, attempt 1, is submitted with just two tasks, not four: the two map outputs that had lived on executor 1. Spark re-ran only those partitions, from their recipe. Then stage 2, attempt 1, with just one task: the only reduce task that still hadn’t finished. And the result: 400,000 values in ten keys, all correct. Job succeeded. Nothing was copied in advance; the recipe was enough.
 
 ### What just happened
 
 {{diagram 09-078}}
 
-There were four map outputs, written as shuffle files on the executors’ local disks. Executor one crashed, and the two shuffle files on its disk were gone. Which map outputs were on which executor is an example here; the counts match the run. A reduce task couldn’t fetch its block: `FetchFailed`. That’s the signal that map output is missing.
+There were four map outputs, written as shuffle files on the executors’ local disks. Executor 1 crashed, and the two shuffle files on its disk were gone. Which map outputs were on which executor is an example here; the counts match the run. A reduce task couldn’t fetch its block: `FetchFailed`. That’s the signal that map output is missing.
 
 The DAG scheduler looked up the lineage, re-ran the map stage for only the two missing partitions, and then re-ran only the unfinished reduce tasks. No copies of intermediate data were kept, and no checkpoint was needed. Because inputs don’t change, and every step is a deterministic function, running the recipe again gives exactly the same partition. That’s why Spark asks you to write pure functions.
 
 {{picture 09-078 | The Stages page of the recovery application. Four completed stages and one failed stage. “Stage 1 (retry 1)” has 2 tasks, and “stage 2 (retry 1)” has 1. The reason for the failure is: missing an output location for shuffle 0, partition 3.}}
 
-The `HistoryServer` keeps the record. The stages of the recovery application: notice the stage with a retry, shown as attempt one, with fewer tasks than the original attempt.
+The `HistoryServer` keeps the record. The stages of the recovery application: notice the stage with a retry, shown as attempt 1, with fewer tasks than the original attempt.
 
 {{picture 09-080 | The Executors page. Executor 1 is dead, with one failed task and four completed. Executors 0 and 2 are active.}}
 

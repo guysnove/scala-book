@@ -61,7 +61,7 @@ Main mixes in `LazyLogging`, which gives it a logger named after the class. It l
 
 {{code 07/txn-processor/app/src/main/scala/txn/app/Pipeline.scala 7-33}}
 
-How a program treats errors should be decided before it is written, and be written down. A `RunResult` is one of three cases: Completed, exit code zero; `TooManyRejections`, exit code two; Failed, exit code one. The comment states the policy. Format problems and rule violations are data: counted, reported, and the run continues. Infrastructure problems, a missing file, an unwritable folder, bad configuration, are failures: logged, exit code one.
+How a program treats errors should be decided before it is written, and be written down. A `RunResult` is one of three cases: Completed, exit code 0; `TooManyRejections`, exit code 2; Failed, exit code 1. The comment states the policy. Format problems and rule violations are data: counted, reported, and the run continues. Infrastructure problems, a missing file, an unwritable folder, bad configuration, are failures: logged, exit code 1.
 
 `TooManyRejections` is a quality failure: the reports are still written, but the exit code is two, so someone investigates the source. And run: both input files must be readable, as a for over Eithers. If either fails, the reason is logged and the result is Failed. Otherwise, processing begins.
 

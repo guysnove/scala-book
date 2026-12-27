@@ -61,7 +61,7 @@ At the top is the implicit `ExecutionContext` that every `Future` will use. `Usi
 
 {{code 06/async-ingestion/src/main/scala/ingest/Main.scala 32-49}}
 
-Every error is printed through the Describe type class. Totals by type, with `groupMapReduce`. Two output files: the accepted transactions as CSV, and the error report. And if any file couldn’t be read, the program says PARTIAL and exits with code two. Schedulers, which you’ll meet in Chapter 19, use exit codes to decide whether to alert someone or retry.
+Every error is printed through the Describe type class. Totals by type, with `groupMapReduce`. Two output files: the accepted transactions as CSV, and the error report. And if any file couldn’t be read, the program says PARTIAL and exits with code 2. Schedulers, which you’ll meet in Chapter 19, use exit codes to decide whether to alert someone or retry.
 
 ## Run it
 

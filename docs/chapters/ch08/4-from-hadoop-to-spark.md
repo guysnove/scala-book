@@ -18,7 +18,7 @@ lesson: 4
 | 2014 | Spark becomes a top-level Apache project, with version 1.0 |
 | now | Spark 4.x; this book uses Spark 4.2.1 with Scala 2.13 |
 
-A little history, because it explains the design. In 2003, Google published a paper describing its distributed file system. In 2004, the MapReduce paper: a simple way to process huge data sets on thousands of ordinary machines. Open-source developers rebuilt both ideas as Hadoop, developed largely at Yahoo, and it spread everywhere. Spark started in 2009 at the University of California, Berkeley, to fix MapReduce’s biggest weakness, and was open sourced in 2010. It became a top level Apache project in 2014. Today’s Spark is version four; this book uses 4.2.1, with Scala 2.13.
+A little history, because it explains the design. In 2003, Google published a paper describing its distributed file system. In 2004, the MapReduce paper: a simple way to process huge data sets on thousands of ordinary machines. Open-source developers rebuilt both ideas as Hadoop, developed largely at Yahoo, and it spread everywhere. Spark started in 2009 at the University of California, Berkeley, to fix MapReduce’s biggest weakness, and was open sourced in 2010. It became a top level Apache project in 2014. Today’s Spark is version 4; this book uses 4.2.1, with Scala 2.13.
 
 ### HDFS: one file on many machines
 

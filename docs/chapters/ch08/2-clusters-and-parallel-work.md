@@ -47,7 +47,7 @@ Without the cache, the first count took ten seconds, which includes the start of
 
 {{diagram 08-013}}
 
-Partitioning is the key idea. A dataset is one logical thing, but it’s stored and processed as partitions: independent pieces. Here, 6 million rows in eight partitions of about 750,000 rows each. Each partition can be processed separately, in parallel, by a task. Executors run one task per core at a time, taking partitions until all are done. The number of partitions matters: too few, and some cores sit idle; too many tiny ones, and the overhead of scheduling each task dominates.
+Partitioning is the key idea. A dataset is one logical thing, but it’s stored and processed as partitions: independent pieces. Here, 6 million rows in eight partitions of about 750,000 rows each. Each partition can be processed separately, in parallel, by a task. Executors run 1 task per core at a time, taking partitions until all are done. The number of partitions matters: too few, and some cores sit idle; too many tiny ones, and the overhead of scheduling each task dominates.
 
 ### Create the data with Spark
 

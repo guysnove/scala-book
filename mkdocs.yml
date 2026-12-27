@@ -157,6 +157,41 @@ nav:
               - "Lineage, recovery and a case study": chapters/ch09/8-lineage-recovery-and-a-case-study.md
               - "Practice": chapters/ch09/practice.md
               - "Quiz and summary": chapters/ch09/quiz.md
+          - "10. RDDs, DataFrames and Datasets":
+              - chapters/ch10/index.md
+              - "Three APIs, one engine": chapters/ch10/1-three-apis-one-engine.md
+              - "Resilient Distributed Datasets": chapters/ch10/2-resilient-distributed-datasets.md
+              - "Partitioning and persistence": chapters/ch10/3-partitioning-and-persistence.md
+              - "DataFrames": chapters/ch10/4-dataframes.md
+              - "Datasets": chapters/ch10/5-datasets.md
+              - "One calculation, five ways": chapters/ch10/6-one-calculation-five-ways.md
+              - "Catalyst and execution plans": chapters/ch10/7-catalyst-and-execution-plans.md
+              - "Case study: why DataFrames": chapters/ch10/8-case-study-why-dataframes.md
+              - "Practice": chapters/ch10/practice.md
+              - "Quiz and summary": chapters/ch10/quiz.md
+          - "11. Reading and Writing Data":
+              - chapters/ch11/index.md
+              - "Our sources, and reading CSV": chapters/ch11/1-our-sources-and-reading-csv.md
+              - "JSON, text and databases": chapters/ch11/2-json-text-and-databases.md
+              - "Choosing a file format": chapters/ch11/3-choosing-a-file-format.md
+              - "Writing, partitions and small files": chapters/ch11/4-writing-partitions-and-small-files.md
+              - "Cloud storage": chapters/ch11/5-cloud-storage.md
+              - "Project: the ingestion application": chapters/ch11/6-project-the-ingestion-application.md
+              - "Case study: when types are guessed": chapters/ch11/7-case-study-when-types-are-guessed.md
+              - "Practice": chapters/ch11/practice.md
+              - "Quiz and summary": chapters/ch11/quiz.md
+          - "12. Joins, Windows and Transformations":
+              - chapters/ch12/index.md
+              - "Two claim systems, and column work": chapters/ch12/1-two-claim-systems-and-column-work.md
+              - "Nested data, nulls and duplicates": chapters/ch12/2-nested-data-nulls-and-duplicates.md
+              - "Grouping and aggregation": chapters/ch12/3-grouping-and-aggregation.md
+              - "Joins": chapters/ch12/4-joins.md
+              - "Window functions": chapters/ch12/5-window-functions.md
+              - "Your own functions, and reuse": chapters/ch12/6-your-own-functions-and-reuse.md
+              - "Project: the latest valid claim": chapters/ch12/7-project-the-latest-valid-claim.md
+              - "Case study: counting in and out": chapters/ch12/8-case-study-counting-in-and-out.md
+              - "Practice": chapters/ch12/practice.md
+              - "Quiz and summary": chapters/ch12/quiz.md
   - Experiments: experiments.md
   - Questions: questions.md
   - Your review: review.md

@@ -49,21 +49,21 @@ Four partitions of three records, each processed by its own task, numbered 0 to 
 
 {{picture 08-038 | The Jobs page of the Spark UI with four completed jobs. Job 0 took 9 seconds and ran 3 tasks. The other three took 0.1 to 0.3 seconds, with one task each and several skipped.}}
 
-While a Spark application runs, it serves a web interface, the Spark UI, at port 4040. The Jobs page of our run shows four jobs. Each action, and some internal steps, become jobs. Job zero did the heavy work: three tasks, about nine seconds. The others took fractions of a second, working on tiny intermediate results.
+While a Spark application runs, it serves a web interface, the Spark UI, at port 4040. The Jobs page of our run shows four jobs. Each action, and some internal steps, become jobs. Job 0 did the heavy work: three tasks, about nine seconds. The others took fractions of a second, working on tiny intermediate results.
 
 ### The stages
 
 {{picture 08-039 | The Stages page. Stage 0 has 3 tasks, 257.7 MiB of input, and a shuffle write of 1,525 bytes. Stages 2, 4 and 7 have one task each. Four more stages were skipped.}}
 
-Jobs are divided into stages, at every shuffle. Stage zero read the input: 257 megabytes, three tasks. Look at the amount in the column “Shuffle Write”: only 1,500 bytes. Spark summed each partition locally first, so only 18 tiny partial totals crossed the shuffle, not 6 million rows. Later stages read those bytes. Skipped stages are ones whose results Spark could reuse.
+Jobs are divided into stages, at every shuffle. Stage 0 read the input: 257 megabytes, three tasks. Look at the amount in the column “Shuffle Write”: only 1,500 bytes. Spark summed each partition locally first, so only 18 tiny partial totals crossed the shuffle, not 6 million rows. Later stages read those bytes. Skipped stages are ones whose results Spark could reuse.
 
 ### The tasks of one stage
 
 {{picture 08-040 | The details of stage 0. The total time across all tasks is 15 seconds; the stage took 9. A table lists three tasks. Tasks 0 and 1 started at 10:30:14 and took 7 seconds each. Task 2 started at 10:30:21 and took 1 second.}}
 
-Stage zero in detail. Three tasks, one per input partition, with their input sizes: about 97, 97 and 64 megabytes. Locality level: process local, the best possible. Executor: driver, because in local mode the driver process is also the executor. And at the top: total time across all tasks, 15 seconds, but the stage took only nine: the tasks overlapped.
+Stage 0 in detail. Three tasks, one per input partition, with their input sizes: about 97, 97 and 64 megabytes. Locality level: process local, the best possible. Executor: driver, because in local mode the driver process is also the executor. And at the top: total time across all tasks, 15 seconds, but the stage took only nine: the tasks overlapped.
 
-And look at the launch times. Tasks zero and one launched at the same second: two slots, two tasks in parallel. Task two launched seven seconds later, only when a slot became free, and took one second: the first two were slowed by the Java runtime warming up and by the busy machine. That is what parallel work really looks like.
+And look at the launch times. Tasks 0 and 1 launched at the same second: two slots, two tasks in parallel. Task 2 launched seven seconds later, only when a slot became free, and took one second: the first two were slowed by the Java runtime warming up and by the busy machine. That is what parallel work really looks like.
 
 ### The executors
 

@@ -25,11 +25,11 @@ This program makes the schedule visible. It creates as many partitions as the ta
 
 {{output 09-067}}
 
-These are eight tasks on two executors with one core each. Executor zero ran partition one, then three, five and seven. Executor one ran zero, two, four and six. Four waves of two tasks, about eight and a half seconds in total. And no task ever waited while a slot was free: each slot was refilled immediately.
+These are eight tasks on two executors with one core each. Executor 0 ran partition 1, then three, five and seven. Executor 1 ran zero, two, four and six. Four waves of two tasks, about eight and a half seconds in total. And no task ever waited while a slot was free: each slot was refilled immediately.
 
 {{output 09-068}}
 
-With five tasks: executor zero ran partitions zero and three, executor one ran one, two and four. Three waves, about six and a half seconds, and in the last wave only one slot is busy while the other sits idle. That’s why the number of partitions matters. For a stage that takes minutes, make the number of tasks a multiple of the number of slots, or simply much larger than it, so the last wave isn’t half empty.
+With five tasks: executor 0 ran partitions 0 and 3, executor 1 ran one, two and four. Three waves, about six and a half seconds, and in the last wave only one slot is busy while the other sits idle. That’s why the number of partitions matters. For a stage that takes minutes, make the number of tasks a multiple of the number of slots, or simply much larger than it, so the last wave isn’t half empty.
 
 {{output 09-069}}
 

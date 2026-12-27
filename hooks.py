@@ -74,9 +74,13 @@ def diagram(arg):
     """A drawing made from data/diagrams.yml: rows of boxes, and arrows between them. A chain is a simple row of steps."""
     d = S["diagrams"][arg.strip()]
     if "chain" in d:
-        li = "".join(f'<li><strong>{inline(a.strip())}</strong>{"<span>" + inline(b.strip()) + "</span>" if b else ""}</li>' for a, _, b in (x.partition("|") for x in d["chain"]))
+        P = [(x.split("|") + ["", ""])[:3] for x in d["chain"]]; li = "".join(f'<li{" class=" + c.strip() if c else ""}><strong>{inline(a.strip())}</strong>{"<span>" + inline(b.strip()) + "</span>" if b else ""}</li>' for a, b, c in P)
         return f'<ol class="chain{" long" if len(d["chain"]) > 4 else ""}{" loop" if d.get("loop") else ""}">{li}</ol>'
     W, gap, vgap = d.get("width", 760), d.get("gap", 46), d.get("vgap", 52); pos, y, out, defs = {}, 14, [], []
+    ids = [[x.split("|")[0].strip() for x in r] for r in d["rows"]]
+    for e in d.get("edges", []):
+        m = re.match(r"(\w+)<?[>-](\w+)(?::(.*))?$", str(e))
+        if m[3] and any(m[1] in r and m[2] in r for r in ids): gap = max(gap, len(m[3].strip()) * 6.9 + 30)
     for row in d["rows"]:
         cells = [[p.strip() for p in x.split("|")] for x in row]; n = len(cells); bw = min(d.get("box", 210), (W - 8 - gap * (n - 1)) / n); chars = max(9, int(bw / 7.6)); T = []
         for c in cells: T.append(([], []) if c[0] == "-" else ((wrap_(c[1], int(chars * .93)), wrap_(c[2], chars) if len(c) > 2 else [])))

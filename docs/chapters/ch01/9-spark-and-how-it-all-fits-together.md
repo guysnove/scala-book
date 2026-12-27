@@ -74,7 +74,7 @@ With two cores, it is the same program and the same data. The steady runs come d
 
 ### Why combining results is expensive
 
-We said that combining results is the expensive part. Here’s why. Suppose we want the number of sales per region, and the data is spread over three partitions, each holding a mix of regions, because sales arrive in time order, not region order. Step one is cheap: each task counts within its own partition. Partition one has two London sales, one North and one Wales.
+We said that combining results is the expensive part. Here’s why. Suppose we want the number of sales per region, and the data is spread over three partitions, each holding a mix of regions, because sales arrive in time order, not region order. Step one is cheap: each task counts within its own partition. Partition 1 has two London sales, one North and one Wales.
 
 No data moves, and all partitions do this at the same time. Step two is the shuffle. To get one total per region, every partial count for London must travel to the same place, every count for North to another, and so on. Data moves between tasks, and on a cluster, between machines, over the network. It’s written to disk, sent, and read back.
 

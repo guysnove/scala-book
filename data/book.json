@@ -411,15 +411,133 @@
  },
  "10": {
   "title": "RDDs, DataFrames and Datasets",
-  "lessons": []
+  "lessons": [
+   [
+    "1-three-apis-one-engine.md",
+    "Three APIs, one engine",
+    4
+   ],
+   [
+    "2-resilient-distributed-datasets.md",
+    "Resilient Distributed Datasets",
+    9
+   ],
+   [
+    "3-partitioning-and-persistence.md",
+    "Partitioning and persistence",
+    8
+   ],
+   [
+    "4-dataframes.md",
+    "DataFrames",
+    7
+   ],
+   [
+    "5-datasets.md",
+    "Datasets",
+    6
+   ],
+   [
+    "6-one-calculation-five-ways.md",
+    "One calculation, five ways",
+    5
+   ],
+   [
+    "7-catalyst-and-execution-plans.md",
+    "Catalyst and execution plans",
+    6
+   ],
+   [
+    "8-case-study-why-dataframes.md",
+    "Case study: why DataFrames",
+    3
+   ]
+  ]
  },
  "11": {
   "title": "Reading and Writing Data",
-  "lessons": []
+  "lessons": [
+   [
+    "1-our-sources-and-reading-csv.md",
+    "Our sources, and reading CSV",
+    8
+   ],
+   [
+    "2-json-text-and-databases.md",
+    "JSON, text and databases",
+    6
+   ],
+   [
+    "3-choosing-a-file-format.md",
+    "Choosing a file format",
+    9
+   ],
+   [
+    "4-writing-partitions-and-small-files.md",
+    "Writing, partitions and small files",
+    6
+   ],
+   [
+    "5-cloud-storage.md",
+    "Cloud storage",
+    3
+   ],
+   [
+    "6-project-the-ingestion-application.md",
+    "Project: the ingestion application",
+    5
+   ],
+   [
+    "7-case-study-when-types-are-guessed.md",
+    "Case study: when types are guessed",
+    3
+   ]
+  ]
  },
  "12": {
   "title": "Joins, Windows and Transformations",
-  "lessons": []
+  "lessons": [
+   [
+    "1-two-claim-systems-and-column-work.md",
+    "Two claim systems, and column work",
+    5
+   ],
+   [
+    "2-nested-data-nulls-and-duplicates.md",
+    "Nested data, nulls and duplicates",
+    5
+   ],
+   [
+    "3-grouping-and-aggregation.md",
+    "Grouping and aggregation",
+    3
+   ],
+   [
+    "4-joins.md",
+    "Joins",
+    6
+   ],
+   [
+    "5-window-functions.md",
+    "Window functions",
+    5
+   ],
+   [
+    "6-your-own-functions-and-reuse.md",
+    "Your own functions, and reuse",
+    5
+   ],
+   [
+    "7-project-the-latest-valid-claim.md",
+    "Project: the latest valid claim",
+    3
+   ],
+   [
+    "8-case-study-counting-in-and-out.md",
+    "Case study: counting in and out",
+    3
+   ]
+  ]
  },
  "13": {
   "title": "Spark SQL and Delta Lake",

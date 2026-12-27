@@ -11,7 +11,7 @@ lesson: 4
 
 {{output 07-044}}
 
-Now with real files. The log shows the start, 64 transaction lines and four accounts read, and four warnings, one for each badly formatted line, with line numbers: a negative amount, seven fields instead of six, 31 November, an unknown type REFUND. Then 55 accepted, five rejected by the rules, and one overdraft fee. Three reports written, and Completed, exit code zero: nine problems in 64 lines is 14%, below the 25% limit.
+Now with real files. The log shows the start, 64 transaction lines and four accounts read, and four warnings, one for each badly formatted line, with line numbers: a negative amount, seven fields instead of six, 31 November, an unknown type REFUND. Then 55 accepted, five rejected by the rules, and one overdraft fee. Three reports written, and Completed, exit code 0: nine problems in 64 lines is 14%, below the 25% limit.
 
 ### The summary report
 

@@ -565,3 +565,37 @@
   - m3>f
   - f>r
   - r>s
+10-003:
+  alt: A DataFrame, SQL or Dataset query goes through the Catalyst optimizer, which makes a logical plan, an optimized plan and a physical plan. The result runs as RDDs of binary rows with generated code, and these run as jobs, stages and tasks.
+  chain:
+  - Your query|DataFrame, SQL or Dataset
+  - Catalyst|improves the plan||
+  - RDDs of binary rows|with generated code
+  - Jobs, stages, tasks|as in Chapter 9
+10-047:
+  alt: A Sale object is a Java object with headers, pointers and boxed fields. The encoder for Sale turns it into a Tungsten binary row, which is compact, with each field at a known place. Generated code works directly on binary rows. A lambda needs the real object, so Spark must first turn every row back into a Sale.
+  rows:
+  - - o|A Sale object|headers, pointers, boxed fields
+    - e|Encoder[Sale]|knows every field and its type|hot
+    - r|A binary row|compact; each field at a known place|good
+  - - l|A lambda|needs a real Sale object
+    - '-'
+    - g|Generated code|works on binary rows directly|good
+  edges:
+  - o<>e
+  - e<>r
+  - o>l
+  - r>g
+11-025:
+  alt: A plain read sends one query and gives one partition. A partitioned read splits the range of a column, here id from 1 to 250, into four queries, which run at the same time over four connections and give four partitions.
+  rows:
+  - - d|Table products|250 rows in a database|hot
+  - - a|Partition 0|WHERE id < 63
+    - b|Partition 1|WHERE id >= 63 AND id < 125
+    - c|Partition 2|WHERE id >= 125 AND id < 187
+    - e|Partition 3|WHERE id >= 187
+  edges:
+  - d>a
+  - d>b
+  - d>c
+  - d>e

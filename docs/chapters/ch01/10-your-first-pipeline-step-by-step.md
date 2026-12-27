@@ -159,7 +159,7 @@ The original text, 25:61, is gone, because we replaced the column with its conve
 
 {{output 01-132}}
 
-2,156 transaction ids arrived twice in bronze. And our reconciliation earlier said arrived, minus set aside, minus clean, is 2,143. The difference, 13, is broken rows that were also sent twice: they went to quarantine, both copies. The numbers fully explain each other, and when they do, you can trust the result. And the silver table’s history: version zero, a write, 1,041,610 rows. Every future change to this table adds a version, with what was done and by whom. That’s your audit trail, and in Chapter 13 you’ll travel back in time with it.
+2,156 transaction ids arrived twice in bronze. And our reconciliation earlier said arrived, minus set aside, minus clean, is 2,143. The difference, 13, is broken rows that were also sent twice: they went to quarantine, both copies. The numbers fully explain each other, and when they do, you can trust the result. And the silver table’s history: version 0, a write, 1,041,610 rows. Every future change to this table adds a version, with what was done and by whom. That’s your audit trail, and in Chapter 13 you’ll travel back in time with it.
 
 ## What we just built
 

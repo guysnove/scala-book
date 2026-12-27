@@ -1,0 +1,1 @@
+{"_corrupt_record":"{\"customer_id\":\"C999\",\"name\":\"Broken record\",\"address\":{\"city\":\"Leeds","_source":"json:sources/customers","_reason":"unreadable line"}

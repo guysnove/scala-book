@@ -56,12 +56,12 @@ A JAR is a zip file. Inside: our Main class, the `application.conf` and `logback
 
 {{output 07-065}}
 
-`java -jar` and the name of the file: no sbt needed. The same run as before, and exit code zero.
+`java -jar` and the name of the file: no sbt needed. The same run as before, and exit code 0.
 
 {{output 07-066}}
 
-The same JAR, with a stricter rejection limit set on the command line: 5%. Now 14% is too many: exit code two.
+The same JAR, with a stricter rejection limit set on the command line: 5%. Now 14% is too many: exit code 2.
 
 {{output 07-067}}
 
-And an environment variable pointing at a file that doesn’t exist: the failure is logged with its reason, and exit code one. Three outcomes, three exit codes, from one artifact, controlled entirely by configuration.
+And an environment variable pointing at a file that doesn’t exist: the failure is logged with its reason, and exit code 1. Three outcomes, three exit codes, from one artifact, controlled entirely by configuration.

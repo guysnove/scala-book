@@ -27,9 +27,9 @@ A task is one stage’s work on one partition. It’s the unit that actually run
 
 Here’s how it works on a small example. Read a text file, filter, map, filter again. Each step only needs the result of the step above, on the same partition. Then reduce by key: add up the values for each key, and collect. Reduce by key needs all the values of a key together, and they’re spread across every partition. So data must be moved: a shuffle.
 
-The DAG scheduler walks backwards from the action and cuts the graph at every shuffle. Everything before the shuffle becomes stage zero, a shuffle map stage: its tasks end by writing their output, grouped for the next stage. Everything after it becomes stage one, the result stage, which ends by sending results to the driver. Steps within a stage are pipelined: one task does `textFile`, filter, map and filter in a single pass, record by record, with no intermediate copies.
+The DAG scheduler walks backwards from the action and cuts the graph at every shuffle. Everything before the shuffle becomes stage 0, a shuffle map stage: its tasks end by writing their output, grouped for the next stage. Everything after it becomes stage 1, the result stage, which ends by sending results to the driver. Steps within a stage are pipelined: one task does `textFile`, filter, map and filter in a single pass, record by record, with no intermediate copies.
 
-Then each stage becomes a set of tasks, one per partition. Six input files, six partitions, six tasks for stage zero. And reduce by key keeps six partitions, so six tasks for stage one. One action, one job, two stages, 12 tasks. Stage one can’t start until all of stage zero has finished, because every reduce task needs data from every map task.
+Then each stage becomes a set of tasks, one per partition. Six input files, six partitions, six tasks for stage 0. And reduce by key keeps six partitions, so six tasks for stage 1. One action, one job, two stages, 12 tasks. Stage 1 can’t start until all of stage 0 has finished, because every reduce task needs data from every map task.
 
 ### Predict, then check
 
@@ -45,7 +45,7 @@ Now turn each number into a pair: its remainder after dividing by 5, and the num
 
 {{picture 09-039 | Details for job 1 in the Spark UI. The DAG visualization shows stage 1 with parallelize and map, and an arrow to stage 2 with reduceByKey. Each stage has 4 tasks. Stage 1 wrote 872 bytes of shuffle data; stage 2 read them.}}
 
-The shell’s Spark UI, on port 4040, shows that job: job one, because the count was job zero. Two completed stages, numbered one and two, because stage numbers count up across the whole application. Four tasks each. The first stage wrote 872 bytes of shuffle data, and the second read exactly those bytes. And the DAG visualization draws it: parallelize and map in the first stage, `reduceByKey` in the second. The line between the stages is the shuffle.
+The shell’s Spark UI, on port 4040, shows that job: job 1, because the count was job 0. Two completed stages, numbered one and two, because stage numbers count up across the whole application. Four tasks each. The first stage wrote 872 bytes of shuffle data, and the second read exactly those bytes. And the DAG visualization draws it: parallelize and map in the first stage, `reduceByKey` in the second. The line between the stages is the shuffle.
 
 ### The same, counted by a program
 
@@ -59,7 +59,7 @@ This program does the same, and uses a listener to count jobs, stages and tasks.
 
 {{diagram 09-041}}
 
-The cut between stages comes from the type of dependency between steps. A narrow dependency: each output partition needs exactly one input partition. Map, filter, with column, select. Partition zero becomes partition zero, on the same executor, with no network. A wide dependency: each output partition needs data from all input partitions. Group by, `reduceByKey`, join, distinct, order by, repartition. These need a shuffle, and every shuffle is a stage boundary. So when you read code, look for wide operations: that’s where the cost is, and that’s where the stages end.
+The cut between stages comes from the type of dependency between steps. A narrow dependency: each output partition needs exactly one input partition. Map, filter, with column, select. Partition 0 becomes partition 0, on the same executor, with no network. A wide dependency: each output partition needs data from all input partitions. Group by, `reduceByKey`, join, distinct, order by, repartition. These need a shuffle, and every shuffle is a stage boundary. So when you read code, look for wide operations: that’s where the cost is, and that’s where the stages end.
 
 ### See the dependencies
 

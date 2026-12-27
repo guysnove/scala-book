@@ -29,7 +29,7 @@ No crash, a clear message each time, and the program only continues with valid d
 
 <p class="key">Set a breakpoint, run in debug mode, inspect the variables, step, continue.</p>
 
-When a program gives the wrong answer, beginners add println statements everywhere and guess. There’s a better tool: the debugger. It pauses your program at a line you choose, called a breakpoint, shows you the value of every variable at that moment, and lets you run one line at a time. The routine: set a breakpoint; run in debug mode; inspect the variables; step forward a line at a time; continue to the next breakpoint. Let’s do it on the banking project.
+When a program gives the wrong answer, beginners add println statements everywhere and guess. There’s a better tool: the debugger. It pauses your program at a line you choose, called a breakpoint, shows you the value of every variable at that moment, and lets you run 1 line at a time. The routine: set a breakpoint; run in debug mode; inspect the variables; step forward a line at a time; continue to the next breakpoint. Let’s do it on the banking project.
 
 ### Stop at a breakpoint
 

@@ -54,7 +54,7 @@ The master is Spark’s own cluster manager. It knows every worker and how many 
 
 {{code 09/spark-internals/scripts/start-cluster.sh 1-14}}
 
-This small script starts everything. First the master, listening on localhost. Then two worker instances, each offering one core and 1.2 gigabytes of memory. On a real cluster you’d run one worker per machine; two on one machine lets us see executors on different workers. And the `HistoryServer`, reading event logs from a folder. The sbin scripts are for Linux and macOS. On Windows, start the same processes with `bin/spark-class`, followed by the class name, such as `org.apache.spark.deploy.master.Master`, or use the Windows Subsystem for Linux.
+This small script starts everything. First the master, listening on localhost. Then two worker instances, each offering one core and 1.2 gigabytes of memory. On a real cluster you’d run 1 worker per machine; two on one machine lets us see executors on different workers. And the `HistoryServer`, reading event logs from a folder. The sbin scripts are for Linux and macOS. On Windows, start the same processes with `bin/spark-class`, followed by the class name, such as `org.apache.spark.deploy.master.Master`, or use the Windows Subsystem for Linux.
 
 {{output 09-010}}
 

@@ -800,3 +800,270 @@
   read:
   - 6-project-the-revenue-report.md
   - 'Project: the revenue report'
+10:
+- question: Which RDD operation is an action?
+  options:
+  - filter
+  - map
+  - reduce
+  - flatMap
+  right: 2
+  why: '`reduce` needs a result now. The other three only describe a new RDD.'
+  read:
+  - 2-resilient-distributed-datasets.md
+  - Resilient Distributed Datasets
+- question: After partitionBy(new HashPartitioner(4)), reduceByKey on the result…
+  options:
+  - runs on the driver
+  - shuffles again
+  - uses the existing partitions
+  - fails
+  right: 2
+  why: The data for each key is already together, so nothing has to move.
+  read:
+  - 3-partitioning-and-persistence.md
+  - Partitioning and persistence
+- question: coalesce(12) on an RDD with 6 partitions gives…
+  options:
+  - '12'
+  - an error
+  - '1'
+  - '6'
+  right: 3
+  why: '`coalesce` can only make fewer partitions. Use `repartition` to get more.'
+  read:
+  - 3-partitioning-and-persistence.md
+  - Partitioning and persistence
+- question: 'rdd.cache() means:'
+  options:
+  - MEMORY_AND_DISK_2
+  - MEMORY_ONLY
+  - DISK_ONLY
+  - nothing until unpersist
+  right: 1
+  why: 'Watch out: for a DataFrame, `cache()` means `MEMORY_AND_DISK`.'
+  read:
+  - 3-partitioning-and-persistence.md
+  - Partitioning and persistence
+- question: A misspelt column name in a DataFrame select is found…
+  options:
+  - never
+  - at run time, during analysis
+  - by the compiler
+  - by the cluster manager
+  right: 1
+  why: A column name is only text for the compiler. Spark checks it when it analyzes the query.
+  read:
+  - 4-dataframes.md
+  - DataFrames
+- question: An Encoder…
+  options:
+  - chooses partitions
+  - encrypts data
+  - compresses files
+  - converts between JVM objects and Spark’s binary rows
+  right: 3
+  why: That is how a `Dataset` can hold your own case classes in a compact form.
+  read:
+  - 5-datasets.md
+  - Datasets
+- question: Why was the typed Dataset with lambdas slowest?
+  options:
+  - per-row object conversion and no optimization inside lambdas
+  - Python
+  - more shuffle
+  - no partitions
+  right: 0
+  why: For every row, Spark must build an object, call your function, and pack the result again.
+  read:
+  - 7-catalyst-and-execution-plans.md
+  - Catalyst and execution plans
+- question: Which plan line shows Spark reading only some columns?
+  options:
+  - Exchange
+  - 'ReadSchema: struct<store,quantity,price>'
+  - BroadcastExchange
+  - HashAggregate
+  right: 1
+  why: '`ReadSchema` lists the columns that Spark really reads from the file.'
+  read:
+  - 7-catalyst-and-execution-plans.md
+  - Catalyst and execution plans
+11:
+- question: Which reader mode keeps every line and lets you capture the raw text of bad ones?
+  options:
+  - PERMISSIVE
+  - DROPMALFORMED
+  - ERRORIFEXISTS
+  - FAILFAST
+  right: 0
+  why: Bad fields become null, and the raw line can go into a special column.
+  read:
+  - 1-our-sources-and-reading-csv.md
+  - Our sources, and reading CSV
+- question: Why did DROPMALFORMED’s count() still return 3,004?
+  options:
+  - a bug in the CSV
+  - count() needs no columns, so they were never parsed
+  - it’s the default
+  - the cache was full
+  right: 1
+  why: Without columns to read, Spark never looks at the bad values. After `cache()`, it does.
+  read:
+  - 1-our-sources-and-reading-csv.md
+  - Our sources, and reading CSV
+- question: A query sums one column of a wide table. Which format reads the least?
+  options:
+  - Parquet
+  - CSV
+  - JSON
+  - Avro
+  right: 0
+  why: A column format reads just the one column. Avro is binary, but stores whole rows.
+  read:
+  - 3-choosing-a-file-format.md
+  - Choosing a file format
+- question: A single 50 GB file.csv.gz is read with…
+  options:
+  - 1 task
+  - one task per core
+  - about 400 tasks
+  - it can’t be read
+  right: 0
+  why: Gzip can only be unpacked from the beginning, so the file can’t be divided.
+  read:
+  - 3-choosing-a-file-format.md
+  - Choosing a file format
+- question: Which save mode can create duplicates when a job is retried?
+  options:
+  - overwrite
+  - append
+  - errorifexists
+  - ignore
+  right: 1
+  why: A second try adds the same rows once more.
+  read:
+  - 4-writing-partitions-and-small-files.md
+  - Writing, partitions and small files
+- question: Partition pruning skips…
+  options:
+  - duplicates
+  - unneeded columns
+  - folders whose partition values can’t match
+  - corrupt records
+  right: 2
+  why: The value is in the name of the folder, so Spark doesn’t even open the others.
+  read:
+  - 3-choosing-a-file-format.md
+  - Choosing a file format
+- question: A good partition column usually has…
+  options:
+  - a modest number of values that queries filter on
+  - only nulls
+  - unique ids
+  - millions of values
+  right: 0
+  why: The day is the classic choice. Millions of values would mean millions of folders.
+  read:
+  - 4-writing-partitions-and-small-files.md
+  - Writing, partitions and small files
+- question: A database password should come from…
+  options:
+  - the Scala code
+  - configuration or a secret store
+  - the README
+  - build.sbt
+  right: 1
+  why: Code is shared and copied, and a password in it is soon known to many.
+  read:
+  - 2-json-text-and-databases.md
+  - JSON, text and databases
+12:
+- question: In Spark 4 (ANSI on), `CAST('4.2' AS INT)`…
+  options:
+  - returns 4
+  - returns 4.2
+  - fails the query
+  - returns null
+  right: 2
+  why: Spark 4 stops with an error. `try_cast` would return null.
+  read:
+  - 1-two-claim-systems-and-column-work.md
+  - Two claim systems, and column work
+- question: '`explode` on a row whose array is empty…'
+  options:
+  - produces one row with null
+  - produces no rows for it
+  - fails
+  - keeps the array
+  right: 1
+  why: '`explode_outer` would keep the row, with a null.'
+  read:
+  - 2-nested-data-nulls-and-duplicates.md
+  - Nested data, nulls and duplicates
+- question: Which join returns claims that have NO matching member?
+  options:
+  - left_anti
+  - left_semi
+  - left
+  - inner
+  right: 0
+  why: Anti means “no match”. It shows only columns of the left table.
+  read:
+  - 4-joins.md
+  - Joins
+- question: Joining to a table where a key appears twice…
+  options:
+  - fails
+  - averages the rows
+  - duplicates the matching rows
+  - is ignored
+  right: 2
+  why: Then totals are too high, without any error. Check that the key is unique.
+  read:
+  - 4-joins.md
+  - Joins
+- question: 'Scores 90, 85, 85, 70: what does `rank()` give the 70?'
+  options:
+  - '3'
+  - '4'
+  - '2'
+  - '1'
+  right: 1
+  why: B and C share rank 2, so rank 3 is skipped. `dense_rank` would give 3.
+  read:
+  - 5-window-functions.md
+  - Window functions
+- question: To keep the latest valid record per claim, you…
+  options:
+  - '`orderBy(version).limit(1)`'
+  - '`groupBy(claim_id).max(version)`'
+  - filter invalid rows, then `row_number` over (claim_id ORDER BY version DESC), keep 1
+  - '`distinct()`'
+  right: 2
+  why: Validate first. Otherwise the newest version may be the one with the mistake.
+  read:
+  - 7-project-the-latest-valid-claim.md
+  - 'Project: the latest valid claim'
+- question: Why are UDFs often slower than built-in functions?
+  options:
+  - they run on the driver
+  - 'they’re opaque to the optimizer: no pushdown, no code generation, row-by-row conversion'
+  - they use Python
+  - they can’t handle strings
+  right: 1
+  why: Spark can only call the function for every row. It can’t move filters past it.
+  read:
+  - 6-your-own-functions-and-reuse.md
+  - Your own functions, and reuse
+- question: What makes a transformation easy to reuse and test?
+  options:
+  - printing results
+  - a function `DataFrame => DataFrame`, chained with `.transform`
+  - one long main method
+  - global variables
+  right: 1
+  why: A test can give it a tiny DataFrame, and compare the result.
+  read:
+  - 6-your-own-functions-and-reuse.md
+  - Your own functions, and reuse
