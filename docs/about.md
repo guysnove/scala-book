@@ -34,7 +34,7 @@ SQL questions run in a small database inside this page. Small Spark programs run
 | Apache Spark | 4.2.1 on your computer, 4.1.0 on Databricks Runtime 18 LTS |
 | Delta Lake | 4.4.1 |
 | Apache Kafka | 4.4.0 |
-| Apache Airflow | 3.4.0 |
+| Apache Airflow | 3.3.2 |
 
 ## Thanks to Dan McCreary
 

@@ -14,25 +14,63 @@ Try every exercise before you open its answer. The answers come from real runs o
 
 Run `opt.Plans` and `opt.Rules`. Name every change between the analyzed and optimized plans, and explain the benchmark results.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- The filter moved below the join, onto the claims.
+- Only the needed columns are left.
+- `1 + 1 = 2` disappeared.
+- Spark added `isnotnull` for the join key.
+
+The benchmark: pushdown reads 13,966 rows instead of 3 million, but the time is about the same, because the data is small. Reading 1 column instead of 9 is about six times faster. See [Catalyst and query plans](1-catalyst-and-query-plans.md) and [Pushdown, pruning and folding](2-pushdown-pruning-and-folding.md).
+
+</details>
 
 ### 2. Statistics, joins and AQE
 
 Run `opt.Stats`, `opt.Joins` and `opt.Aqe`. Compare estimates with true counts; identify each join strategy in the plans.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- Members born before 1950: 7,247 estimated, 7,149 real. That is close.
+- Providers in the North: 400 estimated, 400 real.
+- The whole join: 486,000 estimated, 71,694 real. Mistakes grow with every join.
+
+Without a hint, Spark takes a `BroadcastHashJoin`. The other hints give a `SortMergeJoin` or a `ShuffledHashJoin`, and a join without `=` gives a `BroadcastNestedLoopJoin`. In the last program, AQE changes a `SortMergeJoin` into a `BroadcastHashJoin` while the query runs. See [Statistics and join strategies](3-statistics-and-join-strategies.md) and [Adaptive Query Execution](4-adaptive-query-execution.md).
+
+</details>
 
 ### 3. Memory and reliability
 
 Run `opt.Memory java`, `opt.Memory kryo`, `opt.Lineage`, and `bin/run-with-heap.sh 1g opt.Oom collect|guard|iterator|write`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- The same rows need 109 MB as a cached DataFrame and 800 MB as objects. As bytes, they need 297 MB with Java and 135 MB with Kryo.
+- Without a checkpoint, the plan grows to 203 steps. With a checkpoint every 25 rounds, it always has 2.
+- `collect` runs out of memory. `guard` stops early with a clear message. `iterator` and `write` succeed.
+
+See [Memory, caching and checkpoints](5-memory-caching-and-checkpoints.md) and [Out of memory](6-out-of-memory.md).
+
+</details>
 
 ### 4. The project
 
 Run `opt.Diagnose` and `opt.Pipeline`. Name the six problems; read the benchmark; check the verification.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+The six problems:
+
+1. The data goes through an RDD of objects, so every column is read.
+2. A UDF does the filtering.
+3. A second UDF marks the high costs.
+4. AQE and broadcast joins are switched off.
+5. A result that is used once is cached.
+6. The result is sorted for no reason.
+
+The median falls from 28.7 to 4.6 seconds. Both versions give the same 108 rows. See [Project: measure, improve, prove](7-project-measure-improve-prove.md).
+
+</details>
 
 ## Independent exercises
 

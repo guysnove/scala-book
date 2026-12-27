@@ -15,13 +15,23 @@ One daily run costs about $0.03. The three independent exercises need only your 
 Read `cloud.Log`, `obs.StageMetrics`, and `keepMetrics` in `CloudPipeline.main`. Deploy, run, then:
 `SELECT split(phase,' - ')[0], count(*), sum(executor_run_ms) FROM claims_dev.ops.stage_metrics WHERE run_id = '<run>-day_3' GROUP BY 1`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+For day 3, the table shows 41 stages. The quarantine step took 7.0 seconds of executor time, the merge 6.1 and bronze 5.9. The merge also moved the most data, 32.2 MB. Your numbers will be different, but the order should be similar. See [Logs and metrics](1-logs-and-metrics.md).
+
+</details>
 
 ### 2. SLOs as code
 
 Read `obs.Slo` and `obs.Checks`. Run `sbt "testOnly obs.*"` (15 tests). Change a threshold in a test and watch it fail.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+All 15 tests pass. If you change a limit, the test that sits exactly at this limit fails. For example, a rate of 2% to 5% in quarantine must be a warning, and more than 5% must be critical.
+
+That is the point of writing targets as code: nobody can change one without noticing. See [Targets and checks](2-targets-and-checks.md).
+
+</details>
 
 ### 3. An incident
 
@@ -31,13 +41,28 @@ The lessons of this chapter show this step by step, with the real results.
 4. Recover: `DESCRIBE HISTORY`, `RESTORE`, reload.
 5. Verify, then write a report: what happened, the times, the causes, and an action for each cause.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- The load succeeds, and the monitor fails: the mean amount is $124,871 instead of about $1,250.
+- The raw rows show the cause. Almost no amount has a decimal point, so the amounts are in cents.
+- Loading the corrected file again does not repair silver, because the versions and times are the same.
+- So restore silver to the version before the bad load, and then load the day again.
+
+[Incident 1: find it](4-incident-1-find-it.md) and [Incident 1: fix it](5-incident-1-fix-it.md) show a complete report, with times, causes and actions.
+
+</details>
 
 ### 4. A late file
 
 Run `claims-daily-dev` with `day=2026-11-05` before the file exists. Read every attempt’s times. Upload the file, then repair the run **with** `job_parameters`. Verify the day in `ops.health`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+The first try fails, and so does the retry: trying again can’t create a file. The retry starts only one second later, because the waiting time counts from the *start* of the first try.
+
+Pass the day when you repair the run. Without it, the repair loads the default day, 4 November, and is green although day 5 is still missing. In the end, `ops.health` shows every check for day 5 as OK. See [Incident 2: retries and repair](6-incident-2-retries-and-repair.md).
+
+</details>
 
 ## Independent exercises
 

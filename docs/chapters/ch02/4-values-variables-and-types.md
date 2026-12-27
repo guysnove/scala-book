@@ -43,7 +43,7 @@ This is the same error from `sbt compile`, in the terminal. Read it in three par
 
 ### When to use which
 
-<div class="cards"><div><h4>Use val (almost always)</h4><ul><li>rates, limits, settings</li><li>anything calculated from other values</li><li>names you’ll read later</li><li>Spark code: nearly 100% val</li></ul></div><div><h4>Use var (rarely)</h4><ul><li>arunning total in a simple loop</li><li>acounter that really must change</li><li>and even then: keep it small and local</li><li>Chapter 5 shows how to avoid most of them</li></ul></div></div>
+<div class="cards"><div><h4>Use val (almost always)</h4><ul><li>rates, limits, settings</li><li>anything calculated from other values</li><li>names you’ll read later</li><li>Spark code: nearly 100% val</li></ul></div><div><h4>Use var (rarely)</h4><ul><li>a running total in a simple loop</li><li>a counter that really must change</li><li>and even then: keep it small and local</li><li>Chapter 5 shows how to avoid most of them</li></ul></div></div>
 
 So when do you use which? Use val by default, almost always: rates, limits, settings, and anything calculated from other values. In the Spark code later in this book, you’ll find hardly a single var. Use var only when something genuinely has to change, like a running total in a simple loop. Keep it small, and local to a few lines. In Chapter 5, functional programming gives you ways to avoid most vars altogether.
 
@@ -107,8 +107,8 @@ Same idea. The lesson for data engineering: when values can get large, such as r
 
 ### Overflow in a real calculation
 
-Let’s do guided exercise two together, because it shows overflow in a realistic calculation. Seconds per year: 60 times 60 times 24 times 365: 31 million, 536,000. Fits comfortably in an Int. Milliseconds per year: a thousand times all of that. The answer should be 31,536,000,000. But the Int version printed 1 billion, 471 million and so on: a wrong, but believable, number.
+Guided exercise 2 shows overflow in a realistic calculation, so here is its first part. Seconds per year: 60 times 60 times 24 times 365: 31,536,000. Fits comfortably in an Int. Milliseconds per year: a thousand times all of that. The answer should be 31,536,000,000. But the Int version printed 1,471,228,928: a wrong, but believable, number.
 
-No error. That’s the danger: a wrong number that looks fine. The fix: write 1,000 L. Now the first number is a Long, so the multiplication happens in Long, step by step, and the result is right: 31,536,000,000. One letter. Timestamps in milliseconds are everywhere in data engineering, in Kafka messages and log files, so you’ll meet exactly this.
+No error. That’s the danger: a wrong number that looks fine. The fix: write `1000L`. Now the first number is a Long, so the multiplication happens in Long, step by step, and the result is right: 31,536,000,000. One letter. Timestamps in milliseconds are everywhere in data engineering, in Kafka messages and log files, so you’ll meet exactly this.
 
 {{ask 02-063}}

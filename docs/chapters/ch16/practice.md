@@ -16,7 +16,13 @@ Profile batch 2: nulls, distinct values, minimum and maximum, frequencies and fo
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter and `chapter_runs.log`, sections `profile`, `duplicates`, `p_*` and `r_*`.
+- `member_id` is null in 383 of 20,348 rows (1.88%).
+- `claim_id` has 20,051 different values, so some ids repeat.
+- There are 301 providers, but only 300 real ones. The extra one is `P9999`.
+- `status` has 422 rows with the misspelled `PAYED`.
+- 404 codes look like `dx res 1`, and 426 rows have the unknown code `DX-XX-99`.
+
+The profile reads every value as text, and text is compared letter by letter. So `2000` comes before `300`, and the largest `billed` value looks like 999.62, although real amounts go above 2,000.
 
 </details>
 
@@ -24,13 +30,31 @@ See this chapter and `chapter_runs.log`, sections `profile`, `duplicates`, `p_*`
 
 Generate the rules from the contract. For each row, collect the names of every failed rule. Split the rows into valid and quarantine, then reconcile.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+For batch 1: 20,032 rows in = 19,735 valid + 265 in quarantine + 32 exact duplicates removed.
+
+For batch 2: 20,348 = 17,568 + 2,483 + 297.
+
+Both sums are right, so no row was lost. A row can break several rules, and the quarantine keeps all their names. See [Validation and quarantine](4-validation-and-quarantine.md).
+
+</details>
 
 ### 3. Gate and alert
 
 Run the three batches: one published with warnings, one held at the gate, one rejected by the contract. Read the report and the alert files.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+| Batch | Result | Why |
+|---|---|---|
+| 1 | published, with warnings | four checks are a little outside the normal range |
+| 2 | held at the gate | the same four checks fail; for example, `member_id` is filled in only 98.12% of rows |
+| 3 | rejected by the contract | `member_id` is missing, and `patient_id` is unknown |
+
+There are three alert files: a WARNING, an ERROR and a CRITICAL. See [Metrics, thresholds and gates](5-metrics-thresholds-and-gates.md) and [Alerts, ownership and repair](6-alerts-ownership-and-repair.md).
+
+</details>
 
 ### 4. Add a rule as data
 

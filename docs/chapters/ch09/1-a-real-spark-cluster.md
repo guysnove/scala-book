@@ -64,4 +64,4 @@ This small script starts everything. First the master, listening on localhost. T
 
 {{picture 09-011 | The web page of the Spark master at port 8080. Two workers, both alive, each with 1 core and 1,200 MiB of memory. No running applications.}}
 
-The master has its own web page, on port 8080. It shows two workers, both alive, each with one core and 1200 megabytes of memory: about 2.3 gigabytes in total. Zero cores used, and no running applications. That’s our cluster, ready for work.
+The master has its own web page, on port 8080. It shows two workers, both alive, each with one core and 1,200 megabytes of memory: about 2.3 gigabytes in total. Zero cores used, and no running applications. That’s our cluster, ready for work.

@@ -27,7 +27,12 @@ Read `sources/customers`, then:
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter and `chapter_runs.log`, sections `readjson`, `partitioned` and `savemodes`.
+- 150 customers have the tag `newsletter`, and 75 have the tag `vip`.
+- There are 60 customers in each of the five cities.
+- 12 customers have a null email.
+- Spark reads 301 rows, and one of them is corrupt: the last line was cut off.
+
+Remember that `explode` drops customers without tags. `explode_outer` keeps them. The full output is in [JSON, text and databases](2-json-text-and-databases.md).
 
 </details>
 
@@ -40,7 +45,18 @@ Write the sales twice, flat and with `partitionBy("year", "month")`. Then filter
 - the bytes read;
 - the rows the scan outputs.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+| | Flat | Partitioned |
+|---|---|---|
+| `PartitionFilters` | none | `year = 2026` and `month = 3` |
+| files read | 2 | 1 |
+| bytes read | about 20 MB | less than 1 MB |
+| rows from the scan | 3,000,000 | about 132,000 |
+
+The flat copy must read everything and throw most of it away. In the partitioned copy, Spark opens only the folder for March. The full output is in [Writing, partitions and small files](4-writing-partitions-and-small-files.md).
+
+</details>
 
 ### 3. Save modes
 
@@ -53,7 +69,16 @@ Write a small DataFrame to a folder that already exists, using each save mode in
 
 Explain each result. Which mode is idempotent?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- **The default** stops with an error, because the folder exists. This is a safe default.
+- **`append`** adds the new order. The second time, it adds the same order again, so you have a duplicate.
+- **`ignore`** writes nothing, without any message.
+- **`overwrite`** replaces everything, so the orders of day 1 are gone.
+
+`overwrite` is idempotent: running it twice gives the same folder as running it once. `append` is not. `ignore` can also run twice, but it never writes new data to an existing folder.
+
+</details>
 
 ### 4. From a database to the lake
 

@@ -28,7 +28,7 @@ No error, no warning. The numbers looked normal; they were just smaller than rea
 | nobody compared rows in with rows out | reconcile counts at every step: arrived = clean + set aside + duplicates |
 | the raw files weren’t the system of record | keep raw data (bronze), so you can reprocess |
 
-Every failure here maps onto something you saw today. A desktop tool was used for a growing national dataset: choose tools for the volume. That’s the reason this book teaches Spark. Rows were lost with no error. Remember Spark’s ANSI mode stopping our pipeline on one bad time? Annoying for a minute, but the right behavior. Fail loudly, or quarantine with a reason, never drop silently.
+Every failure here maps onto something you saw in this chapter. A desktop tool was used for a growing national dataset: choose tools for the volume. That’s the reason this book teaches Spark. Rows were lost with no error. Remember Spark’s ANSI mode stopping our pipeline on one bad time? Annoying for a minute, but the right behavior. Fail loudly, or quarantine with a reason, never drop silently.
 
 Nobody compared rows in with rows out. Our pipeline prints arrived, clean and set aside, and they add up. A single check like that would have caught this on day one. And keep the raw data, as bronze does, so you can reprocess when you find a problem. These are habits, not technologies, and you’ll practice them in every chapter.
 

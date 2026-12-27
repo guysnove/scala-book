@@ -43,7 +43,7 @@ Both produce 6,150 transactions, with the same total, 234,335.04. The times most
 | operational records | runs, audit, lineage, quality (Chapter 16) |
 | serving | reports, APIs, machine learning, exports |
 
-Pipeline architecture is the set of parts every pipeline has, whatever the tools. Sources and ingestion bring data in, as in Chapter 15. Storage layers hold it at increasing levels of refinement. Processing transforms it, in steps; each step reads defined inputs and writes one output. Orchestration decides what runs, in what order, when, and what happens on failure. Operations metadata records what happened: runs, audit, lineage, and the quality metrics from Chapter 16. And serving delivers the result to people and systems. Today we build all of these except serving, in about 500 lines of Scala, so you can see each part clearly.
+Pipeline architecture is the set of parts every pipeline has, whatever the tools. Sources and ingestion bring data in, as in Chapter 15. Storage layers hold it at increasing levels of refinement. Processing transforms it, in steps; each step reads defined inputs and writes one output. Orchestration decides what runs, in what order, when, and what happens on failure. Operations metadata records what happened: runs, audit, lineage, and the quality metrics from Chapter 16. And serving delivers the result to people and systems. In this chapter we build all of these except serving, in about 500 lines of Scala, so you can see each part clearly.
 
 ### Batch and streaming
 

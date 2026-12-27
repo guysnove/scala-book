@@ -30,9 +30,11 @@ Write your answer in the box and choose the button to check it. The page runs yo
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter and `chapter_runs.log`, sections `sqlsubqueries`, `sqlwindows`, `deltadml` and `deltahistory`.
+1. 8,300 customers are gold, 7,800 are silver and 1,800 are bronze.
+2. The UK, Germany and France are the top three in both years.
+3. The calendar has one row for every day. 1 and 2 November show zero orders. A plain `GROUP BY` could not show these days, because they have no rows.
 
-What did the RESTORE also undo? It undid version 3, a correct single-row INSERT. Instead of restoring the whole table, you can re-insert only the deleted rows: `INSERT INTO t SELECT … FROM t VERSION AS OF 1 WHERE channel = 'STORE'`.
+The queries and their full output are in [Joins, subqueries and CTEs](2-joins-subqueries-and-ctes.md) and [Advanced SQL, windows and plans](3-advanced-sql-windows-and-plans.md).
 
 </details>
 
@@ -43,7 +45,15 @@ What did the RESTORE also undo? It undid version 3, a correct single-row INSERT.
 3. Read each commit’s `operationMetrics`.
 4. Switch on deletion vectors and delete again. Compare `numCopiedRows`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- The `UPDATE` changes about 77,000 rows, but copies about 922,000 others, because Delta writes both files again.
+- The `MERGE` updates 15,000 orders and inserts 20,000.
+- With deletion vectors, the next `DELETE` removes 6,310 rows, and `numCopiedRows` is 0. Delta only marks the rows as deleted.
+
+So deletion vectors save writing. Finding the rows still takes time. See [Changing data, and time travel](6-changing-data-and-time-travel.md).
+
+</details>
 
 ### 3. Undo a mistake
 
@@ -52,7 +62,13 @@ The lessons of this chapter show this step by step, with the real results.
 3. Diff two versions with `EXCEPT`.
 4. `RESTORE` the table. What did the restore also undo?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+The history shows the mistake as version 2: a `DELETE` of 9,228 store orders. `VERSION AS OF 1` still has them, and `EXCEPT` shows which rows differ between two versions.
+
+The restore also undid version 3, a correct insert of one row. Instead of restoring the whole table, you can put back only the deleted rows: `INSERT INTO t SELECT … FROM t VERSION AS OF 1 WHERE channel = 'STORE'`.
+
+</details>
 
 ### 4. DataFrame → SQL
 

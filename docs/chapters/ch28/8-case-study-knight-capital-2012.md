@@ -9,7 +9,7 @@ lesson: 8
 
 On 1 August 2012 Knight Capital, then a major US trading firm, began trading with new code that had been copied to its eight order routing servers by hand, over several days. One server was missed. On that server, a flag reused by the new code woke up old code that should have been dead for years.
 
-In the first 45 minutes of trading, its router sent more than 4 million orders into the market, while trying to fill just 212 customer orders. Knight lost more than 460 million dollars. The SEC found that Knight lacked adequate controls and procedures for code deployment and testing, and Knight paid a 12 million dollar penalty, without admitting or denying the findings.
+In the first 45 minutes of trading, its router sent more than 4 million orders into the market, while trying to fill just 212 customer orders. Knight lost more than $460 million. The SEC found that Knight lacked adequate controls and procedures for code deployment and testing, and Knight paid a $12 million penalty, without admitting or denying the findings.
 
 ## What was missing, and what our pipeline does
 

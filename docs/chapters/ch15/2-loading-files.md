@@ -9,7 +9,7 @@ lesson: 2
 
 {{code 15/ingestion/src/main/scala/ingest/Compressed.scala 1-28}}
 
-`Compressed.scala` reads each order file as it is. We set a tiny split size, 64 kilobytes, so we can see how many tasks Spark can use even on small files. Spark’s file readers understand gzip and bzip two by their extensions, but not zip. A zip file is an archive of several files. We read its raw bytes with the binary file source, and unpack it with Java’s `ZipInputStream`.
+`Compressed.scala` reads each order file as it is. We set a tiny split size, 64 kilobytes, so we can see how many tasks Spark can use even on small files. Spark’s file readers understand gzip and bzip2 by their extensions, but not zip. A zip file is an archive of several files. We read its raw bytes with the binary file source, and unpack it with Java’s `ZipInputStream`.
 
 ## Compression, for loading
 
@@ -42,7 +42,7 @@ Schema drift is when a source changes its structure without telling you. New col
 
 {{output 15-017}}
 
-The plain CSV: 187 kilobytes, read with three tasks. The gzip file: one task, whatever its size, because gzip can’t be split. The bzip two file is smaller than one split, so one task here too. And the zip, read as if it were CSV: 411 rows of garbage, with a column name beginning with PK, the signature of a zip archive. Nothing failed: Spark happily read binary as text. That’s why ingestion must check what it reads. Read as bytes and unpacked, the zip holds two entries, store a and store b: 2501 and 1,501 lines, each including a header.
+The plain CSV: 187 kilobytes, read with three tasks. The gzip file: one task, whatever its size, because gzip can’t be split. The bzip2 file is smaller than one split, so one task here too. And the zip, read as if it were CSV: 411 rows of garbage, with a column name beginning with PK, the signature of a zip archive. Nothing failed: Spark happily read binary as text. That’s why ingestion must check what it reads. Read as bytes and unpacked, the zip holds two entries, store a and store b: 2,501 and 1,501 lines, each including a header.
 
 {{output 15-018}}
 

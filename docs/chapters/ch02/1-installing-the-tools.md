@@ -96,9 +96,9 @@ The very last line says that sbt itself runs on Scala 2.12. That’s internal to
 
 ## Step 4: the Metals extension
 
-<div class="cards"><div><h4>Install</h4><p>VS Code → Extensions (Ctrl+Shift+X) → search “Metals” &gt; Scala (Metals) by scalameta ~&gt; Install.</p></div><div><h4>What it adds</h4><p>Errors as you type, types on hover, go-to-definition, completions, formatting, run and debug.</p></div><div><h4>How it works</h4><p>Metals reads your sbt build (“Import build”), compiles in the background with a server called Bloop, and reports back.</p></div></div>
+<div class="cards"><div><h4>Install</h4><p>VS Code → Extensions (Ctrl+Shift+X) → search “Metals” → Scala (Metals) by scalameta → Install.</p></div><div><h4>What it adds</h4><p>Errors as you type, types on hover, go-to-definition, completions, formatting, run and debug.</p></div><div><h4>How it works</h4><p>Metals reads your sbt build (“Import build”), compiles in the background with a server called Bloop, and reports back.</p></div></div>
 
-Step four, the last one: Metals. In VS Code, open the Extensions view, with the icon of four squares, or control shift X, and search for Metals. Metals turns VS Code into a Scala development environment: errors underlined as you type, the type of any value when you point at it, jumping to definitions, completion suggestions, formatting, and running and debugging programs.
+Step four, the last one: Metals. In VS Code, open the Extensions view, with the icon of four squares, or Ctrl+Shift+X, and search for Metals. Metals turns VS Code into a Scala development environment: errors underlined as you type, the type of any value when you point at it, jumping to definitions, completion suggestions, formatting, and running and debugging programs.
 
 How does it work? Metals reads your sbt build, in a step called import build, and then compiles your code in the background using a compile server called Bloop, so it can tell VS Code about errors and types. You’ll see this happen in a few minutes.
 

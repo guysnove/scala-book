@@ -11,7 +11,7 @@ Let’s start with a problem. Northwind Corner Shops is a small chain with eight
 
 ## What the managers see, and what arrives
 
-<div class="cards"><div><h4>What arrives (raw)</h4><ul><li>seven CSV files, about 7 MB each</li><li>1,050,016 lines of text</li><li>some sales sent twice</li><li>some with a missing store, a negative quantity, or a time of 25:61</li></ul></div><div><h4>What the managers need (a report)</h4><ul><li>one small table: region, revenue, number of sales</li><li>correct: no duplicates, no broken rows</li><li>ontime: every Monday morning</li><li>and they must be able to trust it</li></ul></div></div>
+<div class="cards"><div><h4>What arrives (raw)</h4><ul><li>seven CSV files, about 7 MB each</li><li>1,050,016 lines of text</li><li>some sales sent twice</li><li>some with a missing store, a negative quantity, or a time of 25:61</li></ul></div><div><h4>What the managers need (a report)</h4><ul><li>one small table: region, revenue, number of sales</li><li>correct: no duplicates, no broken rows</li><li>on time: every Monday morning</li><li>and they must be able to trust it</li></ul></div></div>
 
 Here’s the gap. What arrives is seven text files, one per day, about 7 megabytes each. Over a million lines. Some sales were sent twice. Some have a missing store, a negative quantity, or a time of day that doesn’t exist, like 25:61. What the managers need is one small table. Region, revenue, number of sales. Correct, on time, every week, and trustworthy. Closing that gap, reliably, at any size, is the job. At the end of this chapter, a real program does it in about a minute, and you’ll know what every step means.
 

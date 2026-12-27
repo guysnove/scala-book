@@ -21,7 +21,7 @@ This case study is a success story, and the origin of everything in this part of
 | without second copies of slow tasks | 1,283 seconds, 44% slower |
 | used inside Google in August 2004 | 29,423 jobs in one month |
 
-The numbers. A test cluster of about 1800 ordinary machines, each with 4 gigabytes of memory. Sorting about a terabyte took 891 seconds, under 15 minutes. Then they deliberately killed 200 of the 1,746 worker processes in the middle of the sort. The job still finished, in 933 seconds: only about 5% slower.
+The numbers. A test cluster of about 1,800 ordinary machines, each with 4 gigabytes of memory. Sorting about a terabyte took 891 seconds, under 15 minutes. Then they deliberately killed 200 of the 1,746 worker processes in the middle of the sort. The job still finished, in 933 seconds: only about 5% slower.
 
 Failed tasks were simply rerun elsewhere, exactly as in our test. Another finding: a few slow machines, called stragglers, held everyone up, so the framework launched backup copies of the last remaining tasks. Without them, the sort was 44% slower. Spark has the same feature, called speculative execution. And within months, Google ran tens of thousands of such jobs a month.
 
@@ -32,7 +32,7 @@ Failed tasks were simply rerun elsewhere, exactly as in our test. Another findin
 | failures are normal | tasks run again, from the lineage | the task that failed on purpose |
 | send the program to the data | the scheduler prefers local tasks | “Locality level” in the Spark UI |
 | a simple model, a smart framework | DataFrames and an optimizer | `groupBy` and `sum`, without threads |
-| stragglers slow everyone down | speculative execution | more in Chapters 9 and 16 |
+| stragglers slow everyone down | speculative execution | more in Chapter 9 |
 
 The lessons Spark inherited. Failures are normal at scale, so recovery is automatic. Move the computation to the data. Give developers a simple model and make the framework smart. And handle slow machines, not just dead ones. Every one of these is visible in this chapter’s demos, and you’ll go deeper in Chapter 9.
 

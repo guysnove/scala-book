@@ -31,10 +31,12 @@ Finally, try a plain `cast` of `"4.2"` to INT and explain the error.
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter and `chapter_runs.log`, sections `columnfunctions`, `joins` and `windows`.
+- `upper` makes `submitted` and `Adjudicated` look the same.
+- `$1,234.50` becomes `1234.50` when you remove the dollar sign and the comma. Then `try_cast` makes it a decimal.
+- `I10;J45.909` becomes an array with two codes.
+- A date that does not fit the pattern gives null if you use `try_to_date`.
 
-- Duplicates first: identical copies get row numbers 1 and 2 in an arbitrary order (claim C00000011 in the `windows` output).
-- Validation first: otherwise the latest version can be an invalid one (claim C00000097’s version 2 has a negative amount).
+The plain `cast` of `"4.2"` to INT stops the query. Spark 4 uses the ANSI rules, and `4.2` is not a whole number. Use `try_cast` if you prefer a null. See [Two claim systems, and column work](1-two-claim-systems-and-column-work.md).
 
 </details>
 
@@ -47,7 +49,20 @@ Use four claims and three members. Predict the rows each join returns, then chec
 
 Then reproduce the two traps: a duplicate key on the right side, and a null key.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+| Join | Rows |
+|---|---|
+| inner | 2: C1 and C2 |
+| left | 4: every claim; C3 and C4 have no member data |
+| right | 3: every member; M3 has no claim |
+| full | 5: everything from both sides |
+| left_semi | 2: C1 and C2, with claim columns only |
+| left_anti | 2: C3 and C4 |
+
+The traps: if M1 has two plans, claim C1 appears twice, and its amount counts twice. And a null key matches nothing, not even another null, unless you use `<=>`.
+
+</details>
 
 ### 3. The latest record
 
@@ -56,7 +71,12 @@ Keep one row per claim with `row_number()` over `(claim_id ORDER BY version DESC
 - why must exact duplicates be removed first?
 - why must validation come before choosing the latest record?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- **Duplicates first:** identical copies get the row numbers 1 and 2 in an arbitrary order (claim C00000011). The result could then come from either copy.
+- **Validation first:** otherwise the latest version can be an invalid one. Version 2 of claim C00000097 has a negative amount, so version 1 is the latest *valid* version.
+
+</details>
 
 ### 4. Top providers per specialty
 

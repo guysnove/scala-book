@@ -24,7 +24,7 @@ Keep data as long as you need it, and no longer. Deleted data can’t leak. A re
 
 {{output 27-070}}
 
-A lifecycle rule on the landing files: to the cheaper Cool tier after 30 days, deleted after 2555 days, which is seven years. The quarantine dry run: zero rows are older than 90 days, because all our data is from November. The schedule is in place for when they are. And Delta: old table versions are kept 30 days, removed files seven, and a VACUUM dry run shows no files to delete yet. Time travel is for recovering from mistakes, not a retention policy. After VACUUM, old versions are gone.
+A lifecycle rule on the landing files: to the cheaper Cool tier after 30 days, deleted after 2,555 days, which is seven years. The quarantine dry run: zero rows are older than 90 days, because all our data is from November. The schedule is in place for when they are. And Delta: old table versions are kept 30 days, removed files seven, and a VACUUM dry run shows no files to delete yet. Time travel is for recovering from mistakes, not a retention policy. After VACUUM, old versions are gone.
 
 ### The table checks its own data
 

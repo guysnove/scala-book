@@ -9,7 +9,7 @@ lesson: 4
 
 <div class="cards"><div><h4>Declare, don’t click</h4><p>Describe what should exist in files; a tool compares it with what does exist and makes the difference.</p></div><div><h4>Plan, then apply</h4><p>See every change before it happens; apply exactly that plan.</p></div><div><h4>State</h4><p>The tool’s record of what it manages, stored centrally and locked, so two people can’t apply at once.</p></div><div><h4>Terraform / OpenTofu</h4><p>The common language (HCL). OpenTofu: the open-source fork, same language. We used it here.</p></div></div>
 
-Instead of clicking resources into existence, you describe what should exist in files. A tool compares that with what does exist, and makes the difference. Before anything changes, it shows a plan; you apply exactly that plan. The tool keeps state: its record of what it manages, stored centrally and locked, so two people can’t apply at the same time. Terraform is the most common tool. We used OpenTofu, its open-source fork, with the same language.  Our setup scripts from Chapters 26 and 27 are idempotent, but they’re not this: they don’t plan, and they don’t keep state.
+Instead of clicking resources into existence, you describe what should exist in files. A tool compares that with what does exist, and makes the difference. Before anything changes, it shows a plan; you apply exactly that plan. The tool keeps state: its record of what it manages, stored centrally and locked, so two people can’t apply at the same time. Terraform is the most common tool. We used OpenTofu, its open-source fork, with the same language. Our setup scripts from Chapters 26 and 27 are idempotent, but they’re not this: they don’t plan, and they don’t keep state.
 
 ## The QA environment, in a file
 
@@ -33,7 +33,7 @@ When QA was created, the plan had seven resources to add, every one listed with 
 
 {{output 28-022}}
 
-First the catalog, then the four schemas, then the volumes, in dependency order, in about two seconds.
+First the catalog, then the four schemas, then the volumes, in dependency order, in a few seconds.
 
 ## The plan again, one day later
 

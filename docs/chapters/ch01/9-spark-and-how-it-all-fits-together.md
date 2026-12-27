@@ -42,7 +42,7 @@ Spark keeps working data in memory where it can, which makes multi-step jobs muc
 
 Two ideas you’ll meet in every Spark program, so let’s introduce them now. The first is the DataFrame: a table with named, typed columns, like a database table, except that it’s split into partitions that may live on many machines. You write code as if it were one table, `sales.filter`, `.groupBy`, and Spark deals with the distribution. The second is lazy evaluation. When you write filter, join or group by, Spark doesn’t do anything yet.
 
-It just adds a step to a plan. Only when you ask for a result, with an action like count, show or write, does Spark look at the whole plan, optimize it, for example by reading only the columns you use, and run it. It’s like planning a whole shopping trip before leaving the house, instead of driving to the shop once per item. Chapter 10 shows it in action.
+It just adds a step to a plan. Only when you ask for a result, with an action like count, show or write, does Spark look at the whole plan, optimize it, for example by reading only the columns you use, and run it. It’s like planning a whole shopping trip before leaving the house, instead of driving to the shop once per item. Chapter 9 shows it in action.
 
 ### Partitions and tasks
 
@@ -144,7 +144,7 @@ Where is this used? Practically everywhere data is large. Retail: sales from tho
 
 ### What a data engineer actually does
 
-<div class="cards"><div><h4>Build</h4><p>Design and write pipelines; model tables; choose formats and partitioning.</p></div><div><h4>Test</h4><p>Unit tests for transformations; data quality checks on every run.</p></div><div><h4>Deploy</h4><p>Package code; Cl/CD; infrastructure as code; environments (dev, test, prod).</p></div><div><h4>Operate</h4><p>Schedule, monitor, alert, recover from failures, re-run Safely.</p></div><div><h4>Optimize</h4><p>Make jobs faster and cheaper: read the Spark UI, fix skew, size clusters.</p></div><div><h4>Protect</h4><p>Access control, secrets, privacy, audit — especially for personal and health data.</p></div></div>
+<div class="cards"><div><h4>Build</h4><p>Design and write pipelines; model tables; choose formats and partitioning.</p></div><div><h4>Test</h4><p>Unit tests for transformations; data quality checks on every run.</p></div><div><h4>Deploy</h4><p>Package code; CI/CD; infrastructure as code; environments (dev, test, prod).</p></div><div><h4>Operate</h4><p>Schedule, monitor, alert, recover from failures, re-run safely.</p></div><div><h4>Optimize</h4><p>Make jobs faster and cheaper: read the Spark UI, fix skew, size clusters.</p></div><div><h4>Protect</h4><p>Access control, secrets, privacy, audit — especially for personal and health data.</p></div></div>
 
 And what does a data engineer actually do all day? Six things. Build: design and write pipelines, decide how tables are organized. Test: unit tests for the transformation code, and data quality checks every time the pipeline runs, because good code can still receive bad data. Deploy: package the code, set up automatic build and release, called CI/CD, and describe infrastructure as code, so environments can be recreated.
 

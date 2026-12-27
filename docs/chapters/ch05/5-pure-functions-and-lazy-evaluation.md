@@ -85,6 +85,6 @@ Both give £20.30, from three payments. The extra zeros come from multiplying `B
 | on many machines | hard: shared state must be locked | natural: pure functions run anywhere |
 | when to use it | small inner loops, kept inside one function | the default for processing data |
 
-In summary. Imperative code describes how, with steps that change variables; functional code describes what, as transformations of values. Imperative code uses vars and mutable collections; functional code uses vals and immutable ones. Each style has typical bugs. Imperative: off by one errors, a forgotten update, shared state. Functional code avoids most of those.
+In summary. Imperative code describes how, with steps that change variables; functional code describes what, as transformations of values. Imperative code uses vars and mutable collections; functional code uses vals and immutable ones. Each style has typical bugs. Imperative: off-by-one errors, a forgotten update, shared state. Functional code avoids most of those.
 
 And crucially for us: functional code runs naturally in parallel and across a cluster, because pure functions don’t share state. Scala lets you use both. A sensible rule: functional by default, especially for data processing; imperative inside a small function when it’s clearer or faster, as long as the mutation doesn’t escape.

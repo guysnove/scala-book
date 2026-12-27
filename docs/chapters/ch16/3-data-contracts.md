@@ -26,7 +26,7 @@ Our contract is a JSON file in the repository: `contracts/claims.v1.json`. It st
 
 Then rules across fields, as SQL expressions, each with a dimension and a severity. Paid no more than allowed; allowed no more than billed; denied pays nothing; the service date not after the batch date. These are errors. Received after service is a warning: suspicious, but the row is kept. Then dataset checks, measured on the whole batch, each with thresholds.
 
-`member_id` complete: warn below 99.9%, fail below 99. Claim ids unique; providers known; volume between 15 and 30000 rows; freshness, the newest record less than 72 hours old; and the overall valid rate. And the service level: delivered every day by 6:00 UTC. A contract says what we can expect; the framework measures whether we got it.
+`member_id` complete: warn below 99.9%, fail below 99. Claim ids unique; providers known; volume between 15,000 and 30,000 rows; freshness, the newest record less than 72 hours old; and the overall valid rate. And the service level: delivered every day by 6:00 UTC. A contract says what we can expect; the framework measures whether we got it.
 
 ## Three levels of checks
 

@@ -30,7 +30,7 @@ These pages are the sources of this chapter, or go deeper.
 - GROUP BY (GROUPING SETS, ROLLUP, CUBE): <https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-groupby.html>
 - Set operators (UNION, INTERSECT, EXCEPT): <https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-setops.html>
 - Built-in functions (`percentile_approx`, `xxhash64`, `max_by`): <https://spark.apache.org/docs/latest/api/sql/index.html>
-- Delta Lake: identity columns, MERGE, OptimizE / Z-order: <https://docs.delta.io/delta-batch/> · <https://docs.delta.io/delta-update/> · <https://docs.delta.io/optimizations-oss/>
+- Delta Lake: identity columns, MERGE, OPTIMIZE / Z-order: <https://docs.delta.io/delta-batch/> · <https://docs.delta.io/delta-update/> · <https://docs.delta.io/optimizations-oss/>
 - Delta Lake MERGE examples, including the SCD Type 2 pattern: <https://docs.delta.io/delta-update/>
 - NASA, *Mars Climate Orbiter Mishap Investigation Board Phase I Report*, 10 November 1999: <https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf>
 - NASA press release, 10 November 1999: <https://nssdc.gsfc.nasa.gov/planetary/text/mco_pr_19991110.txt>

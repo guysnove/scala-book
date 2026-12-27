@@ -7,7 +7,7 @@ lesson: 9
 
 ## Capital One, 2019
 
-In 2019 Capital One disclosed that personal information of about a hundred million people in the United States, and 6 million in Canada, had been taken from its cloud storage. According to press reports, the attacker exploited a misconfigured web application firewall to reach the bank’s files. In 2020 the US bank regulator, the OCC, fined the bank 80 million dollars, for failing to establish effective risk assessment processes before migrating significant technology operations to the public cloud, and for not correcting the deficiencies in a timely manner. The cloud provider’s infrastructure was not the failure: the configuration was the bank’s responsibility. That’s shared responsibility, at full scale.
+In 2019 Capital One disclosed that personal information of about a hundred million people in the United States, and 6 million in Canada, had been taken from its cloud storage. According to press reports, the attacker exploited a misconfigured web application firewall to reach the bank’s files. In 2020 the US bank regulator, the OCC, fined the bank $80 million for failing to establish effective risk assessment processes before migrating significant technology operations to the public cloud, and for not correcting the deficiencies in a timely manner. The cloud provider’s infrastructure was not the failure: the configuration was the bank’s responsibility. That’s shared responsibility, at full scale.
 
 ## What this chapter did about that risk
 

@@ -17,4 +17,4 @@ And everything built on it failed too. `CloudWatch` metrics and alarms, `EventBr
 
 Lessons for us. Bound what grows: their threads grew with the fleet; our state grows with keys and time unless watermarks and timeouts bound it, which is why we measure state rows. Don’t block on the stream: a producer should buffer with limits and fail fast, not stall the business around it.
 
-Recovery has a speed: know how long replaying Kafka and restoring state takes, before you need it. And isolate: AWS accelerated splitting its fleet into cells. Our five queries have separate checkpoints, topics and sinks, so a failure in one is contained, and when one failed today, the supervisor restarted the system from its checkpoints.
+Recovery has a speed: know how long replaying Kafka and restoring state takes, before you need it. And isolate: AWS accelerated splitting its fleet into cells. Our five queries have separate checkpoints, topics and sinks, so a failure in one is contained, and when one failed in this chapter, the supervisor restarted the system from its checkpoints.

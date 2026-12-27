@@ -72,8 +72,6 @@ Add `max.payment = 1000.00` to `rules.conf`. Read it in `main`, pass it to `vali
 
 With `max.payment = 1000.00`, the rent (1,240.00) is rejected: "payment above 1000.00". The account therefore never goes overdrawn: the train tickets and the energy bill are both accepted, no fee is charged, and the closing balance is **£8,437.60** (6 accepted, 7 rejected). Check: 250 + 1850 − 72.40 − 300 − 610 − 180 + 7500 = 8,437.60.
 
-With `data/transactions-shuffled.csv` (the rent moved before the 3 November lines), the lines dated 2026-11-03, -04 and -05 that now come after 2026-11-06 are rejected as "out of date order". The rules table printed at the start (independent C) lists all eight settings; removing one stops the program; the message now names the file actually used, e.g. `rules-broken.conf has no setting 'overdraft.fee'` (a `var rulesFile` records the path; Chapter 4 shows a cleaner design).
-
 </details>
 
 ## Independent exercises
@@ -84,9 +82,7 @@ The daily limit assumes the file is in date order. Reject any transaction dated 
 
 <details markdown="1"><summary>Show the answer</summary>
 
-With `max.payment = 1000.00`, the rent (1,240.00) is rejected: "payment above 1000.00". The account therefore never goes overdrawn: the train tickets and the energy bill are both accepted, no fee is charged, and the closing balance is **£8,437.60** (6 accepted, 7 rejected). Check: 250 + 1850 − 72.40 − 300 − 610 − 180 + 7500 = 8,437.60.
-
-With `data/transactions-shuffled.csv` (the rent moved before the 3 November lines), the lines dated 2026-11-03, -04 and -05 that now come after 2026-11-06 are rejected as "out of date order". The rules table printed at the start (independent C) lists all eight settings; removing one stops the program; the message now names the file actually used, e.g. `rules-broken.conf has no setting 'overdraft.fee'` (a `var rulesFile` records the path; Chapter 4 shows a cleaner design).
+With `data/transactions-shuffled.csv` (the rent moved before the 3 November lines), the lines dated 2026-11-03, -04 and -05 that now come after 2026-11-06 are rejected as "out of date order".
 
 </details>
 
@@ -115,8 +111,6 @@ At the start of a run, print every rule read from `rules.conf` in a tidy, aligne
 
 <details markdown="1"><summary>Show the answer</summary>
 
-With `max.payment = 1000.00`, the rent (1,240.00) is rejected: "payment above 1000.00". The account therefore never goes overdrawn: the train tickets and the energy bill are both accepted, no fee is charged, and the closing balance is **£8,437.60** (6 accepted, 7 rejected). Check: 250 + 1850 − 72.40 − 300 − 610 − 180 + 7500 = 8,437.60.
-
-With `data/transactions-shuffled.csv` (the rent moved before the 3 November lines), the lines dated 2026-11-03, -04 and -05 that now come after 2026-11-06 are rejected as "out of date order". The rules table printed at the start (independent C) lists all eight settings; removing one stops the program; the message now names the file actually used, e.g. `rules-broken.conf has no setting 'overdraft.fee'` (a `var rulesFile` records the path; Chapter 4 shows a cleaner design).
+The rules table printed at the start lists all eight settings. If you remove one, the program stops, and the message names the file that was really used, for example `rules-broken.conf has no setting 'overdraft.fee'`. A `var rulesFile` remembers the path. Chapter 4 shows a cleaner design.
 
 </details>

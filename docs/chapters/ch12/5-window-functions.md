@@ -56,4 +56,4 @@ One more detail of windows matters. The program makes a daily total of new claim
 
 {{output 12-036}}
 
-Look at 9 March. The last seven rows contain six rows so far; the last seven days contain only five, because 4 and 8 March had no claims. By 17 March, the rows frame holds seven rows, reaching back ten days, to 7 March, across the gaps, while the days frame holds just four days of data. So the two sums differ by 1.6 million. For any "last N days" metric, use a range frame on a date or time, not a rows frame.
+Look at 9 March. The last seven rows contain six rows so far; the last seven days contain only five, because 4 and 8 March had no claims. By 17 March, the rows frame holds seven rows, reaching back ten days, to 7 March, across the gaps, while the days frame holds just four days of data. So the two sums differ by 1.6 million. For any “last N days” metric, use a range frame on a date or time, not a rows frame.

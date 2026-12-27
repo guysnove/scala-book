@@ -112,7 +112,7 @@ And compiling again, without changing anything: sbt notices that no source file 
 
 ### Three helpful features of VS Code
 
-Three more VS Code and Metals features you’ll use daily. First, the Command Palette: press F1, or control shift P, and type part of a command’s name. Every feature of VS Code and its extensions is in here. Typing metals lists all of Metals’ commands: analyze stack trace, import build, restart build server, and many more. If you forget a keyboard shortcut, the Command Palette always has the command.
+Three more VS Code and Metals features you’ll use daily. First, the Command Palette: press F1, or Ctrl+Shift+P, and type part of a command’s name. Every feature of VS Code and its extensions is in here. Typing metals lists all of Metals’ commands: analyze stack trace, import build, restart build server, and many more. If you forget a keyboard shortcut, the Command Palette always has the command.
 
 Second, “go to definition”. Click on a name and press F12, and the cursor jumps to the place where that name is defined. In a long program, or in a library, this is how you find out where something comes from. Ctrl and a click does the same with the mouse.
 

@@ -16,7 +16,13 @@ Try every exercise before you open its answer. The answers come from real runs o
 2. Open `TransformSpec.scala`. Find the test for the "zero is allowed" boundary.
 3. Run only the fast tests: `sbt "testOnly * -- -l pipe.Slow"`. Note how long they take.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+The test for the limit is in `ValidateSpec`: “negative amount is rejected; zero is allowed (a denied claim)”.
+
+The 33 fast tests took 33 seconds here, together with starting sbt and Spark. The first test of a run needs about 9 seconds, because Spark must start. See [Unit tests with ScalaTest](2-unit-tests-with-scalatest.md) and [Integration tests, and CI](4-integration-tests-and-ci.md).
+
+</details>
 
 ### 2. Contracts, properties and edge cases
 
@@ -24,7 +30,21 @@ The lessons of this chapter show this step by step, with the real results.
 2. Read the fixtures and, for each row, write down what you expect: valid or quarantined (and why), and which version survives.
 3. Run `sbt "testOnly pipe.PropertySpec pipe.ContractSpec"`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+**Day 1:** 13 rows, 7 valid and 6 in quarantine.
+
+- Quarantine: C004 (negative amount), C005 (month 13), C006 (no member), C007 (amount “n/a”), C008 (unknown status) and C009 (date in the future).
+- C001 has two versions, and version 2 survives.
+- C011 appears twice, and one row stays.
+
+**Day 2:** 6 rows, all valid.
+
+- C002 and C003 get version 2.
+- The late version 1 of C001 changes nothing.
+- C013 has version 1 twice. The later update, APPROVED, wins.
+
+</details>
 
 ### 3. Integration, regression and CI
 
@@ -32,7 +52,13 @@ The lessons of this chapter show this step by step, with the real results.
 2. Open `target/test-reports/` and look at one XML report.
 3. Run `bin/ci.sh` and read its three stages.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+There are 6 slow tests, and they took 74 seconds here. Each XML file has the tests of one suite, with their number, failures and times.
+
+`bin/ci.sh` runs the fast tests, then the slow tests, then builds the JAR: 39 tests in all. It moves the reports after each step. Otherwise, the second run would replace the first reports with empty ones. See [Integration tests, and CI](4-integration-tests-and-ci.md).
+
+</details>
 
 ### 4. Break it on purpose
 
@@ -40,7 +66,15 @@ The lessons of this chapter show this step by step, with the real results.
 2. Restore it. In `Transform.gold`, count `APPROVED` claims as paid. Run `GoldSpec` and `RegressionSpec`. Which one catches it?
 3. Restore it. Add a fixture file with an extra `currency` column. Run `ContractSpec`. Delete the file.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. The `BUG-17` test and the test for day 2 fail. The regression test passes, because the claim is SUBMITTED or APPROVED, and neither counts as paid.
+2. `RegressionSpec` catches it: member M02 suddenly has $33.10 in November. `GoldSpec` passes, because it has no approved claims.
+3. The test for the header of the files fails.
+
+So each kind of test sees something that the others miss. See [Break it on purpose](5-break-it-on-purpose.md).
+
+</details>
 
 ## Independent exercises
 

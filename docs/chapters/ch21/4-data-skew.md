@@ -35,13 +35,13 @@ First, the keys per shuffle partition: seven partitions of about a quarter of a 
 
 {{output 21-028}}
 
-Run 2, salted. The join stage, 15: the largest task now has 505,000 records, and the median 380,000. Better balanced, though not perfect: eight salts hashed into eight partitions sometimes share one. The price: 35 megabytes shuffled instead of 24 from the extra salt column and the copied providers. Run 3, AQE. The join stage now has ten tasks, not eight: at run time, AQE saw partition 7 was skewed and split it into three, each joined with a copy of the matching provider rows.
+Run 2, salted. The join stage, 15: the largest task now has 505,000 records, and the median 380,000. Better balanced, though not perfect: eight salts hashed into eight partitions sometimes share one. The price: 35 megabytes shuffled instead of 24, from the extra salt column and the copied providers. Run 3, AQE. The join stage now has ten tasks, not eight: at run time, AQE saw partition 7 was skewed and split it into three, each joined with a copy of the matching provider rows.
 
 Largest task: 531,000 records, 1.2 seconds. No code change at all. Notice also the stages with a single task: AQE coalesced the tiny partitions after the join into one.
 
 {{output 21-029}}
 
-Run 4, broadcast. No join stage at all: the 2000 providers were sent whole to every executor, so each of the 12 tasks reading claims joins its own rows as it reads them. No shuffle of claims, so no skew is possible. The summary. Sort merge, skewed: 12.4 seconds, slowest task 4 seconds. Salted: about 12 with more shuffle; on this run the slowest stage was actually the map side, the timing noise of a shared machine. AQE: 6.9. Broadcast: 3.4, and zero bytes shuffled. And all four gave exactly the same answer, the same six rows, which the program checks. Correctness first, then speed.
+Run 4, broadcast. No join stage at all: the 2,000 providers were sent whole to every executor, so each of the 12 tasks reading claims joins its own rows as it reads them. No shuffle of claims, so no skew is possible. The summary. Sort merge, skewed: 12.4 seconds, slowest task 4 seconds. Salted: about 12 with more shuffle; on this run the slowest stage was actually the map side, the timing noise of a shared machine. AQE: 6.9. Broadcast: 3.4, and zero bytes shuffled. And all four gave exactly the same answer, the same six rows, which the program checks. Correctness first, then speed.
 
 ## Which repair, and when?
 

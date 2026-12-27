@@ -19,7 +19,7 @@ The source keeps its promises: 8,000 members, 300,000 claims, 901,000 lines, all
 
 {{output 14-016}}
 
-The identity column numbered the rows one to four. Note that it happily accepted a second row for member 1: an identity column makes a unique row key, not a unique business key. Preventing unwanted duplicates is, again, the pipeline’s job. A hash key, xxhash 64 of the `member_id`, gives the same number on every run and on every system, with no table needed to look it up. The trade off: hashes can, very rarely, collide, and identity numbers are smaller and readable. Both are common.
+The identity column numbered the rows one to four. Note that it happily accepted a second row for member 1: an identity column makes a unique row key, not a unique business key. Preventing unwanted duplicates is, again, the pipeline’s job. A hash key, xxhash 64 of the `member_id`, gives the same number on every run and on every system, with no table needed to look it up. The trade-off: hashes can, very rarely, collide, and identity numbers are smaller and readable. Both are common.
 
 ## Advanced SQL
 
@@ -50,11 +50,11 @@ In SQL: distinct months as numbers, then month minus row number gives the island
 
 {{output 14-020}}
 
-One query, three levels: each network and status, a subtotal per network, the null rows, and a grand total of 300,000 claims and 349 million paid. Denied and pending claims paid nothing. The set operations: 6,158 members saw a cardiologist in both years, 1030 only in 2025 and 7870 in either.
+One query, three levels: each network and status, a subtotal per network, the null rows, and a grand total of 300,000 claims and 349 million paid. Denied and pending claims paid nothing. The set operations: 6,158 members saw a cardiologist in both years, 1,030 only in 2025, and 7,870 in either.
 
 {{output 14-021}}
 
-The median paid claim is around 1170 in every specialty, and the 90th percentile around 2,350, about double. Our generator doesn’t make specialties differ in price, so these are nearly equal; in real claims data, this is where differences show up.
+The median paid claim is around 1,170 in every specialty, and the 90th percentile around 2,350, about double. Our generator doesn’t make specialties differ in price, so these are nearly equal; in real claims data, this is where differences show up.
 
 {{output 14-022}}
 

@@ -21,7 +21,7 @@ Every sbt project has a build file, `build.sbt`. This one says which Scala versi
 
 {{code 01/retail-pipeline/src/main/scala/retail/GenerateData.scala 22-50}}
 
-First we need data. Northwind is invented, so this program generates a realistic week of sales. Never use real customer data for learning or testing. Synthetic data like this is safe, and you control exactly what’s in it. It uses a random number generator with a fixed seed, 42 so every run produces exactly the same data. That makes results repeatable: your numbers will match the ones here.
+First we need data. Northwind is invented, so this program generates a realistic week of sales. Never use real customer data for learning or testing. Synthetic data like this is safe, and you control exactly what’s in it. It uses a random number generator with a fixed seed, 42, so every run produces exactly the same data. That makes results repeatable: your numbers will match the ones here.
 
 And it breaks some records on purpose, the way real data breaks: about three in a thousand sales get a negative quantity, two in a thousand lose their store, one in a thousand gets an impossible time, 25:61, and two in a thousand are sent twice. Real data does all of this, and a pipeline must cope.
 
@@ -89,7 +89,7 @@ We run it again. sbt compiles the change, and the pipeline runs. Bronze, about 2
 
 {{output 01-122}}
 
-1,050,016 rows arrived, including the duplicates. 1,041,610 are clean, and 6,263 were set aside. The reasons: 3074 with a quantity that isn’t positive, 2101 with a missing store, and 1088 with an impossible date or time. Those match what the generator planted, roughly three, two and one per thousand, plus the copies of broken rows that were sent twice.
+1,050,016 rows arrived, including the duplicates. 1,041,610 are clean, and 6,263 were set aside. The reasons: 3,074 with a quantity that isn’t positive, 2,101 with a missing store, and 1,088 with an impossible date or time. Those match what the generator planted, roughly three, two and one per thousand, plus the copies of broken rows that were sent twice.
 
 Arrived, minus set aside, minus about 2000 duplicates, equals clean: the numbers add up, and that’s something you should always check. And the gold table: revenue for the ninth of November by region, now from clean, deduplicated data. And the whole thing runs in about a minute, and can be rerun every day, for a year, unchanged.
 
@@ -103,7 +103,7 @@ Arrived, minus set aside, minus about 2000 duplicates, equals clean: the numbers
 | Scotland | £383,232.90 (18,225 sales) | £381,782.73 (18,162 sales) | -£1,450.17 |
 | Wales | £375,875.99 (18,063 sales) | £374,745.07 (18,012 sales) | -£1,130.92 |
 
-Now compare with the SQLite query we ran earlier, on the same day’s raw data. London: £765,730 raw, against 763,000, 321, clean. The raw number is about £2,400 too high. And it’s too high in every region, by between one and £3,000, about a third of 1%, because the raw query counted every duplicated sale twice, and included sales that never existed at an impossible time.
+Now compare with the SQLite query we ran earlier, on the same day’s raw data. London: £765,730 raw, against £763,321 clean. The raw number is about £2,400 too high. And it’s too high in every region, by between £1,000 and £3,000, about a third of 1%, because the raw query counted every duplicated sale twice, and included sales that never existed at an impossible time.
 
 Here the ranking of regions happens not to change. But a third of a percent of a national retailer’s revenue is millions, a finance team reconciling against the bank would find the totals don’t match, and on another day, with a bigger glitch, the ranking would change. Both queries were correct code. Only one was based on trustworthy data. That difference is what data engineering is for.
 

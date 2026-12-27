@@ -53,11 +53,11 @@ This time, the file arrives late, but in time. The run for 7 November was starte
 
 {{output 19-034}}
 
-In its log, the sensor looks for the file, then rescheduling, which frees the worker slot until the next check, again and again; and once the file was there, success criteria met. The run then continued normally. A sensor turns a fixed time into a condition: start when the data is there, within a limit.
+In its log, the sensor looks for the file, then reschedules itself, which frees the worker slot until the next check, again and again; and once the file was there, success criteria met. The run then continued normally. A sensor turns a fixed time into a condition: start when the data is there, within a limit.
 
 {{output 19-035}}
 
-Two more runs. The run of 8 November looked for the file of 7 November, which wasn’t delivered: after 90 seconds, the sensor failed, and everything after it was upstream failed. And a run with parameters: logical date 2 November at 7:00, with the file of 1 November again, and `transform_sleep` 200. Transform has 150-second timeout and no retries, so Airflow killed it: FAILED, and reconcile, report and done upstream failed.
+Two more runs. The run of 8 November looked for the file of 7 November, which wasn’t delivered: after 90 seconds, the sensor failed, and everything after it was upstream failed. And a run with parameters: logical date 2 November at 7:00, with the file of 1 November again, and `transform_sleep` 200. Transform has a 150-second timeout and no retries, so Airflow killed it: FAILED, and reconcile, report and done upstream failed.
 
 Two alerts, one per failure: the sensor timeout, and transform’s timeout, with the process id Airflow killed. Note that this run used the file of 1 November again: ingest replaced its bronze partition with the same rows, and transform was stopped before writing anything. Because the jobs are idempotent, running a date twice is harmless.
 

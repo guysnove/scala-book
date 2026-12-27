@@ -32,7 +32,7 @@ The artifact is the JAR that CI built, by its versioned name. With `run_as`, the
 
 {{code 28/claims-platform/databricks.yml 88-98}}
 
-Dev, QA and prod differ only in two variables: the catalog, and the identity. Prod is in production mode, which adds safety checks, and has one fixed folder, so there’s only ever one production copy. Environment specific configuration lives here, in one reviewed file; not in someone’s head.
+Dev, QA and prod differ only in two variables: the catalog, and the identity. Prod is in production mode, which adds safety checks, and has one fixed folder, so there’s only ever one production copy. Environment-specific configuration lives here, in one reviewed file; not in someone’s head.
 
 ## Validate
 

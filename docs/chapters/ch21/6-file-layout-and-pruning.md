@@ -21,7 +21,7 @@ We derive service month, repartition by it so each month’s rows are in one tas
 
 {{output 21-040}}
 
-And the small files. 64 tasks, each writing into all 22 months: 1,408 files of about 46 kilobytes. Bigger in total too, 64 megabytes instead of 46 since every file repeats its own metadata and compresses less. Reading and aggregating them: 1,410 tasks, 24 seconds. The same data in 22 files: 24 tasks, 1.7 seconds. 14 times slower, for the same rows. Every file costs a listing, an open, a footer read and a task. In cloud storage, each of those is a network request. One of the exercises builds a tool that joins them.
+And the small files. 64 tasks, each writing into all 22 months: 1,408 files of about 46 kilobytes. Bigger in total too, 64 megabytes instead of 46, since every file repeats its own metadata and compresses less. Reading and aggregating them: 1,410 tasks, 24 seconds. The same data in 22 files: 24 tasks, 1.7 seconds. 14 times slower, for the same rows. Every file costs a listing, an open, a footer read and a task. In cloud storage, each of those is a network request. One of the exercises builds a tool that joins them.
 
 ## Good habits for files
 
@@ -34,4 +34,4 @@ And the small files. 64 tasks, each writing into all 22 months: 1,408 files of a
 | sort inside the files | Parquet can skip blocks |
 | Delta: `OPTIMIZE`, `ZORDER BY`, clustering | the same, built in (Chapter 13) |
 
-File layout, in practice. Partition by a low cardinality column that queries filter on. Repartition by that column before writing, so each directory gets one file per write, not one per task. Aim for files of roughly 128 megabytes to a gigabyte. Compact regularly, since streaming jobs and frequent appends create small files by design. Sort within files by a column you often filter on, so Parquet’s row group statistics can skip data. And with Delta Lake, as in Chapter 18 OPTIMIZE compacts files, and Z ordering or liquid clustering co-locate related rows.
+File layout, in practice. Partition by a low cardinality column that queries filter on. Repartition by that column before writing, so each directory gets one file per write, not one per task. Aim for files of roughly 128 megabytes to a gigabyte. Compact regularly, since streaming jobs and frequent appends create small files by design. Sort within files by a column you often filter on, so Parquet’s row group statistics can skip data. And with Delta Lake, as in Chapter 18, OPTIMIZE compacts files, and Z ordering or liquid clustering co-locate related rows.

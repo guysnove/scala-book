@@ -77,7 +77,7 @@ Spark builds a plan of the whole job and optimizes it before running anything, w
 |---|---|
 | Spark Core | tasks, scheduling, memory, recovery; and RDDs, the original interface |
 | Spark SQL | DataFrames, Datasets and SQL, with an optimizer: what you’ll use most |
-| Structured Streaming | the same DataFrames, on data that keeps arriving (Chapter 18) |
+| Structured Streaming | the same DataFrames, on data that keeps arriving (Chapter 23) |
 | MLlib | machine learning on large data |
 | Spark Connect | small programs that talk to a Spark server somewhere else |
 

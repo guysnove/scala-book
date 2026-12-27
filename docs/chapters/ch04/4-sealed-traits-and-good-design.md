@@ -47,7 +47,7 @@ Now let’s break it on purpose. `MissingCase` has the same `effect` function, b
 
 {{output 04-045}}
 
-And here’s what happens if you ignore it. Running the program with a fee crashes with a `MatchError`: no case matched the value Fee 15 overdraft. In a batch job, that’s a failed run at three in the morning. The lesson: treat match may not be exhaustive as an error. Many teams make it one, with the compiler option `-Xfatal-warnings`, which turns every warning into an error.
+And here’s what happens if you ignore it. Running the program with a fee crashes with a `MatchError`: no case matched the value `Fee(15, overdraft)`. In a batch job, that’s a failed run at three in the morning. The lesson: treat match may not be exhaustive as an error. Many teams make it one, with the compiler option `-Xfatal-warnings`, which turns every warning into an error.
 
 ### Patterns that look deeper
 

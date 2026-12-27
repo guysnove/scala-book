@@ -37,7 +37,7 @@ These pages are the sources of this chapter, or go deeper.
 - Update, delete, merge: <https://docs.delta.io/delta-update/>
 - Constraints: <https://docs.delta.io/delta-constraints/>
 - Table utility commands (HISTORY, DETAIL, RESTORE, VACUUM): <https://docs.delta.io/delta-utility/>
-- Optimizations (OptimizE, Z-ordering) and liquid clustering: <https://docs.delta.io/optimizations-oss/> · <https://docs.delta.io/delta-clustering/> (Delta 3.1+)
+- Optimizations (OPTIMIZE, Z-ordering) and liquid clustering: <https://docs.delta.io/optimizations-oss/> · <https://docs.delta.io/delta-clustering/> (Delta 3.1+)
 - Deletion vectors: <https://docs.delta.io/delta-deletion-vectors/>
 - Concurrency control: <https://docs.delta.io/concurrency-control/>
 - Transaction log protocol: <https://github.com/delta-io/delta/blob/master/PROTOCOL.md>

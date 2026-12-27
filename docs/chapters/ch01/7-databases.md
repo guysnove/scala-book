@@ -11,11 +11,11 @@ Northwind’s sales arrive as files. Why do businesses also use databases? Imagi
 
 ## The relational model in four words
 
-<div class="cards"><div><h4>Table</h4><p>One kind of thing: stores, products, sales. Every row has the same columns.</p></div><div><h4>Schema</h4><p>The rules: column names, types (TEXT, INTEGER, REAL), which columns must not be empty.</p></div><div><h4>Primary key</h4><p>A column that identifies each row uniquely: store_id SO5 is exactly one store.</p></div><div><h4>Foreign key / relation</h4><p>A column pointing at another table’s key: a sale’s store_id says which store sold it.</p></div></div>
+<div class="cards"><div><h4>Table</h4><p>One kind of thing: stores, products, sales. Every row has the same columns.</p></div><div><h4>Schema</h4><p>The rules: column names, types (TEXT, INTEGER, REAL), which columns must not be empty.</p></div><div><h4>Primary key</h4><p>A column that identifies each row uniquely: store_id S05 is exactly one store.</p></div><div><h4>Foreign key / relation</h4><p>A column pointing at another table’s key: a sale’s store_id says which store sold it.</p></div></div>
 
-Most business databases are relational, an idea from the 19 seventies that’s still everywhere. Four words explain it. A table holds one kind of thing: stores, products, or sales, and every row has the same columns. The schema is the set of rules: the names of the columns, their types, such as text, whole number or decimal, and which ones must never be empty.
+Most business databases are relational, an idea from the 1970s that’s still everywhere. Four words explain it. A table holds one kind of thing: stores, products, or sales, and every row has the same columns. The schema is the set of rules: the names of the columns, their types, such as text, whole number or decimal, and which ones must never be empty.
 
-A primary key identifies each row uniquely. Store S 5 is exactly one store, Camden Lock. And a foreign key points from one table to another. Each sale records a store id, instead of repeating the store’s name and region on every one of 150,000 rows. That link between tables is the relation in relational database.
+A primary key identifies each row uniquely. Store S05 is exactly one store, Camden Lock. And a foreign key points from one table to another. Each sale records a store id, instead of repeating the store’s name and region on every one of 150,000 rows. That link between tables is the relation in relational database.
 
 ## Build a database
 

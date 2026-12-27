@@ -81,7 +81,7 @@ Here’s a professional habit: check a program’s result by hand, at least once
 
 One more professional habit. A single successful run proves very little. Ask instead: which inputs would prove each rule works? More than 40 hours tests overtime: Amara did that. Fewer hours, with pay just above the tax free limit, tests the small tax amount: Ben, next. Exactly 40 hours tests the boundary, where bugs love to hide: no overtime, and certainly no negative overtime.
 
-Meals under the limit test that min doesn’t raise the amount. And 12 and a half miles gives five point £625: half a penny, which tests the rounding rule. And pay below £240 must give zero tax. That one’s yours, in the exercises. Lists like this become automated tests in Chapter 7.
+Meals under the limit test that min doesn’t raise the amount. And 12 and a half miles gives £5.625: half a penny, which tests the rounding rule. And pay below £240 must give zero tax. That one’s yours, in the exercises. Lists like this become automated tests in Chapter 7.
 
 ## A second case finds a small bug
 
@@ -93,6 +93,6 @@ That is a small bug in the output, found by testing a second case. The fix is on
 
 ## Exactly on the boundary
 
-And the boundary case: Chloe Martin, £15 an hour, exactly 40 hours, 12 and a half miles, and meals of 12.80. Overtime: zero hours, zero pounds, and overtime flag false. Gross £600; tax, 20% of 360, 72; pension 30; net 498. Travel: 12 and a half times 45 pence is five point 625, rounded half up to 5.63. Meals 12.80, under the limit, so paid in full. Total, £516.43. Every rule checked, and every one correct.
+And the boundary case: Chloe Martin, £15 an hour, exactly 40 hours, 12 and a half miles, and meals of 12.80. Overtime: zero hours, zero pounds, and overtime flag false. Gross £600; tax, 20% of 360, 72; pension 30; net 498. Travel: 12 and a half times 45 pence is £5.625, rounded half up to 5.63. Meals 12.80, under the limit, so paid in full. Total, £516.43. Every rule checked, and every one correct.
 
 {{ask 02-120}}

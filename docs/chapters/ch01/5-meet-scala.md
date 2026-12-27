@@ -53,7 +53,7 @@ You describe what you want, as a chain of transformations. Spark code looks exac
 
 One practical question you’ll meet immediately: Scala 2 or Scala 3? Scala 3 is the newest major version, with a cleaner syntax in places. Scala 2.13 is mature, and still actively maintained. For a data engineer the decision is made by Spark. Spark 4 is built for Scala 2.13, there’s no Spark build for Scala 3, and Azure Databricks’ long term support runtime also uses Scala 2.13. Mixing them causes errors that are hard to understand. So this book uses Scala 2.13 everywhere, and Chapter 6 shows what’s different in Scala 3, so you can read it when you meet it.
 
-## The versions this course uses — and how they were checked
+## The versions this book uses — and how they were checked
 
 | Component | Your computer | Azure Databricks (Runtime 18 LTS) |
 |---|---|---|
@@ -63,6 +63,6 @@ One practical question you’ll meet immediately: Scala 2 or Scala 3? Scala 3 is
 | Delta Lake | 4.4.1 | 4.2.0 |
 | sbt | 1.13.1 | (builds the JAR file you deploy) |
 
-Here are the exact versions this book uses, checked against the official release notes in November 2026, and run on the book machine. On your computer: Java 21 Scala 2.13.18 Spark 4.2.1, Delta Lake 4.4.1, and sbt 1.13.1. Why not Spark 4.3, the newest release? Because no Delta Lake release supports it yet, and Delta Lake is central to this book.
+Here are the exact versions this book uses, checked against the official release notes in November 2026, and run on the computer used for this book. On your computer: Java 21, Scala 2.13.18, Spark 4.2.1, Delta Lake 4.4.1, and sbt 1.13.1. Why not Spark 4.3, the newest release? Because no Delta Lake release supports it yet, and Delta Lake is central to this book.
 
-Using versions that weren’t built for each other is one of the most common causes of mysterious errors in data engineering. And on Azure Databricks we’ll target Runtime 18 the long term support version, which ships Spark 4.1. Chapter 26 shows how to build for it. The full compatibility matrix is in the book repository.
+Using versions that weren’t built for each other is one of the most common causes of mysterious errors in data engineering. And on Azure Databricks we’ll target Runtime 18, the long-term support version, which ships Spark 4.1. Chapter 26 shows how to build for it. The full compatibility matrix is in the book repository.

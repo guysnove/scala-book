@@ -11,7 +11,7 @@ Before writing rules, profile. Profiling measures the data as it is: nulls, dist
 
 {{output 16-009}}
 
-Batch 2: 20,348 rows. Per column: nulls, distinct values, minimum and maximum. `member_id`: 383 nulls, 1.88%. Our contract will fail anything below 99%. `claim_id`: 20,051 distinct values in 20,348 rows, so some ids repeat. `provider_id`: 301 distinct values, but there are only 300 providers; the maximum, P9999 is the stranger. `service_date` reaches 2 December: in the future.
+Batch 2: 20,348 rows. Per column: nulls, distinct values, minimum and maximum. `member_id`: 383 nulls, 1.88%. Our contract will fail anything below 99%. `claim_id`: 20,051 distinct values in 20,348 rows, so some ids repeat. `provider_id`: 301 distinct values, but there are only 300 providers; the maximum, P9999, is the stranger. `service_date` reaches 2 December: in the future.
 
 And a trap in the profile itself. The amounts are read as text, so min and max compare them as text: the minimum of `billed` shows as 100.9, and its maximum as 999.62. In fact the amounts run from 20 to over 2,000. As text, 2000 comes before 300. Profile with the right types, or you’ll write rules from misleading numbers.
 

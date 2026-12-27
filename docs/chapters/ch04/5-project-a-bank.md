@@ -71,7 +71,7 @@ Then a match on the decision. Rejected: return it, with no fee, and change nothi
 
 {{code 04/bank-system/src/main/scala/bank/Main.scala 28-58}}
 
-The rules are a `List[Rule]`: five objects, each configured with its own values. This list is the bank’s policy, in one readable place. The ledger is created with the accounts, customers, rules, and a 15 pound overdraft fee. And the loop: for each line, parse it, process it, and turn the decision into text with a match. Accepted with a fee, accepted, or rejected with its reason.
+The rules are a `List[Rule]`: five objects, each configured with its own values. This list is the bank’s policy, in one readable place. The ledger is created with the accounts, customers, rules, and a £15 overdraft fee. And the loop: for each line, parse it, process it, and turn the decision into text with a match. Accepted with a fee, accepted, or rejected with its reason.
 
 ## Run it
 
@@ -95,7 +95,7 @@ In `Main`, there is one new line in the list of rules. That’s the whole change
 
 {{output 04-074}}
 
-Run it. The list of rules now ends with the new one. And Ben’s travel payment of £420 is rejected: students may not pay more than 300 at once. Which changes the rest of his fortnight: with no travel payment and no fee, his grocery shop is now accepted, and he ends at £330 instead of minus 75. Every other account is exactly as before.
+Run it. The list of rules now ends with the new one. And Ben’s travel payment of £420 is rejected: students may not pay more than £300 at once. Which changes the rest of his fortnight: with no travel payment and no fee, his grocery shop is now accepted, and he ends at £330 instead of -£75. Every other account is exactly as before.
 
 ## New requirement 2: standing orders
 
@@ -108,8 +108,6 @@ We add one line to `Model.scala`: case class `StandingOrder`, extending Transact
 {{output 04-077}}
 
 The message gives the file and the line: `Ledger.scala`, line 48. Remember: in Scala 2 this is only a warning. We treat it as a to-do list.
-
-{{output 04-078}}
 
 We add one case to the ledger’s match: a standing order takes its amount off the balance. Compile again: no warnings, success. The rules didn’t need to change, because they look at the amount, which every transaction has. A new kind of data, and the compiler showed us exactly where to update. That’s why data engineers model records as sealed traits and case classes.
 

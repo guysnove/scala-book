@@ -27,9 +27,10 @@ Write your answer in the box and choose the button to check it. The page runs yo
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter and `chapter_runs.log`, sections `normalization`, `scddemo` and `p_report`.
-
-Why does GOLD gain when claims are attributed by today’s plan? Members moved into GOLD over time. Attributing their earlier claims (made under BRONZE or SILVER) to GOLD inflates GOLD and deflates the others by the same 5.10 M.
+1. The file has 2,037 rows for 671 members, so each member fact is stored about three times.
+2. It is member M04350, with `Coast` and `coast`.
+3. You get 671 members, 331 providers, 40 diagnoses, 700 claims and 2,037 lines.
+4. The join gives 2,037 rows again, and the same total paid, to the cent.
 
 </details>
 
@@ -44,7 +45,16 @@ Apply, in order:
 
 Finally, look up the version that was current on two different dates.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. The name fix overwrites one row. Its history is gone, as it should be for a typing mistake.
+2. The plan change closes the old row and adds a new one, with a new surrogate key.
+3. Nothing happens, because the value is the same.
+4. Nothing happens again: zero closed, zero added. The step is idempotent.
+
+On 10 March, member M1 had version 1, BRONZE. On 20 August it had version 4, GOLD. See [Slowly changing dimensions](4-slowly-changing-dimensions.md).
+
+</details>
 
 ### 3. History in the star
 
@@ -55,7 +65,13 @@ Compare the 2025 paid amounts by plan two ways:
 
 Why does GOLD gain, and BRONZE and SILVER lose?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+For 2025, GOLD has 33.3 million by the plan at the time, and 38.4 million by today’s plan.
+
+Members moved into GOLD over time. If you use today’s plan, their earlier claims, made under BRONZE or SILVER, count as GOLD. So GOLD is 5.1 million too high, and the other two together are 5.1 million too low. The type 2 key gives the right answer.
+
+</details>
 
 ### 4. Top procedure categories
 

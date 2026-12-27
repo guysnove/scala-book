@@ -38,7 +38,7 @@ And orchestration is not data processing. Airflow decides what runs; Spark trans
 
 {{diagram 19-006}}
 
-Workflows are modeled as directed acyclic graphs, DAGs. The nodes are tasks: here our eight. Directed: every edge has a direction. An arrow from ingest to validate means validate can’t start until ingest has finished successfully. Acyclic: no path leads back to where it started. If reconcile pointed back to validate, neither could ever start first; Airflow rejects such a DAG when it parses the file. And a DAG can branch. After decide, either transform or quarantine runs, not both; the other is skipped. The graph defines the order, and the orchestrator works out at every moment which tasks are ready.
+Workflows are modeled as directed acyclic graphs, DAGs. The nodes are tasks: here our nine. Directed: every edge has a direction. An arrow from ingest to validate means validate can’t start until ingest has finished successfully. Acyclic: no path leads back to where it started. If reconcile pointed back to validate, neither could ever start first; Airflow rejects such a DAG when it parses the file. And a DAG can branch. After decide, either transform or quarantine runs, not both; the other is skipped. The graph defines the order, and the orchestrator works out at every moment which tasks are ready.
 
 ### Five kinds of dependency
 

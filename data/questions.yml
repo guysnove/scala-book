@@ -34,7 +34,7 @@
   - A decimal
   - A null
   right: 1
-  why: 'text: the character one followed by the character two. CSV has no types. A program decides it’s a number, and the conversion can fail, which is exactly what happened in our pipeline with the time 25 61.'
+  why: 'Text: the character one followed by the character two. CSV has no types. A program decides it’s a number, and the conversion can fail, which is exactly what happened in our pipeline with the time 25:61.'
 01-060:
 - question: An insurance company receives claims as JSON from a web service; each claim has a list of treatment lines of varying length. Which shape is that?
   options:
@@ -79,7 +79,7 @@
   - Gold
   - Quarantine
   right: 0
-  why: bronze. Raw and unchanged, plus metadata about where and when each record came from. Silver is cleaned, gold is summarized, and quarantine holds rows that failed silver’s rules.
+  why: Bronze. Raw and unchanged, plus metadata about where and when each record came from. Silver is cleaned, gold is summarized, and quarantine holds rows that failed silver’s rules.
 01-096:
 - question: Why does Spark count within each partition before the shuffle?
   options:
@@ -97,7 +97,7 @@
   - '50'
   - '200'
   right: 1
-  why: about four. 200 tasks, 50 at a time, is four rounds. In reality tasks take different times, so it’s not perfectly even, but that’s the arithmetic of parallelism you’ll use for sizing clusters.
+  why: About four. 200 tasks, 50 at a time, is four rounds. In reality tasks take different times, so it’s not perfectly even, but that’s the arithmetic of parallelism you’ll use for sizing clusters.
 02-020:
 - question: You type java -version and get “command not found”, although you just installed the JDK. What’s the most likely fix?
   options:
@@ -205,7 +205,7 @@
   - Abstraction
   - Recursion
   right: 1
-  why: 'pattern recognition: noticing what repeats. Decomposition splits problems up, abstraction names and hides details. In practice you use all of them together.'
+  why: 'Pattern recognition: noticing what repeats. Decomposition splits problems up, abstraction names and hides details. In practice you use all of them together.'
 03-016:
 - question: '`score` is 700. What is `band`? `if (score >= 580) "fair" else if (score >= 670) "good" else "poor"`'
   options:

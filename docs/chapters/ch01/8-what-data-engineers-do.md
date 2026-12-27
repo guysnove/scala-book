@@ -70,7 +70,7 @@ Which sources does it come from, and who owns them? What should happen when a fi
 
 We keep saying trustworthy data. What does that actually mean? Data quality is usually described with a handful of dimensions. Six questions you can ask of any data. Completeness: is anything missing that must be there? For Northwind: every sale must have a store. Validity: does each value make sense? A quantity must be positive, and a time must be a real time. Uniqueness: is anything counted twice? One row per transaction id.
 
-Consistency: do related data agree? Every store id in a sale must exist in the stores table. Timeliness: did the data arrive when it was needed? Yesterday’s file must be there before the morning report runs. And accuracy: does it match reality? The hardest one, usually checked against an independent source, like reconciling daily totals with the money the bank received. Our pipeline checks the first three today. Chapter 16 builds a proper data quality framework, with all six.
+Consistency: do related data agree? Every store id in a sale must exist in the stores table. Timeliness: did the data arrive when it was needed? Yesterday’s file must be there before the morning report runs. And accuracy: does it match reality? The hardest one, usually checked against an independent source, like reconciling daily totals with the money the bank received. Our pipeline checks the first three in this chapter. Chapter 16 builds a proper data quality framework, with all six.
 
 ### Who does what in a data team
 
@@ -110,6 +110,6 @@ Silver holds cleaned data: proper types, rules checked, duplicates removed. Reco
 
 What does Delta Lake actually add to plain files? Four big things. Transactions: if a job crashes halfway through writing, readers never see half a table. A write either happens completely or not at all. Updates and deletes of individual records, which plain files can’t do, and which you need, for instance, when a customer asks to be forgotten.
 
-Schema enforcement: a write that doesn’t match the table’s columns and types is rejected, instead of corrupting it. And history: every change is recorded, so you can see, or query, what the table looked like yesterday. Chapter 13 goes deep on all of this. Today, you’ll just see the history log that Delta writes.
+Schema enforcement: a write that doesn’t match the table’s columns and types is rejected, instead of corrupting it. And history: every change is recorded, so you can see, or query, what the table looked like yesterday. Chapter 13 goes deep on all of this. Here, you’ll just see the history log that Delta writes.
 
 {{ask 01-085}}

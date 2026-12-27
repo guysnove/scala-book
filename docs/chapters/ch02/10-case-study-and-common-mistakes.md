@@ -32,7 +32,7 @@ Ariane 5 flew faster than Ariane 4, so the value grew larger than a 16-bit integ
 
 The lessons translate directly to data. The range of a type was assumed, not checked. Know the range of every type you use; use Long for counts, sizes and identifiers that might grow. Code that worked for years met new data, from a faster rocket. In data engineering this happens constantly: a pipeline built for one country gets a second country’s data; a table grows past 2 billion rows.
 
-When the data changes, re-test the old code. The backup failed in the same way, because it ran the same logic. And a value that couldn’t happen, happened. Like the impossible time 25 61 in Chapter 1: validate inputs, and decide in advance what happens to impossible values.
+When the data changes, re-test the old code. The backup failed in the same way, because it ran the same logic. And a value that couldn’t happen, happened. Like the impossible time 25:61 in Chapter 1: validate inputs, and decide in advance what happens to impossible values.
 
 ### A clock that drifted by a third of a second
 
@@ -48,7 +48,7 @@ The United States Government Accountability Office investigated. The system coun
 | 8 hours | about 0.03 seconds | it still worked |
 | about 100 hours | about 0.34 seconds | the system looked in the wrong place |
 
-A tiny error, added up every tenth of a second, for hours. The battery had been running continuously for about a hundred hours. By then, according to the GAO, its clock was off by about a third of a second, about point three four seconds. For a missile traveling at more than a kilometre per second, that’s enough for the system to look for it in the wrong place, and conclude there was nothing there.
+A tiny error, added up every tenth of a second, for hours. The battery had been running continuously for about a hundred hours. By then, according to the GAO, its clock was off by about a third of a second, about 0.34 seconds. For a missile traveling at more than a kilometer per second, that’s enough for the system to look for it in the wrong place, and conclude there was nothing there.
 
 The lesson for us is the same as with money: small representation errors are harmless once, and dangerous when accumulated over millions of operations. In data engineering, that’s sums over millions of rows. Know when a type is approximate, use exact types where exactness matters, and test long runs, not just single values.
 

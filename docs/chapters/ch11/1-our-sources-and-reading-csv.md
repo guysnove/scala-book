@@ -77,7 +77,7 @@ PERMISSIVE: we add a column called `_corrupt_record` to the schema, and name it 
 
 {{output 11-014}}
 
-PERMISSIVE: all 3004 lines, three of them corrupt. And for each, the raw line, exactly as it was in the file: abc in the quantity, the short line, and the impossible date. That’s what you put in quarantine. Notice the NA line isn’t corrupt: a missing value is not a malformed line. DROPMALFORMED, a real surprise: count says 3,004. Nothing dropped! `count` needs no columns, so Spark didn’t parse the columns at all, and never noticed they were bad.
+PERMISSIVE: all 3,004 lines, three of them corrupt. And for each, the raw line, exactly as it was in the file: abc in the quantity, the short line, and the impossible date. That’s what you put in quarantine. Notice the NA line isn’t corrupt: a missing value is not a malformed line. DROPMALFORMED, a real surprise: count says 3,004. Nothing dropped! `count` needs no columns, so Spark didn’t parse the columns at all, and never noticed they were bad.
 
 After cache, every column is parsed, and count says 3,001. Same data, same settings, different answers. One more reason to prefer PERMISSIVE with an explicit check. And FAILFAST: the job failed. The root cause: a `NumberFormatException` for the input string abc. Spark’s message names the mode and the offending record, and even suggests switching to PERMISSIVE.
 

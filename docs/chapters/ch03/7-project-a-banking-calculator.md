@@ -88,7 +88,7 @@ The train tickets test the fee when crossing zero; the energy bill, the overdraf
 
 One more test: what if the rules file is broken? Here, `rules-broken.conf` is a copy with the overdraft fee line deleted. The program stops immediately with an `IllegalArgumentException`: `rules.conf` has no setting `overdraft.fee`. Failing loudly, at the start, is exactly right: running a month of transactions without a fee rule would silently produce wrong balances. But read the message carefully: it says `rules.conf`, while the file we actually used was `rules-broken.conf`.
 
-The message hard codes the default file name. Someone debugging this at night would look in the wrong file. A small bug, found by testing an unhappy path. The fix is to pass the path into setting, and it’s part of independent exercise C. Testing failure cases finds bugs that happy paths never will.
+The message hard-codes the default file name. Someone debugging this at night would look in the wrong file. A small bug, found by testing an unhappy path. The fix is to pass the path into setting, and it’s part of independent exercise C. Testing failure cases finds bugs that happy paths never will.
 
 ## Checking the summary by hand
 

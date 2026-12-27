@@ -41,7 +41,7 @@ The optimized plan. Three things changed. The filter moved below the join, onto 
 
 {{output 22-007}}
 
-The physical plan: how it runs. At the bottom, a `FileScan` reading only four columns of claims, with the filters handed to the Parquet reader. The 2000 providers are small enough to broadcast, so a `BroadcastHashJoin`, with no shuffle of claims. Then a partial `HashAggregate`, an Exchange by region, and the final `HashAggregate`. `AdaptiveSparkPlan` at the top, `isFinalPlan` false: AQE may still change it while running. And the analyzer at work: `SELECT regoin`, misspelled, fails immediately with unresolved column, and even suggests region. No job ran. This is why a Spark job with a typo fails in seconds, not after an hour of processing.
+The physical plan: how it runs. At the bottom, a `FileScan` reading only four columns of claims, with the filters handed to the Parquet reader. The 2,000 providers are small enough to broadcast, so a `BroadcastHashJoin`, with no shuffle of claims. Then a partial `HashAggregate`, an Exchange by region, and the final `HashAggregate`. `AdaptiveSparkPlan` at the top, `isFinalPlan` false: AQE may still change it while running. And the analyzer at work: `SELECT regoin`, misspelled, fails immediately with unresolved column, and even suggests region. No job ran. This is why a Spark job with a typo fails in seconds, not after an hour of processing.
 
 ### An easier view
 

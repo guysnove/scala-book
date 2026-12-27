@@ -43,4 +43,4 @@ Data quality tests make assertions about a whole output table. Integration and i
 
 Before any test: code has to be testable. Four choices in our pipeline make it so. First, the logic lives in small functions, data frame in, data frame out, with no reading, writing or session inside. Second, input and output stay at the edges, in one run function that calls the logic. Tests can call the logic directly, on rows they make up.
 
-Third, anything that changes by itself is a parameter. The rule ’service date in the future’ needs today’s date; we pass it in, so the test gives the same answer tomorrow. And fourth, parsing never throws: a bad value becomes null, and a rule reports it. One bad row must not stop a million good ones.
+Third, anything that changes by itself is a parameter. The rule “service date in the future” needs today’s date; we pass it in, so the test gives the same answer tomorrow. And fourth, parsing never throws: a bad value becomes null, and a rule reports it. One bad row must not stop a million good ones.

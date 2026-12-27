@@ -7,7 +7,7 @@ lesson: 6
 
 ## Mars Climate Orbiter again
 
-You met this case in Chapter 14. Here, look at the border between two systems. On 23 September 1999 NASA’s Mars Climate Orbiter was lost as it arrived at Mars. The investigation board found the root cause: a ground software file, called Small Forces, produced thruster data in English units, pound force seconds, while the software that consumed it expected metric, newton seconds. An interface specification defined both the format and the units, but it wasn’t followed, and end-to-end testing of that software didn’t appear to have been done. The numbers flowed through without errors, and they were wrong.
+You met this case in Chapter 14. Here, look at the border between two systems. On 23 September 1999, NASA’s Mars Climate Orbiter was lost as it arrived at Mars. The investigation board found the root cause: a ground software file, called Small Forces, produced thruster data in English units, pound force seconds, while the software that consumed it expected metric, newton seconds. An interface specification defined both the format and the units, but it wasn’t followed, and end-to-end testing of that software didn’t appear to have been done. The numbers flowed through without errors, and they were wrong.
 
 | Write the contract down | Let a program check it | Test from end to end |
 |---|---|---|

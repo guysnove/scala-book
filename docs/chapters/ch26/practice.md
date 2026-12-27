@@ -17,7 +17,16 @@ Reading and planning cost nothing. Commands that start a job or a cluster cost a
 3. Run `az storage account show -n stscalacoursedemo01 -o table`: hierarchical namespace on, public blob access off.
 4. Search the code for a storage key or SAS token: `grep -rniE "accountkey|sig=" code/` finds nothing.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. The NAT gateway costs money all the time, even when nothing runs: about $33 a month. Storage also costs a little all the time, but only cents here.
+2. The second run changes nothing. It finds the containers and the roles that already exist.
+3. The hierarchical namespace is `True`, and public access is `False`.
+4. The search finds nothing. The jobs use a managed identity, so there is no key.
+
+See [The cloud, and its costs](1-the-cloud-and-its-costs.md) and [Storage and secure access](2-storage-and-secure-access.md).
+
+</details>
 
 ### 2. Unity Catalog and environments
 
@@ -25,7 +34,15 @@ The lessons of this chapter show this step by step, with the real results.
 2. Compare the two catalogs' storage roots. What is the only difference?
 3. Open `jobs/render.py`: which parameters change between dev and prod? Is the JAR different?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. Read, list, write, delete, “path exists” and “hierarchical namespace” all pass.
+2. Only the folder is different: `claims_dev` or `claims_prod`, in the same container `lake`.
+3. The catalog, the folder of the JAR and the job name change. The dev job also publishes to Azure SQL. The JAR is the same build in both.
+
+See [Unity Catalog and environments](3-unity-catalog-and-environments.md).
+
+</details>
 
 ### 3. Build and deploy
 
@@ -35,7 +52,17 @@ The lessons of this chapter show this step by step, with the real results.
 4. `bash infra/30-deploy.sh dev`; run it again. What does it upload the second time?
 5. *(Paid, about $0.05)* `bash ops/runjob.sh dev`, then read the `done` lines in the driver log on the `ops.logs` volume.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. Spark 4.1.0 and Scala 2.13.
+2. `spark-sql` has version 4.1.0 and is marked `Provided`.
+3. There are 0 entries of Spark, because the cluster brings its own.
+4. The second time, no landing files are uploaded. Only the JAR and the job definition are written again.
+5. For each day, valid + quarantined = read.
+
+See [Compute, runtimes and the build](4-compute-runtimes-and-the-build.md) and [Deploying the Scala JAR](5-deploying-the-scala-jar.md).
+
+</details>
 
 ### 4. Query, publish, measure
 
@@ -44,7 +71,16 @@ The lessons of this chapter show this step by step, with the real results.
 3. Read the `to_sql` log line: do gold and Azure SQL agree on rows and total paid?
 4. From the bench logs, which single change made the biggest difference to the write speed?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. It is version 5: a `MERGE` with 0 rows inserted and 0 updated.
+2. Both have 742,290 rows and the amount 928,188,574.28.
+3. Yes: 68,370 rows and $463,799,936.46 on both sides.
+4. No single change made it fast. Four connections alone were about twice as fast. Bulk copy with larger batches alone helped only a little. Together, they were about 50 times faster.
+
+See [Tables, SQL and notebooks](6-tables-sql-and-notebooks.md) and [Azure SQL over JDBC](7-azure-sql-over-jdbc.md).
+
+</details>
 
 ## Independent exercises
 

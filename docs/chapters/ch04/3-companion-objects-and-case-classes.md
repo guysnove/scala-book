@@ -31,7 +31,7 @@ We’ve used `object` several times: for `main`, for fee policies, and as compan
 
 {{output 04-029}}
 
-The line of `main` comes first. Then, at the moment `BankConfig` is first used, it’s created, once. Two calls to `newAccountNumber` give NW-1001 and NW-1002: the counter lives in the single object, so it’s shared.  Objects are ideal for configuration, constants and utilities. Be careful with vars in them, though: shared changing state is hard to reason about, and in Spark, objects are created separately on each machine in the cluster.
+The line of `main` comes first. Then, at the moment `BankConfig` is first used, it’s created, once. Two calls to `newAccountNumber` give NW-1001 and NW-1002: the counter lives in the single object, so it’s shared. Objects are ideal for configuration, constants and utilities. Be careful with vars in them, though: shared changing state is hard to reason about, and in Spark, objects are created separately on each machine in the cluster.
 
 {{ask 04-030}}
 

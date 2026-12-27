@@ -19,7 +19,7 @@ A cluster manager hands out the machines: Hadoop’s YARN, Kubernetes, or Spark�
 
 {{sim partitions}}
 
-Parallel processing means splitting work so several workers do it at the same time.  Four workers, each with a quarter of the rows, could ideally finish in a quarter of the time. Ideally, but not quite: their four partial results must be combined, and starting the work has a cost too. Amdahl’s law says the parts that can’t be split limit the total speed up. Spark’s job is to make the splittable part as large as possible, and the rest as small as possible.
+Parallel processing means splitting work so several workers do it at the same time. Four workers, each with a quarter of the rows, could ideally finish in a quarter of the time. Ideally, but not quite: their four partial results must be combined, and starting the work has a cost too. Amdahl’s law says the parts that can’t be split limit the total speed up. Spark’s job is to make the splittable part as large as possible, and the rest as small as possible.
 
 ### Each executor has its own memory
 

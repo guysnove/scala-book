@@ -64,6 +64,6 @@ If you’ve used other languages, you may look for break, to leave a loop early,
 
 Most loops you’ll ever write follow one of four patterns. Here they are, in the REPL, on a list of five amounts. The accumulator: start a total at zero, add each item. The total is 2272.39. The counter: start at zero, add one when a condition holds. Three amounts are over a hundred. The tracker: remember the best so far; start with the first item, and replace it whenever a bigger one comes along.
 
-The largest is 12:40. And the flag: start false, set true when you find what you’re looking for. Was 49.99 there? True. Total, count, maximum, found: our banking calculator uses all four. In Chapter 5 you’ll learn one line versions of each, sum, count, max and exists, and you’ll understand exactly what they do inside, because you’ve written the loops yourself.
+The largest is 1,240.00. And the flag: start false, set true when you find what you’re looking for. Was 49.99 there? True. Total, count, maximum, found: our banking calculator uses all four. In Chapter 5 you’ll learn one-line versions of each, sum, count, max and exists, and you’ll understand exactly what they do inside, because you’ve written the loops yourself.
 
 {{ask 03-033}}

@@ -46,7 +46,7 @@ The modules. Each file has one responsibility, and the whole framework is under 
 
 ### Write down why
 
-The project asks us to explain every major architectural decision. The industry’s tool for that is the architecture decision record: a short document per decision, with its context, the decision, and its consequences, the bad ones included. We wrote eight, in `docs/adr`, kept in git next to the code. When someone asks in two years why progress is committed last, the answer is there, with the trade off that was accepted.
+The project asks us to explain every major architectural decision. The industry’s tool for that is the architecture decision record: a short document per decision, with its context, the decision, and its consequences, the bad ones included. We wrote eight, in `docs/adr`, kept in git next to the code. When someone asks in two years why progress is committed last, the answer is there, with the trade-off that was accepted.
 
 ### One decision, on one page
 

@@ -29,7 +29,7 @@ The kind of transaction is a sealed trait with three case objects, so it can onl
 
 {{code 05/transaction-analytics/src/main/scala/analytics/Parse.scala 1-35}}
 
-`kind` turns text into Some kind, or None for anything unknown. `date` tries to parse a date; Try catches the exception that `LocalDate` throws for something like month 13 and `toOption` turns failure into None. amount: it must be a number, and it must be positive. And transaction puts it together.
+`kind` turns text into Some kind, or None for anything unknown. `date` tries to parse a date; Try catches the exception that `LocalDate` throws for something like month 13, and `toOption` turns failure into None. amount: it must be a number, and it must be positive. And transaction puts it together.
 
 First, the line must have exactly seven fields. Then a for expression over Options: if the date, the kind and the amount are all Some, yield a Transaction; if any one of them is None, the whole result is None. The `-1` in `split` keeps empty fields, so a missing amount is noticed rather than ignored.
 
@@ -77,6 +77,6 @@ In `Main`, one new section calls it. Nothing else changed.
 
 {{output 05-078}}
 
-The new section. Cash halved, minus 50%. Eating out dropped to zero, minus a hundred percent. Groceries and utilities appear only in November: new. Rent unchanged, 0%. Subscriptions up 15.1%. Every number comes from the same validated transactions as the rest of the report.
+The new section. Cash halved, −50%. Eating out dropped to zero, −100%. Groceries and utilities appear only in November: new. Rent unchanged, 0%. Subscriptions up 15.1%. Every number comes from the same validated transactions as the rest of the report.
 
 {{ask 05-079}}

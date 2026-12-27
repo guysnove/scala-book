@@ -73,7 +73,7 @@ The small DataFrame shows a missing value as NULL. After `na.fill(0)`, the null 
 
 {{output 10-039}}
 
-`Int` becomes integer, `Long` long, `Double` double, and these three are not nullable, because Scala’s primitive types can’t be null. `BigDecimal` becomes decimal 38, 18 by default. String, string. Boolean, boolean. `java` sql Date, date. Timestamp, timestamp. A Seq becomes an array, with its element type. And a Map becomes a map, with key and value types.
+`Int` becomes integer, `Long` long, `Double` double, and these three are not nullable, because Scala’s primitive types can’t be null. `BigDecimal` becomes decimal 38, 18 by default. String, string. Boolean, boolean. `java.sql.Date`, date. Timestamp, timestamp. A Seq becomes an array, with its element type. And a Map becomes a map, with key and value types.
 
 ### Which type should you choose?
 

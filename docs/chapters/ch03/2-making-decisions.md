@@ -89,7 +89,7 @@ The last example matches a tuple: two values in round brackets, treated as one. 
 
 {{output 03-020}}
 
-`WD` means withdrawal, and 2,500 is medium. Then come the four values: an `Int`, doubled; a `String` with its length; and two that the last case caught. And a withdrawal on a Saturday gets the lower limit.
+`WD` means withdrawal, and 2,500 is medium. Then come the four values: an `Int`, doubled; a `String` with its length; a `Double`; and the `Boolean`, which the last case caught. And a withdrawal on a Saturday gets the lower limit.
 
 ### When no case fits
 

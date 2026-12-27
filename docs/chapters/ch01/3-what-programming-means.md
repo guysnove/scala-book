@@ -13,11 +13,11 @@ So what does programming mean? A program is a recipe for the processor: a sequen
 
 ## Vague instructions and precise ones
 
-<div class="cards"><div><h4>Vague (fine for a person)</h4><ul><li>Add up yesterday’s sales per region.</li><li>Ignore the broken ones.</li><li>Don’t count anything twice.</li></ul></div><div><h4>Precise (needed for a computer)</h4><ul><li>For each line of yesterday’s file, read store, quantity and price.</li><li>Broken = no store, OR quantity = 0, OR an impossible time. Put those aside, with the reason.</li><li>Ifa transaction id was already seen, skip the line.</li><li>Look up each store’s region. For each region: total += quantity x price.</li></ul></div></div>
+<div class="cards"><div><h4>Vague (fine for a person)</h4><ul><li>Add up yesterday’s sales per region.</li><li>Ignore the broken ones.</li><li>Don’t count anything twice.</li></ul></div><div><h4>Precise (needed for a computer)</h4><ul><li>For each line of yesterday’s file, read store, quantity and price.</li><li>Broken = no store, OR quantity ≤ 0, OR an impossible time. Put those aside, with the reason.</li><li>If a transaction id was already seen, skip the line.</li><li>Look up each store’s region. For each region: total += quantity x price.</li></ul></div></div>
 
 Here’s the Northwind task, written for a person. Add up yesterday’s sales per region. Ignore the broken ones. Don’t count anything twice. A colleague would understand. A computer wouldn’t: what’s broken? What’s twice? Now written precisely. For each line, read the store, quantity and price. A line is broken if it has no store, or a quantity of zero or less, or an impossible time; put those aside, with the reason.
 
-If a transaction id was already seen, skip the line. Look up each store’s region, and for each region, add quantity times price to its total. Every decision is now explicit. Turning a vague request into precise rules is the most important skill in this whole course, and it starts before any code is written.
+If a transaction id was already seen, skip the line. Look up each store’s region, and for each region, add quantity times price to its total. Every decision is now explicit. Turning a vague request into precise rules is the most important skill in this whole book, and it starts before any code is written.
 
 ## An algorithm, before any code
 
@@ -67,7 +67,7 @@ A program called a compiler translates that into instructions the machine can ru
 
 ### Two ways to run a high-level program
 
-<div class="cards"><div><h4>Compiled ahead of time</h4><ul><li>acompiler translates the whole program first</li><li>mistakes in types are caught before it runs</li><li>the result runs fast</li><li>Scala, Java, C, Rust</li></ul></div><div><h4>Interpreted (run line by line)</h4><ul><li>aninterpreter reads and runs it directly</li><li>quick to try ideas</li><li>many mistakes appear only while running</li><li>Python, JavaScript (mostly), shell scripts</li></ul></div></div>
+<div class="cards"><div><h4>Compiled ahead of time</h4><ul><li>a compiler translates the whole program first</li><li>mistakes in types are caught before it runs</li><li>the result runs fast</li><li>Scala, Java, C, Rust</li></ul></div><div><h4>Interpreted (run line by line)</h4><ul><li>an interpreter reads and runs it directly</li><li>quick to try ideas</li><li>many mistakes appear only while running</li><li>Python, JavaScript (mostly), shell scripts</li></ul></div></div>
 
 There are two broad ways to run a program written in a high-level language. Compiled: a compiler translates the whole program before it runs. That takes a moment, but it catches whole classes of mistakes early, and the result runs fast. Scala and Java work this way. Interpreted: another program, an interpreter, reads your program and carries it out directly.
 

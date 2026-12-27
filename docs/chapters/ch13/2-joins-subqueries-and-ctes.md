@@ -55,4 +55,4 @@ A common table expression, or CTE, starts with WITH and gives each step a name. 
 
 {{output 13-023}}
 
-The tiers: 8,300 gold customers with at least 20,000 of delivered orders, 7,800 silver, and 1800 bronze. And the calendar: about 1,500 orders a day at the end of October, and zero on 1 and 2 November. Those zero rows exist only because the calendar generated them: the history ends on 31 October, and the November orders arrive later, through the daily changes.
+The tiers: 8,300 gold customers with at least 20,000 of delivered orders, 7,800 silver, and 1,800 bronze. And the calendar: about 1,500 orders a day at the end of October, and zero on 1 and 2 November. Those zero rows exist only because the calendar generated them: the history ends on 31 October, and the November orders arrive later, through the daily changes.

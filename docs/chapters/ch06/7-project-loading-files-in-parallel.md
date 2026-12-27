@@ -91,10 +91,10 @@ In `Validate`, “today” is fixed at 28 November 2026, so that the result is a
 
 And `Describe` gets one new case.
 
-## Clean compile
+## Run it with the new rule
 
 {{output 06-068}}
 
-We also added a test line to the Swansea file, dated the second of December. The errors section now has nine entries, and the last line of Swansea is rejected: `2026-12-02` is in the future. A new rule, a new error type, and the compiler guided every change.
+We also added a test line to the Swansea file, dated 2 December. The errors section now has nine entries, and the last line of Swansea is rejected: `2026-12-02` is in the future. A new rule, a new error type, and the compiler guided every change.
 
 {{ask 06-069}}

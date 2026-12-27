@@ -62,7 +62,7 @@ Sort Benchmark is a long running competition: sort a huge amount of data as fast
 
 ### The numbers
 
-|  | Hadoop MapReduce record | Spark, 100 TB | Spark, 1PB (unofficial) |
+|  | Hadoop MapReduce record | Spark, 100 TB | Spark, 1 PB (unofficial) |
 |---|---|---|---|
 | Data | 102.5 TB | 100 TB | 1,000 TB |
 | Time | 72 min | 23 min | 234 min |

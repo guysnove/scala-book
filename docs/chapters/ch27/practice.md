@@ -16,7 +16,15 @@ The answers come from real runs. You need a cloud account for some of the exerci
 2. Run `sbt "testOnly gov.PolicySpec"`. Then delete the phone mask in the policy and run it again: which message appears? Put the mask back.
 3. Run `sbt "runMain gov.Render claims_prod prod ops/roles.txt"` and find the statements for `silver.members`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. For example, `silver.members` is restricted. Its owner is the data owner, its steward is member services, and it is kept for 7 years after the coverage ends.
+2. The message is `silver.members.phone: direct identifier without a mask`.
+3. You find the comment, the tags on each column, the masks, the row filter and the grants.
+
+See [Governance as code](3-governance-as-code.md).
+
+</details>
 
 ### 2. Least privilege, proven
 
@@ -25,7 +33,24 @@ The lessons of this chapter show this step by step, with the real results.
 3. As each role, try reading gold, the share tables, silver and ops (`ops/sql_as.sh <role> "…"`). Fill in a table of allowed and refused.
 4. As the engineer, try `DELETE` in prod and an `INSERT` with a negative amount in dev. What stops each one?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. Each role may only use Databricks SQL.
+2. 99 statements. The drift check finds nothing.
+3. See the table below.
+4. In prod, the engineer has no `MODIFY` right. In dev, the `CHECK` constraint of the table stops the negative amount.
+
+Reading in production:
+
+| | gold | share | silver | ops |
+|---|---|---|---|---|
+| engineer | yes | no | yes, with masks | yes |
+| analyst | no | only `paid_by_month` | no | no |
+| auditor | no | no | no, only the names of the tables | yes |
+
+See [Access control](4-access-control.md).
+
+</details>
 
 ### 3. Protect and share
 
@@ -34,7 +59,16 @@ The lessons of this chapter show this step by step, with the real results.
 3. Read `share.paid_by_month` as the analyst. Are any cells suppressed? Why not?
 4. Grant the analyst `SELECT` on the whole `share` schema by hand, then run `ops/drift.sh prod`, then `--fix`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. Names become `***`. The birth date becomes 1 January of the same year. The ZIP code keeps 3 digits, the phone number the last 4, and the email only the part after the `@`. The plan does not change.
+2. The owner sees 20,000 members and the engineer 19,801. The 199 missing ones are restricted, and the row filter hides them.
+3. No. Every cell has at least 11 members, which is the limit.
+4. The check reports one EXTRA grant. With `--fix`, it is taken away.
+
+See [Masking and de-identification](5-masking-and-de-identification.md).
+
+</details>
 
 ### 4. Evidence
 
@@ -44,7 +78,17 @@ The lessons of this chapter show this step by step, with the real results.
 4. `bash infra/47-retention.sh`: read the lifecycle rule, the quarantine dry run and the Delta retention properties.
 5. *(PAID, about $0.10)* Run the governance job, and read the scanner’s log lines.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+1. Gold comes from `silver.claims`. Its column `paid` comes from `amount` and `status`.
+2. You see every refusal, with the time, the object and the reason.
+3. The analyst sees the names of the scopes, but may not read the key.
+4. Files move to cheaper storage after 30 days and are deleted after 7 years. No row in quarantine is older than 90 days yet.
+5. Before the policy was applied, the scanner found 11 sensitive columns without a tag, and failed. Afterwards, all 11 have one.
+
+See [Metadata, scanning and lineage](6-metadata-scanning-and-lineage.md), [Auditing, encryption and secrets](7-auditing-encryption-and-secrets.md) and [Retention, quality and compliance](8-retention-quality-and-compliance.md).
+
+</details>
 
 ## Independent exercises
 

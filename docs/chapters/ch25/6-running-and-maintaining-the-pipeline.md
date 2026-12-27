@@ -15,7 +15,7 @@ Tests aside, the pipeline also runs by hand, which is how you debug it. A small 
 
 {{output 25-036}}
 
-`sbt run`, with the landing folder, the lake folder, the day, and the ’as of’ date. Two log lines, each one JSON object. Start: day 1, one file. Done: 13 read, seven valid, six quarantined, and seven plus six is 13. Silver has five claims: seven valid rows, minus the older version of C001, minus the duplicate of C011. Gold has four rows: one per member and month.
+`sbt run`, with the landing folder, the lake folder, the day, and the “as of” date. Two log lines, each one JSON object. Start: day 1, one file. Done: 13 read, seven valid, six quarantined, and seven plus six is 13. Silver has five claims: seven valid rows, minus the older version of C001, minus the duplicate of C011. Gold has four rows: one per member and month.
 
 {{output 25-037}}
 

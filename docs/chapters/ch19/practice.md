@@ -16,7 +16,9 @@ Each stage is a Scala object extending `orch.Job`: one date in, one exit code ou
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter, `chapter_runs.log` (sections `j_*` and `a_*`), `alerts.log`, and the UI screenshots in `verification/airflow-ui/`.
+`orch.Ingest 2026-11-01` loads 5,000 rows and ends with exit code 0.
+
+`orch.Reconcile` before `orch.Transform` fails with `TABLE_OR_VIEW_NOT_FOUND` and exit code 1, because the silver table does not exist yet. The exit code is all that an orchestrator needs to know. See [Jobs an orchestrator can run](2-jobs-an-orchestrator-can-run.md).
 
 </details>
 
@@ -32,7 +34,19 @@ Read `dags/claims_daily.py`. Identify each of these:
 - the trigger rule;
 - the failure callback.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+| Part | In the file |
+|---|---|
+| sensor | `wait_for_file`: looks every 10 seconds, gives up after 90 |
+| branch | `decide`: returns `quarantine` or `transform` |
+| retries | 1 for most tasks, 2 for `reconcile`, 0 for `transform` and the sensor |
+| timeouts | 5 minutes; 150 seconds for `transform` |
+| pool | `spark_jobs`, with one slot |
+| trigger rule | `none_failed_min_one_success`, on `done` |
+| failure callback | `alert`, which writes one line to `alerts.log` |
+
+</details>
 
 ### 3. Operate it
 
@@ -42,7 +56,17 @@ The lessons of this chapter show this step by step, with the real results.
 4. Time out a slow transform.
 5. Recover a failed run with `airflow tasks clear`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- The first scheduled run fails, because the file of 28 November does not exist.
+- The backfill makes four runs. The run of 4 November goes to quarantine, and still succeeds.
+- The late file arrives after 45 seconds. The sensor finds it, and the run goes on.
+- The slow transform is stopped after 150 seconds.
+- After `airflow tasks clear`, only the failed tasks run again, inside the same run.
+
+See [Running Airflow](4-running-airflow.md) and [Backfills, retries and waiting](5-backfills-retries-and-waiting.md).
+
+</details>
 
 ### 4. Test the DAG
 

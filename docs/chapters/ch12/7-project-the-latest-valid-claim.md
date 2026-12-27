@@ -9,7 +9,7 @@ lesson: 7
 
 {{code 12/spark-transform/src/main/scala/claims/ClaimsPipeline.scala 11-40}}
 
-The project brings it all together. Read system A as CSV and system B as JSON, each through its transformation into the common shape. `unionByName`: stack the two, matching columns by name, not position. Then select the common columns in order. Remove duplicate versions, then validate. Then the latest valid version of each claim, left joined to members, so claims with an unknown member are kept and flagged, and to providers with a broadcast. An anti join finds the claims with `noValid` version at all. And the result is written as Parquet, partitioned by service month, one file per month.
+The project brings it all together. Read system A as CSV and system B as JSON, each through its transformation into the common shape. `unionByName`: stack the two, matching columns by name, not position. Then select the common columns in order. Remove duplicate versions, then validate. Then the latest valid version of each claim, left joined to members, so claims with an unknown member are kept and flagged, and to providers with a broadcast. An anti join finds the claims with no valid version at all. And the result is written as Parquet, partitioned by service month, one file per month.
 
 ## Count at every step
 

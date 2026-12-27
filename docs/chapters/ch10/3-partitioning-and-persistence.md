@@ -54,9 +54,9 @@ When to use which. `repartition` can increase or decrease the number of partitio
 | `DISK_ONLY` | local disk | bytes |  |
 | with `_2`, such as `MEMORY_ONLY_2` | two executors | a copy on each | survives the loss of one executor |
 
-Persisting keeps an RDD’s computed partitions, so the next action doesn’t recompute them from the source. You choose a storage level. MEMORY ONLY, which is what cache means for an RDD: Java objects in executor memory, fast to read but large. If they don’t fit, missing partitions are simply recomputed. MEMORY ONLY SER stores serialized bytes: much smaller, but every read must deserialize.
+Persisting keeps an RDD’s computed partitions, so the next action doesn’t recompute them from the source. You choose a storage level. `MEMORY_ONLY`, which is what cache means for an RDD: Java objects in executor memory, fast to read but large. If they don’t fit, missing partitions are simply recomputed. `MEMORY_ONLY_SER` stores serialized bytes: much smaller, but every read must deserialize.
 
-MEMORY AND DISK spills what doesn’t fit to local disk; it’s the default when you cache a DataFrame. DISK ONLY keeps nothing in memory. And any level that ends in `_2` keeps two copies on different executors, so losing one executor loses nothing. You pay for that in memory.
+`MEMORY_AND_DISK` spills what doesn’t fit to local disk; it’s the default when you cache a DataFrame. `DISK_ONLY` keeps nothing in memory. And any level that ends in `_2` keeps two copies on different executors, so losing one executor loses nothing. You pay for that in memory.
 
 ### Measure each level
 
@@ -66,9 +66,9 @@ The program parses the sales into tuples, and counts them twice without persisti
 
 {{output 10-025}}
 
-Without persisting, the second count recomputes everything from the files. MEMORY ONLY: the first count is slower, because it also stores, but the second is a fraction of a second. The price: about 450 megabytes of memory, four times the size of the CSV, because every value is a full Java object: strings, boxed numbers, tuples. MEMORY ONLY SER: under 120 megabytes, about a quarter of the memory. But reading it takes a couple of seconds, because every element is deserialized again.
+Without persisting, the second count recomputes everything from the files. `MEMORY_ONLY`: the first count is slower, because it also stores, but the second is a fraction of a second. The price: about 450 megabytes of memory, four times the size of the CSV, because every value is a full Java object: strings, boxed numbers, tuples. `MEMORY_ONLY_SER`: under 120 megabytes, about a quarter of the memory. But reading it takes a couple of seconds, because every element is deserialized again.
 
-MEMORY AND DISK behaved exactly like MEMORY ONLY here, because everything fitted. DISK ONLY: no memory at all, the same compact size on disk, and a similar read cost to serialized memory. So there’s no single best level. Memory only is fastest if it fits; serialized levels trade CPU for space; disk levels protect against recomputing something expensive. And remember: persist only what you reuse, and unpersist it when you’re done.
+`MEMORY_AND_DISK` behaved exactly like `MEMORY_ONLY` here, because everything fitted. `DISK_ONLY`: no memory at all, the same compact size on disk, and a similar read cost to serialized memory. So there’s no single best level. Memory only is fastest if it fits; serialized levels trade CPU for space; disk levels protect against recomputing something expensive. And remember: persist only what you reuse, and unpersist it when you’re done.
 
 ### See it in the Spark UI
 

@@ -12,7 +12,7 @@ lesson: 4
 | Option | Value here | Why |
 |---|---|---|
 | url | jdbc:h2:/.../data/db/shop | which database (PostgreSQL, SQL Server, Azure SQL: only this changes) |
-| user / password | from DB_USER / DB_LPASSWORD | never in code |
+| user / password | from DB_USER / DB_PASSWORD | never in code |
 | query (or dbtable) | SELECT * FROM customers WHERE updated_at > ... | push filtering to the database |
 | partitionColumn + bounds | payment_id, 1... 24,000, 4 partitions | parallel range reads (exercise C) |
 
@@ -41,7 +41,7 @@ The framework’s `JdbcTable` source. With no watermark, no WHERE clause: a full
 
 Extracting from a production database is a guest in someone else’s house. Don’t run heavy queries against the primary database that the application uses: read from a replica, or off peak. Keep transactions short, with a read only user. Time is tricky: store and compare in UTC, or daylight saving will repeat an hour.
 
-And a row can commit later than its timestamp suggests: exercise B shows the fix, an inclusive watermark plus de-duplication. If a table has no reliable updated at column at all, you need CDC, or a comparison of keys and hashes. And set the JDBC fetch size, or the driver may fetch rows in tiny batches.
+And a row can commit later than its timestamp suggests: exercise B shows the fix, an inclusive watermark plus de-duplication. If a table has no reliable `updated_at` column at all, you need CDC, or a comparison of keys and hashes. And set the JDBC fetch size, or the driver may fetch rows in tiny batches.
 
 ## Change Data Capture
 
@@ -54,7 +54,7 @@ And a row can commit later than its timestamp suggests: exercise B shows the fix
 | misses deletes, and changes between two runs | tools such as Debezium, or a cloud service |
 | simple: you only need to read | needs access to the log, and more systems |
 
-Change Data Capture means capturing every change to a source. Asking with a query is the watermark: : simple, needs only read access, but blind to deletes, and to intermediate changes between runs. Log based CDC reads the database’s own transaction log, which records every insert, update and delete, in order. Tools like Debezium stream those changes into Kafka; cloud databases offer CDC services. It needs more access and infrastructure, so this book describes it but doesn’t run it. Delta Lake’s `ChangeDataFeed` applies the same idea to lake tables, and that one we can run.
+Change Data Capture means capturing every change to a source. Asking with a query is the watermark: simple, needs only read access, but blind to deletes, and to intermediate changes between runs. Log based CDC reads the database’s own transaction log, which records every insert, update and delete, in order. Tools like Debezium stream those changes into Kafka; cloud databases offer CDC services. It needs more access and infrastructure, so this book describes it but doesn’t run it. Delta Lake’s change data feed applies the same idea to lake tables, and that one we can run.
 
 {{code 15/ingestion/src/main/scala/ingest/ChangeDataFeed.scala 3-34}}
 

@@ -46,7 +46,7 @@ The numbers come from the last run in dev. `MERGE` into silver and the write to 
 
 The cost is estimated from those real run times and from list prices. All six job runs together: about 64 minutes of one machine, roughly 50 cents. A test cluster, a few cents more. The SQL warehouse is the biggest item: it’s the most expensive per hour, and each session runs at least until its five minute auto-stop. At most about three dollars for every query in this chapter.
 
-Storage and the free Azure SQL: pennies. About three dollars in total, of our 100 dollar cap. Note what this is: an estimate from list prices. Azure’s own cost report, which lags by up to a day, is the authority. Compare the two when your own report arrives. The lesson that matters more: a job cluster costs cents; forgetting an all-purpose cluster, or an always-on NAT gateway, costs dollars every day.
+Storage and the free Azure SQL: pennies. About three dollars in total, of our $100 cap. Note what this is: an estimate from list prices. Azure’s own cost report, which lags by up to a day, is the authority. Compare the two when your own report arrives. The lesson that matters more: a job cluster costs cents; forgetting an all-purpose cluster, or an always-on NAT gateway, costs dollars every day.
 
 ## Four habits that keep the cost low
 

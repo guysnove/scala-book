@@ -68,7 +68,7 @@ CARDIFF BAY is the label from `Named`, followed by the history from `Auditable`.
 | typical use | abilities: `Named`, `Auditable`, `FeePolicy`, `Rule` | a shared base with state: `Account` |
 | which one first? | start with a trait | when you need constructor parameters |
 
-Trait or abstract class? A class can mix in many traits, but extend only one class. In Scala two, traits can’t take constructor parameters; abstract classes can. So use traits for capabilities, things a class can do: be named, be auditable, calculate a fee, check a rule. Use an abstract class for a shared base that needs constructor parameters and state, like Account. When in doubt, start with a trait: it’s the more flexible choice.
+Trait or abstract class? A class can mix in many traits, but extend only one class. In Scala 2, traits can’t take constructor parameters; abstract classes can. So use traits for capabilities, things a class can do: be named, be auditable, calculate a fee, check a rule. Use an abstract class for a shared base that needs constructor parameters and state, like Account. When in doubt, start with a trait: it’s the more flexible choice.
 
 ### Extra: traits on top of each other
 
@@ -78,7 +78,7 @@ An optional, more advanced use of traits, which you’ll meet in libraries: stac
 
 {{code 04/oop-basics/src/main/scala/Stackable.scala 1-20}}
 
-The three traits are marked `abstract override`, which means: I change the result of whatever is below me. Each calls `super.feeFor`, then adjusts the result: min caps it, max sets a floor, and Logged prints it. And one object, built from all four pieces, in one line.
+The three traits are marked `abstract override`, which means: I change the result of whatever is below me. Each calls `super.feeFor`, then adjusts the result: `min` caps it, `max` sets a floor, and Logged prints it. And one object, built from all four pieces, in one line.
 
 {{output 04-025}}
 

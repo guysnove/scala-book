@@ -22,7 +22,7 @@ To bound that buffer, it needs watermarks on both streams and a time range in th
 
 {{code 24/monitoring/src/main/scala/mon/Monitor.scala 89-119}}
 
-The transactions query: valid transactions left joined to accounts, a stream static join, plus a column saying whether the card was used abroad, written to a Delta table. The rules query groups valid transactions by account and calls `flatMapGroupsWithState`, with event time timeouts. The next lesson looks inside. And the blocked query: a stream-stream join between transactions and card blocks, on the account, with the transaction between the block time and 30 minutes later. Each match becomes an alert, with an id built from the transaction id.
+The transactions query: valid transactions left joined to accounts, a stream static join, plus a column saying whether the card was used abroad, written to a Delta table. The rules query groups valid transactions by account and calls `flatMapGroupsWithState`, with event time timeouts. The next section looks inside. And the blocked query: a stream-stream join between transactions and card blocks, on the account, with the transaction between the block time and 30 minutes later. Each match becomes an alert, with an id built from the transaction id.
 
 ## Arbitrary stateful processing
 

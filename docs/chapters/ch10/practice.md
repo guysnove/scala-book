@@ -44,13 +44,21 @@ Dataset:   ProductTotal(P005,60000), ProductTotal(P010,60000), ProductTotal(P015
 
 Use `groupBy("product").agg(sum("quantity"))`, `orderBy(desc(...), col("product"))` and `limit(3)`. Call `explain()`: which operator replaced the sort plus limit?
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+The operator is `TakeOrderedAndProject`. It finds the top 3 without sorting the whole table: each task keeps only its own best 3 rows. The result is the same as in exercise 1: P005, P010 and P015, each with 60,000 units. The scan reads only the two columns `product` and `quantity`.
+
+</details>
 
 ### 3. The same with a Dataset
 
 Use `as[Sale]`, `groupByKey(_.product)` and `mapGroups`, returning a `ProductTotal(product, quantity)` case class.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+`ProductTotal(P005,60000)`, `ProductTotal(P010,60000)` and `ProductTotal(P015,60000)`: the same answer as in exercises 1 and 2. The difference is what you get back. The rows are now objects of your own case class, so the compiler knows their fields. `mapGroups` needs a real object for every row, so expect it to be slower than the DataFrame version. [One calculation, five ways](6-one-calculation-five-ways.md) measures this.
+
+</details>
 
 ### 4. Cache a DataFrame
 

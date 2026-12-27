@@ -21,7 +21,7 @@ Before each run, recover looks for FAILED runs in the audit table, deletes any r
 
 {{code 15/ingestion/src/main/scala/ingest/Framework.scala 92-119}}
 
-The order files source. A zip is unpacked entry by entry; other files are read by Spark, which decompresses gzip and bzip two. Schema drift: the header is read, agreed renames are applied, and new columns are noted. Values are converted with try functions, so a bad value becomes null instead of failing the job. And a row is bad if it couldn’t be parsed at all, or any required value is missing after conversion. Bad rows go to quarantine with the raw line.
+The order files source. A zip is unpacked entry by entry; other files are read by Spark, which decompresses gzip and bzip2. Schema drift: the header is read, agreed renames are applied, and new columns are noted. Values are converted with try functions, so a bad value becomes null instead of failing the job. And a row is bad if it couldn’t be parsed at all, or any required value is missing after conversion. Bad rows go to quarantine with the raw line.
 
 {{code 15/ingestion/src/main/scala/ingest/Framework.scala 144-172}}
 
@@ -44,7 +44,7 @@ Before running it, think like an operator: where can a run crash, and what happe
 
 {{output 15-043}}
 
-Run 1, with the API source told to crash after three pages. Credentials loaded, and printed only in redacted form. Orders: 20,002 lines read from five files in four formats; 20,000 written; two rejected. And the drift in day 5’s file was handled and logged: quantity renamed back to qty, and promo code added as a new column. Events: 3,000. Products: FAILED, the simulated crash. But the others carried on: customers and payments were fully extracted, and their watermarks set to the latest updated at values.
+Run 1, with the API source told to crash after three pages. Credentials loaded, and printed only in redacted form. Orders: 20,002 lines read from five files in four formats; 20,000 written; two rejected. And the drift in day 5’s file was handled and logged: quantity renamed back to qty, and promo code added as a new column. Events: 3,000. Products: FAILED, the simulated crash. But the others carried on: customers and payments were fully extracted, and their watermarks set to the latest `updated_at` values.
 
 {{output 15-044}}
 
@@ -52,7 +52,7 @@ Run 2. First, recovery: the failed run’s partial output was removed. Orders an
 
 {{output 15-045}}
 
-Then the sources change: 50 customers updated, 30 inserted, ten deleted; 500 payments refunded and 4000 new; and 49 products change in the API.
+Then the sources change: 50 customers updated, 30 inserted, ten deleted; 500 payments refunded and 4,000 new; and 49 products change in the API.
 
 {{output 15-046}}
 

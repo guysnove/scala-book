@@ -700,7 +700,7 @@
   read:
   - 4-from-hadoop-to-spark.md
   - From Hadoop to Spark
-- question: 'Our 258 MB test was faster in plain Scala because:'
+- question: 'Our 268 MB test was faster in plain Scala because:'
   options:
   - corrupt CSV
   - Scala can’t use Spark
@@ -1136,7 +1136,7 @@
   - Changing data, and time travel
 - question: After DELETE, old rows are still readable with VERSION AS OF until…
   options:
-  - OptimizE runs
+  - OPTIMIZE runs
   - 'never: they’re gone at once'
   - the next query
   - VACUUM removes the old files (after the retention period)
@@ -2305,7 +2305,7 @@
 - question: Silver’s version 5 is a MERGE with 0 inserted, 0 updated. What does it show?
   options:
   - 'the day-3 re-run changed nothing: the load is idempotent'
-  - OptimizE removed rows
+  - OPTIMIZE removed rows
   - a failed job
   - data loss
   right: 0
@@ -2625,7 +2625,7 @@
   read:
   - 2-bronze-silver-and-gold.md
   - Bronze, silver and gold
-- question: Run A’s first failure was AZURE_QUOTA_EXCEEDED. What was it?
+- question: On day 6, the first failure was AZURE_QUOTA_EXCEEDED. What was it?
   options:
   - 'a capacity limit: 4 cores, already used by QA’s deployment'
   - bad data
@@ -2665,7 +2665,7 @@
   - 8 shuffle partitions instead of 200
   - built-in expressions
   right: 2
-  why: 9.7 seconds became 2.1. That saved 7.5 seconds, more than any of the other changes.
+  why: 9.7 seconds became 2.1. That saved more than 7 seconds, more than any of the other changes.
   read:
   - 7-test-9-a-slow-spark-operation.md
   - 'Test 9: a slow Spark operation'

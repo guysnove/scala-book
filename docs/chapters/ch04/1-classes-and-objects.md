@@ -11,7 +11,7 @@ lesson: 1
 
 A class is a blueprint. It says what every bank account has, an owner, a number and a balance, and what every bank account can do, accept deposits and withdrawals. Writing the class doesn’t create any account; it describes what one would be. An object, also called an instance, is one actual thing built from the blueprint, with its own data.
 
-Amara’s account, number 1,001, £350. And you can build as many as you need, each with its own values. Depositing into Amara’s account doesn’t affect Ben’s. That’s the key idea: the behavior is written once, in the class; the data lives in each object. In Spark, you’ll describe a sales record once, as a class, and have a billion objects of it.
+Amara’s account is NW-1001, with £350. And you can build as many as you need, each with its own values. Depositing into Amara’s account doesn’t affect Ben’s. That’s the key idea: the behavior is written once, in the class; the data lives in each object. In Spark, you’ll describe a sales record once, as a class, and have a billion objects of it.
 
 ## Our first class
 
@@ -74,4 +74,4 @@ The compiler says: “variable balance in class BankAccount cannot be accessed�
 | `protected` | this class and its subclasses | state that subclasses need |
 | `private[bank]` | everything in the package `bank` | shared inside a module, hidden from the rest |
 
-Scala’s visibility choices. No modifier means public: everyone can use it. In Scala, public is the default, unlike Java. That’s the interface. private: only this class, and its companion object, which you’ll meet shortly. protected: this class and its subclasses, which you’ll need for inheritance in a moment. And private with a package name in square brackets: visible throughout that package, hidden from everyone else. The project uses it so that only the bank’s own code can change a balance. A good rule: start everything private, and make public only what other code genuinely needs.
+Scala’s visibility choices. No modifier means public: everyone can use it. In Scala, public is the default, unlike Java. That’s the interface. private: only this class, and its companion object, which you’ll meet in this chapter. protected: this class and its subclasses, which you’ll need for inheritance, in the next lesson. And private with a package name in square brackets: visible throughout that package, hidden from everyone else. The project uses it so that only the bank’s own code can change a balance. A good rule: start everything private, and make public only what other code genuinely needs.

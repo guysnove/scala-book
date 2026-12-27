@@ -33,15 +33,15 @@ The first publish to Azure SQL, with two connections and 5,000 row batches, took
 
 | Variant | Batch | Connections | Time (run 1 / run 2) | Best rows/s |
 |---|---|---|---|---|
-| defaults | 1000 | 1 | 197.0 s / 192.9 s | 354 |
-| defaults x4 | 1000 | 4 | 89.9 s | 760 |
-| bulk 5000 x1 | 5000 | 1 | 230.3 s / 241.8 s | 296 |
-| bulk 20000 x1 | 20000 | 1 | 138.3 s | 494 |
-| bulk 20000 x4 | 20000 | 4 | 3.0 s / 3.9 s | 23,121 |
+| defaults | 1,000 | 1 | 197.0 s / 192.9 s | 354 |
+| defaults x4 | 1,000 | 4 | 89.9 s | 760 |
+| bulk 5,000 x1 | 5,000 | 1 | 230.3 s / 241.8 s | 296 |
+| bulk 20,000 x1 | 20,000 | 1 | 138.3 s | 494 |
+| bulk 20,000 x4 | 20,000 | 4 | 3.0 s / 3.9 s | 23,121 |
 
 A small benchmark job, `SqlBench`, wrote the same gold table to scratch tables in five ways, and counted the rows back each time. First, the network: 20 tiny queries from the cluster to the database took a median of 35 to 39 milliseconds each, because the database is in Central US and the cluster in East US 2. Spark’s defaults: one connection, batches of a thousand: about 195 seconds, both times.
 
-Four connections, same batches: 90 seconds, roughly twice as fast. Bulk copy with one connection: with 5000 row batches, 230 to 240 seconds, worse than the defaults; with 20,000 rows, 138 seconds. Bulk copy with 20000 row batches and four connections: three to four seconds. That is 50 times faster. And the order of the runs didn’t matter: in the second run it went first, and was still fast.
+Four connections, same batches: 90 seconds, roughly twice as fast. Bulk copy with one connection: with 5,000-row batches, 230 to 240 seconds, worse than the defaults; with 20,000 rows, 138 seconds. Bulk copy with 20,000-row batches and four connections: three to four seconds. That is 50 times faster. And the order of the runs didn’t matter: in the second run it went first, and was still fast.
 
 ## What we know, and what we don’t
 

@@ -11,7 +11,7 @@ lesson: 1
 
 {{code 14/claims-warehouse/src/main/scala/dw/MakeSource.scala 15-44}}
 
-The generator, `MakeSource`. 8,000 members, each with a birth year, a region and a plan. About one member in five changes plan, and one in ten moves region, on some date in 2025 or 26. These changes are the history our warehouse must keep. 400 providers. A few names have a typo, Clinc instead of Clinic, which is corrected later; and some providers change network status. And made up reference codes: 40 diagnoses in eight categories, and 60 procedures.
+The generator, `MakeSource`. 8,000 members, each with a birth year, a region and a plan. About one member in five changes plan, and one in ten moves region, on some date in 2025 or 2026. These changes are the history our warehouse must keep. 400 providers. A few names have a typo, Clinc instead of Clinic, which is corrected later; and some providers change network status. And made up reference codes: 40 diagnoses in eight categories, and 60 procedures.
 
 {{code 14/claims-warehouse/src/main/scala/dw/MakeSource.scala 45-72}}
 

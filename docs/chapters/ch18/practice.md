@@ -16,7 +16,14 @@ Classify the changes from 1 to 2 Nov using snapshots only, then compare with the
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter and `chapter_runs.log`, sections `snapdiff` and `p_*`.
+| Change | Snapshots say |
+|---|---|
+| inserted | 2,000 |
+| updated | 6,000 |
+| deleted | 103 |
+| unchanged | 13,897 |
+
+The first three add up to 8,103 changes. The file with the change feed has only 7,903 different events for that day, because 200 arrive later, in the file of 4 November. So a feed gives more detail, but it may not be complete yet.
 
 </details>
 
@@ -30,13 +37,29 @@ Apply the changes, handling:
 - tombstones;
 - SCD 1 and SCD 2.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- **Duplicates:** keep one event for each `lsn`.
+- **Held transactions:** apply a transaction only when all its events have arrived. In batch 2, 267 events wait.
+- **The guard:** update only when the new `lsn` is higher.
+- **Tombstones:** a deleted claim stays, with `is_deleted = true`, so that an old change can’t bring it back.
+- **SCD 1 and SCD 2:** `claims_current` has the latest state. `claims_history` has every version.
+
+See [From change feed to ready changes](2-from-change-feed-to-ready-changes.md) and [MERGE, and history](3-merge-and-history.md).
+
+</details>
 
 ### 3. Crash, recover, correct history
 
 Crash batch 3 with `--crash`, then re-run it. In batch 4, follow claim CL0000095 as its history is re-split.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+After the crash, the same command finds the same 8,109 changes. It skips all of them, because silver already has them, and then records the progress. The data does not change.
+
+In batch 4, a late change for CL0000095 arrives. Its history had two versions, SUBMITTED and DENIED. Now ADJUDICATED goes between them, and the first version ends earlier, on 2 November at 16:32. The current table stays as it is, because DENIED is newer. See [Late records, schemas and tests](5-late-records-schemas-and-tests.md).
+
+</details>
 
 ### 4. Point in time from history
 
@@ -109,6 +132,6 @@ after:  [28000,51222,28779327.59]  -> unchanged
 ```
 The reconciliation printed inside the re-run compares silver (now at 5 Nov) with the 2 Nov snapshot, so DIFFERENT is expected.
 
-The first attempt at the solutions did not compile: `desc(Column)` in `OrderMatters`. It was fixed (`col(...).desc`) and all four solutions were re-run. `OrderMatters` was then changed to read the 3 and 4 Nov files: on 1 and 2 Nov the two methods happened to agree (0 differences). Both outcomes are in the verification README.
+The first attempt at the solutions did not compile: `desc(Column)` in `OrderMatters`. It was fixed (`col(...).desc`) and all four solutions were re-run. `OrderMatters` was then changed to read the 3 and 4 Nov files: on 1 and 2 Nov the two methods happened to agree (0 differences). 
 
 </details>

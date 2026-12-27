@@ -26,7 +26,11 @@ Run `perf.Partitions`. Then:
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter, `chapter_runs.log` and `verification/spark-ui/`.
+1. The size of a piece is the smaller of `maxPartitionBytes` and the larger of 4 MB and “total size ÷ cores”. Here that is about 23 MB, so 12 small files become 2 partitions.
+2. There are six waves: 12 tasks, two at a time, because there are two cores.
+3. `repartition(4)` needs 2 stages, 16 tasks and moves 99.3 MB. `coalesce(4)` needs 1 stage, 4 tasks and moves nothing.
+
+See [Partitions and parallel work](2-partitions-and-parallel-work.md) and [Shuffles](3-shuffles.md).
 
 </details>
 
@@ -37,7 +41,16 @@ See this chapter, `chapter_runs.log` and `verification/spark-ui/`.
 3. Run `perf.Spill 0.05` and `perf.Spill 0.6`.
 4. Run `perf.Layout` and read `PartitionFilters`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- The `Exchange` in the plan is the shuffle.
+- For a sum, each task first adds up its own rows. So only 24,000 small results travel (12 tasks × 2,000 providers), and not 3 million rows.
+- With `0.05`, sorting one partition writes about 90 MB to disk. With 32 partitions, nothing is written. With `0.6`, nothing is written at all.
+- `PartitionFilters` shows `service_month = 2026-10`, so Spark reads one file instead of 12.
+
+See [Shuffles](3-shuffles.md), [Spilling to disk](5-spilling-to-disk.md) and [File layout and pruning](6-file-layout-and-pruning.md).
+
+</details>
 
 ### 3. Skew
 
@@ -45,7 +58,18 @@ Run `perf.Skew`. For each of the four runs, find the join stage’s maximum and 
 
 Then open the run in the Spark UI (`perf.History`) and find the same numbers in Summary Metrics.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+| Run | Largest task | Median |
+|---|---|---|
+| sort-merge join | 1,274,925 records | 255,769 |
+| with salt | 504,816 | 381,353 |
+| with AQE | 531,620 | 255,769 |
+| broadcast join | there is no join stage | |
+
+Sort the tasks by records, not by seconds: the first tasks are slow for another reason. See [Data skew](4-data-skew.md) and [Finding the slow stage](7-finding-the-slow-stage.md).
+
+</details>
 
 ### 4. The project
 
@@ -53,7 +77,20 @@ The lessons of this chapter show this step by step, with the real results.
 2. Name its six problems.
 3. Run `perf.FastPipeline` and `perf.Compare`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+The six problems:
+
+1. It reads all 22 months, although the report needs 10.
+2. `repartition(200)` moves every row for nothing.
+3. The sort-merge join uses a key with skew.
+4. `count()` runs the whole join a second time.
+5. `countDistinct` counts a key that is already unique.
+6. Every task writes a file into every month.
+
+The slow version takes 57.9 seconds and the fast one 21.7. `Compare` finds 90 equal rows and no difference. See [Project: fix a skewed pipeline](8-project-fix-a-skewed-pipeline.md).
+
+</details>
 
 ## Independent exercises
 

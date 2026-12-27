@@ -39,6 +39,8 @@ Lessons. Tests that check results but not cost: test performance on realistic si
 | catching every exception and carrying on | wrong results, and no alarm | data errors as values; failures give an exit code |
 | only the normal case is tested | bugs at the limits | test exactly at, and just past, every limit |
 
+### What the messages mean
+
 | You see | Likely cause | What to do |
 |---|---|---|
 | `Server returned HTTP response code: 429` | the server says: too many requests | wait, and try again; companies use their own copy |

@@ -14,7 +14,7 @@ lesson: 5
 | events come late, and in the wrong order | always moves forward |
 | needs watermarks | results change if the job is slow |
 
-Event time is when something happened: a field in the event, here the transaction’s event time. Business questions are about event time: how much was spent between ten and 10:05. But events arrive late and out of order: a terminal offline for a few minutes uploads its transactions afterwards. Processing time is when Spark sees the event. It’s simple, but results depend on how fast the job ran: replay yesterday’s data, and every event lands in today’s processing time window. Use processing time to monitor the pipeline; use event time for the data.
+Event time is when something happened: a field in the event, here the transaction’s event time. Business questions are about event time: how much was spent between 10:00 and 10:05. But events arrive late and out of order: a terminal offline for a few minutes uploads its transactions afterwards. Processing time is when Spark sees the event. It’s simple, but results depend on how fast the job ran: replay yesterday’s data, and every event lands in today’s processing time window. Use processing time to monitor the pipeline; use event time for the data.
 
 ## Windows and watermarks
 
@@ -22,7 +22,7 @@ Event time is when something happened: a field in the event, here the transactio
 
 A streaming aggregation over event time groups events into windows, here five minutes: 10:00 to 10:05, 10:05 to 10:10, and so on. Each window’s running count is state, kept between micro batches. When can a window be considered finished? Never, strictly: a late event might still arrive. A watermark makes it a rule: the latest event time seen, minus a delay, here ten minutes.
 
-Events older than the watermark may be dropped; windows that end before it are final, and their state can be removed. Without a watermark, state grows forever: every window ever seen is kept in case another event arrives. The watermark is the trade off between completeness, accepting later events, and resources, and latency of final results.
+Events older than the watermark may be dropped; windows that end before it are final, and their state can be removed. Without a watermark, state grows forever: every window ever seen is kept in case another event arrives. The watermark is the trade-off between completeness, accepting later events, and resources, and latency of final results.
 
 ## Three output modes
 

@@ -25,11 +25,11 @@ The inferred schema. `address` is a struct, with city and postcode inside it. `t
 
 | You want | Use | Example |
 |---|---|---|
-| a field inside a struct | dot notation | col(“address.city”) |
-| one row per array element | explode / explode_outer | explode(col(“tags”)) — explode_outer keeps empty arrays |
-| the number of elements | size | size(col(“tags”)) |
-| test membership | array_contains | array_contains(col(“tags”), “vip”) |
-| flatten a whole struct | select(“address.*”) | city, postcode become top-level columns |
+| a field inside a struct | dot notation | `col("address.city")` |
+| one row per array element | explode / explode_outer | `explode(col("tags"))`; `explode_outer` keeps empty arrays |
+| the number of elements | size | `size(col("tags"))` |
+| test membership | array_contains | `array_contains(col("tags"), "vip")` |
+| flatten a whole struct | `select("address.*")` | city, postcode become top-level columns |
 
 A quick reference for nested data. Dot notation reaches inside a struct. `explode` makes one row per array element; explode outer also keeps rows whose array is empty or null, which plain explode drops. `size` counts elements, array contains tests membership, and select with a star flattens a whole struct into columns. JSON from APIs and event streams is usually nested, so you’ll use these a lot.
 
@@ -43,7 +43,7 @@ A quick reference for nested data. Dot notation reaches inside a struct. `explod
 
 {{output 11-024}}
 
-The schema: one string column, value. The raw lines. Then the parsed columns: a real timestamp, the level, the user and the milliseconds. And now ordinary DataFrame work: 2000 events, 400 errors, 400 warnings, with their average duration. If a line doesn’t match the pattern, `regexp_extract` returns an empty string, and the timestamp becomes null: our ingestion rules will catch that.
+The schema: one string column, value. The raw lines. Then the parsed columns: a real timestamp, the level, the user and the milliseconds. And now ordinary DataFrame work: 2,000 events, 400 errors, 400 warnings, with their average duration. If a line doesn’t match the pattern, `regexp_extract` returns an empty string, and the timestamp becomes null: our ingestion rules will catch that.
 
 ## Databases over JDBC
 
@@ -63,6 +63,6 @@ The code. Connection properties: a user and password. Our demo database has a bu
 
 {{output 11-027}}
 
-The schema came from the database’s own column types. The column names are upper case, because that’s how H2 stores unquoted names. The price stayed a `decimal(8,2)`. A plain read: 250 rows, one partition. The partitioned read: four partitions, of 62 or 63 rows. The scan line shows the pushdown. Pushed filters: `CATEGORY=Toys`, and list price greater than 50 each with a star, meaning the database applies them fully.
+The schema came from the database’s own column types. The column names are upper case, because that’s how H2 stores unquoted names. The price stayed a `decimal(8,2)`. A plain read: 250 rows, one partition. The partitioned read: four partitions, of 62 or 63 rows. The scan line shows the pushdown. Pushed filters: `CATEGORY=Toys`, and list price greater than 50, each with a star, meaning the database applies them fully.
 
 And the read schema has only the two selected columns. 20 toys over £50. The query read: five categories, counted and averaged by the database. And the write created a new table, category summary, which we checked with plain JDBC: five rows. Save modes, which we’ll cover soon, apply to tables too: overwrite replaced any existing table.

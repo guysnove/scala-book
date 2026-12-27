@@ -21,7 +21,12 @@ Exercise each behavior:
 
 <details markdown="1"><summary>Show the answer</summary>
 
-See this chapter and `chapter_runs.log`, sections `apidemo`, `apilog`, `p_*` and `arrival*`.
+- **401:** one attempt, then an error. Trying again can’t repair a wrong token.
+- **429:** the client waits one second, as `Retry-After` says, and tries again.
+- **503 on page 7:** the client waits longer after each failure. The page then arrives.
+- **After the crash:** five pages were saved, so the client goes on with page 6. In the end there are 13 pages with 1,234 products.
+
+The server’s own log in [Loading from an API](3-loading-from-an-api.md) shows the same story from the other side.
 
 </details>
 
@@ -30,14 +35,32 @@ See this chapter and `chapter_runs.log`, sections `apidemo`, `apilog`, `p_*` and
 1. Run a full load, then an incremental load after the source changes, then a run with nothing new.
 2. Read the audit table and the reconciliation.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+| Run | Products | Customers | Payments |
+|---|---|---|---|
+| full load | 1,234 | 2,000 | 20,000 |
+| after the changes | 49 | 80 | 4,500 |
+| nothing new | 0 | 0 | 0 |
+
+The reconciliation finds one difference. The source has 2,020 customers and bronze has 2,030. The ten extra ones were deleted at the source, and a watermark can never see that.
+
+</details>
 
 ### 3. File arrival
 
 1. Deliver files one at a time with an atomic rename.
 2. Process them with `readStream`, a checkpoint and `Trigger.AvailableNow`.
 
-The lessons of this chapter show this step by step, with the real results.
+<details markdown="1"><summary>Show the answer</summary>
+
+- The first run finds one file: batch 0, with 4,000 rows.
+- The second run finds only the new file: batch 1, with 4,002 rows.
+- A run without a new file reads nothing.
+
+The checkpoint remembers which files are done. The rename makes a file appear in one step, so the stream never reads half a file. See [Loading files](2-loading-files.md).
+
+</details>
 
 ### 4. Add a source
 

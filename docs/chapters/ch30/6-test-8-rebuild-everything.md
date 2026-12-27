@@ -21,4 +21,4 @@ The cluster needed about 2 minutes to start, and the work took 3.5 minutes.
 
 {{output 30-038}}
 
-Five days replayed. Silver: 1,234,410 claims, and the total amount, identical to the cent. The history: 1,484,000 versions, identical. Quarantine, identical. Both gold tables, identical. And notice the two gold totals: paid by member and paid by plan are the same 771 million dollars. The point-in-time join lost no claim and counted none twice. That’s a reconciliation you get for free when two reports are built independently from the same data.
+Five days replayed. Silver: 1,234,410 claims, and the total amount, identical to the cent. The history: 1,484,000 versions, identical. Quarantine, identical. Both gold tables, identical. And notice the two gold totals: paid by member and paid by plan are the same $771 million. The point-in-time join lost no claim and counted none twice. That’s a reconciliation you get for free when two reports are built independently from the same data.

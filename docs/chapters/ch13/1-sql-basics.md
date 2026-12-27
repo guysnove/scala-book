@@ -59,7 +59,7 @@ Five orders. Without ORDER BY, which five you get is not defined: Spark returns 
 
 {{output 13-011}}
 
-The five biggest returned orders: over 2000 euros each, largest first. And the products matching every condition: Books or Toys, priced between 100 and 110, with a name that starts with “Product 1”, with a price including 20% VAT.
+The five biggest returned orders: over 2,000 euros each, largest first. And the products matching every condition: Books or Toys, priced between 100 and 110, with a name that starts with “Product 1”, with a price including 20% VAT.
 
 {{output 13-012}}
 

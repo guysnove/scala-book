@@ -75,7 +75,7 @@ Reprocessing mechanisms. To reprocess is to forget that some input was processed
 
 {{output 20-036}}
 
-Suppose the payment provider tells us its files since 2 November were generated with a bug, and resends them, or we changed a payments rule. `reprocess payments --from 2026-11-02`: two files removed from the manifest. The run read 6,000 rows again, quarantined 20 and the merge inserted zero and updated zero: these files were identical, so nothing changed. Had they been corrected, exactly the changed rows would have been updated. Policy balance, downstream, was recomputed. Policies and claim events weren’t touched.
+Suppose the payment provider tells us its files since 2 November were generated with a bug, and resends them, or we changed a payments rule. `reprocess payments --from 2026-11-02`: two files removed from the manifest. The run read 6,000 rows again, quarantined 20, and the merge inserted zero and updated zero: these files were identical, so nothing changed. Had they been corrected, exactly the changed rows would have been updated. Policy balance, downstream, was recomputed. Policies and claim events weren’t touched.
 
 ## Audit and observability
 

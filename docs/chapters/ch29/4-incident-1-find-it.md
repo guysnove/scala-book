@@ -59,4 +59,4 @@ Silver’s Delta history shows every change, who made it and when. Version 56 is
 
 {{output 29-033}}
 
-Gold has the numbers that people report. Paid claims for November: 717 million dollars. For October, seven and a half billion. The next lesson shows the right values. If this had been production, these numbers would have been in front of finance the next morning.
+Gold has the numbers that people report. Paid claims for November: $717 million. For October, $7.5 billion. The next lesson shows the right values. If this had been production, these numbers would have been in front of finance the next morning.

@@ -57,7 +57,7 @@ CI did the rest: built 1.2.0, deployed it to dev, then QA, with every check. All
 
 {{output 28-047}}
 
-Every environment keeps the logs of its deployments. The file name has the version, GitHub run number, and exit code in the file name. Dev and QA show 1.2, 1.3, and 1.2 again; production, its one release.
+Every environment keeps the logs of its deployments. The file name has the version, GitHub run number, and exit code. Dev and QA show 1.2, 1.3, and 1.2 again; production, its one release.
 
 ## Cost and operations
 

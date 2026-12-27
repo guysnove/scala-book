@@ -45,7 +45,7 @@ And run 3’s join stage, with AQE’s skew join: ten completed tasks instead of
 
 {{picture 21-049 | The 13 stages of the slow pipeline. Stages 4 and 8 have 200 tasks each. Stages 2 to 6 belong to a count, and stages 7 to 12 to a write.}}
 
-These are the 13 stages of the slow pipeline in the project of this chapter. Two things jump out. Stages 4 and 8 both have 200 tasks: that’s `repartition(200)`, twice. And stages 2 to 6 are count, at `Pipeline.scala` line 30 while 7 to 12 are the write: the same reads, the same repartition, the same join, run twice. The UI shows you both problems before you read a line of code.
+These are the 13 stages of the slow pipeline in the project of this chapter. Two things jump out. Stages 4 and 8 both have 200 tasks: that’s `repartition(200)`, twice. And stages 2 to 6 are count, at `Pipeline.scala` line 30, while 7 to 12 are the write: the same reads, the same repartition, the same join, run twice. The UI shows you both problems before you read a line of code.
 
 ### What to do with a slow stage
 

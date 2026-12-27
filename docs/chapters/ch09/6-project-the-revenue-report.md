@@ -46,7 +46,7 @@ That’s adaptive query execution. After each shuffle, Spark looks at the real s
 | 44 files with one row each | 1 file |
 | about 53 seconds | about 36 seconds |
 
-Side by side. Without adaptive execution, Spark had to guess the number of partitions before seeing any data, and used the default of 200 which was absurd for 44 rows. With it, Spark measured each shuffle and chose the number of partitions from the real sizes. It can also switch a join to a broadcast join, and split skewed partitions, at run time. It’s on by default since Spark 3.2. Leave it on, but know that it’s why you see many small jobs in the UI.
+Side by side. Without adaptive execution, Spark had to guess the number of partitions before seeing any data, and used the default of 200, which was absurd for 44 rows. With it, Spark measured each shuffle and chose the number of partitions from the real sizes. It can also switch a join to a broadcast join, and split skewed partitions, at run time. It’s on by default since Spark 3.2. Leave it on, but know that it’s why you see many small jobs in the UI.
 
 ### Without the broadcast
 

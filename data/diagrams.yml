@@ -203,11 +203,11 @@
   - 7 of 8 servers updated|one still ran the old version
   - Old logic woke up|no alert stopped it quickly
 04-004:
-  alt: 'The class BankAccount is a blueprint. It has an owner, a number and a balance, and the methods deposit and withdraw. Two objects are built from it: the account NW-1001 of Amara with £350, and the account NW-2001 of Ben with £40.'
+  alt: 'The class BankAccount is a blueprint. It has an owner, a number and a balance, and the methods deposit and withdraw. Two objects are built from it: the account NW-1001 of Amara with £350, and the account NW-1002 of Ben with £40.'
   rows:
   - - c|class BankAccount|owner, number, balance; deposit, withdraw|hot
   - - a|an object|Amara, NW-1001, £350.00
-    - b|an object|Ben, NW-2001, £40.00
+    - b|an object|Ben, NW-1002, £40.00
   edges:
   - c>a:new
   - c>b:new

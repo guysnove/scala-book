@@ -29,7 +29,7 @@ Incremental loads process only what changed, so their cost follows the change. T
 | log-based CDC | read the transaction log, for example with Debezium | yes | every change, in order; needs access |
 | table change feed | the change feed of Delta | yes | only for tables that you own |
 
-Change data capture, CDC, is any way of finding what changed in a source. Snapshot diff compares today’s full copy with yesterday’s: it sees inserts, updates and deletes, but needs both copies and a full comparison. A high watermark reads rows whose updated at is newer than last time: cheap, but it can’t see deletes, as Chapter 15 showed, and depends on a trustworthy timestamp. Triggers make the database write its own change table, at a cost to the source.
+Change data capture, CDC, is any way of finding what changed in a source. Snapshot diff compares today’s full copy with yesterday’s: it sees inserts, updates and deletes, but needs both copies and a full comparison. A high watermark reads rows whose `updated_at` is newer than last time: cheap, but it can’t see deletes, as Chapter 15 showed, and depends on a trustworthy timestamp. Triggers make the database write its own change table, at a cost to the source.
 
 Log based CDC reads the database’s transaction log, as tools like Debezium do: every change, in commit order, with transaction boundaries. It’s the highest fidelity, and it’s what our synthetic feed imitates. And a table change feed, like Delta’s from Chapter 15, does the same between lakehouse tables. Log based tools are described here; our feed is a file that has the same shape.
 

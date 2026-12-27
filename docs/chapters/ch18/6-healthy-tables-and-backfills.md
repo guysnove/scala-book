@@ -19,7 +19,7 @@ lesson: 6
 
 Incremental pipelines write small amounts often, and every Delta write creates new files. Over time a table becomes thousands of small files, and reading it slows down. OPTIMIZE compacts them into fewer large ones. ZORDER additionally arranges rows by a column, so queries filtering on it can skip whole files. Old files aren’t deleted immediately: earlier versions still refer to them, which is what makes time travel work.
 
-VACUUM deletes files that no version within the retention period needs; the default retention is seven days. And time travel itself: read the table as of a version or a time, for audits and debugging. RESTORE makes an earlier version current again: the quickest way to undo a bad batch, as long as VACUUM hasn’t removed its files. Retention is a trade off between storage and how far back you can recover.
+VACUUM deletes files that no version within the retention period needs; the default retention is seven days. And time travel itself: read the table as of a version or a time, for audits and debugging. RESTORE makes an earlier version current again: the quickest way to undo a bad batch, as long as VACUUM hasn’t removed its files. Retention is a trade-off between storage and how far back you can recover.
 
 {{code 18/claims-cdc/src/main/scala/cdc/Maintenance.scala 6-26}}
 

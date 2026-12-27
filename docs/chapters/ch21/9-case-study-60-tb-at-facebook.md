@@ -18,6 +18,6 @@ Along the way, a 20-terabyte test run produced so many output files that three o
 | a sorter that spills instead of crashing | 4 → 24 tasks on each machine | spilling |
 | keep the index files of the shuffle in memory | half the time to fetch | the price of a shuffle |
 
-Their changes map onto this chapter. Partition sizing: they raised the input split size to 2 gigabytes, eight times fewer tasks. Shuffle robustness: a stage could tolerate more fetch failures, four raised to 20 and shuffle files survived node restarts. Spilling: a sorter bug made executors run out of memory instead of spilling to disk; once fixed, a host could run 24 tasks instead of four.
+Their changes map onto this chapter. Partition sizing: they raised the input split size to 2 gigabytes, eight times fewer tasks. Shuffle robustness: a stage could tolerate more fetch failures, four raised to 20, and shuffle files survived node restarts. Spilling: a sorter bug made executors run out of memory instead of spilling to disk; once fixed, a host could run 24 tasks instead of four.
 
 And shuffle cost: caching shuffle index files halved total fetch time. Several of these fixes went into Apache Spark itself, which is the version you’re using. The lesson for us: at scale, the work is in partitions, shuffles and memory, and you find it by measuring.

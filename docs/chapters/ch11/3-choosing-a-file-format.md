@@ -46,7 +46,7 @@ A summary. CSV: for exchanging data with people and older systems, with all the 
 
 {{code 11/spark-io/src/main/scala/io/ParquetInside.scala 1-32}}
 
-This program opens a Parquet file and looks inside. It sorts the sales by store, and writes one file with small row groups, 4 megabytes each, so there are several. Then it opens it with Parquet’s own Java library, which Spark already depends on, and read the footer: the metadata at the end of every Parquet file. For each row group: its row count, the minimum and maximum store, and the size of each column chunk.
+This program opens a Parquet file and looks inside. It sorts the sales by store, and writes one file with small row groups, 4 megabytes each, so there are several. Then it opens it with Parquet’s own Java library, which Spark already depends on, and reads the footer: the metadata at the end of every Parquet file. For each row group: its row count, the minimum and maximum store, and the size of each column chunk.
 
 {{output 11-033}}
 
@@ -64,7 +64,7 @@ Files can be compressed, and the method is called a codec. The program tries fou
 
 {{output 11-035}}
 
-Parquet without compression: 52 megabytes. Snappy: 20 and the fastest to write. Gzip: 9. Zstandard: under 4, about a fourteenth of the uncompressed size, and here no slower than Snappy to write or read. CSV: 111 megabytes plain, 24 with gzip. And the special test: the single gzip CSV file is read as one partition, while the plain one is split into two.
+Parquet without compression: 52 megabytes. Snappy: 20. Gzip: 9. Zstandard: under 4, about a fourteenth of the uncompressed size, and here also a little faster than Snappy. CSV: 111 megabytes plain, 24 with gzip. And the special test: the single gzip CSV file is read as one partition, while the plain one is split into two.
 
 A gzip stream can only be decompressed from the beginning, so Spark can’t hand the second half to another task. One huge gzip file means one task, however big your cluster. Parquet and ORC don’t have this problem, because they compress each block separately inside the file.
 

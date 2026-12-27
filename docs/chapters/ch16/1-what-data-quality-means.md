@@ -29,9 +29,9 @@ Quality is usually broken into dimensions. Completeness: is everything there? Ev
 
 {{code 16/data-quality/src/main/scala/dq/MakeClaims.scala 23-53}}
 
-Our data. `MakeClaims` generates reference data, 5,000 members, 300 providers and 40 diagnosis codes, and three daily batches of about 20,000 claims. Then it plants problems, so we know exactly what the framework should find. Each kind of problem gets its own random draw. The problems, one per dimension: a missing member, for completeness; provider P9999 which doesn’t exist, for integrity; diagnosis codes that don’t exist, or in the wrong format; a status spelled PAYED; service dates in the future; claims received before the service happened; and payments larger than the allowed amount.
+Our data. `MakeClaims` generates reference data, 5,000 members, 300 providers and 40 diagnosis codes, and three daily batches of about 20,000 claims. Then it plants problems, so we know exactly what the framework should find. Each kind of problem gets its own random draw. The problems, one per dimension: a missing member, for completeness; provider P9999, which doesn’t exist, for integrity; diagnosis codes that don’t exist, or in the wrong format; a status spelled PAYED; service dates in the future; claims received before the service happened; and payments larger than the allowed amount.
 
-Batch 1 has problems in about 0.2% of rows for each kind of problem. Batch 2, ten times as many, 2%; plus exact duplicate rows, and 50 claims sent again under new claim ids. And batch 3: the producer changed the schema without telling anyone. `member_id` is now called `patient_id`, and billed sent as text with a currency.
+Batch 1 has problems in about 0.2% of rows for each kind of problem. Batch 2, ten times as many, 2%; plus exact duplicate rows, and 50 claims sent again under new claim ids. And batch 3: the producer changed the schema without telling anyone. `member_id` is now called `patient_id`, and `billed` is sent as text with a currency.
 
 {{output 16-006}}
 

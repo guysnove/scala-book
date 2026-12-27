@@ -16,9 +16,9 @@ lesson: 1
 | Catalyst can improve it | no: functions are closed boxes | yes, fully | column parts yes, lambdas no |
 | stored as | Java objects | compact binary rows (Tungsten) | binary rows, with encoders |
 
-Spark has three APIs. RDDs, resilient distributed datasets, are the original: distributed collections of any Scala objects. DataFrames, added in Spark 1.3 in 2015 are distributed tables of rows with a schema. Datasets, added in 1.6, are distributed collections of typed Scala objects, also with a schema. Since Spark 2.0, a DataFrame is simply a `Dataset[Row]`. How you work with them differs. With RDDs you pass Scala functions. With DataFrames you build column expressions or write SQL.
+Spark has three APIs. RDDs, resilient distributed datasets, are the original: distributed collections of any Scala objects. DataFrames, added in Spark 1.3 in 2015, are distributed tables of rows with a schema. Datasets, added in 1.6, are distributed collections of typed Scala objects, also with a schema. Since Spark 2.0, a DataFrame is simply a `Dataset[Row]`. How you work with them differs. With RDDs you pass Scala functions. With DataFrames you build column expressions or write SQL.
 
-Datasets accept both. RDDs and Datasets are checked by the compiler; a DataFrame’s column names are only checked when Spark analyses the query, at run time. And the key difference for performance: Spark’s optimizer, Catalyst, can see inside column expressions, but not inside your Scala functions, which are opaque compiled code. And DataFrames and Datasets store data in Tungsten, a compact binary format, instead of Java objects. Keep this table in mind; by the end of the chapter, you’ll have seen the reasons for every row.
+Datasets accept both. RDDs and Datasets are checked by the compiler; a DataFrame’s column names are only checked when Spark analyzes the query, at run time. And the key difference for performance: Spark’s optimizer, Catalyst, can see inside column expressions, but not inside your Scala functions, which are opaque compiled code. And DataFrames and Datasets store data in Tungsten, a compact binary format, instead of Java objects. Keep this table in mind; by the end of the chapter, you’ll have seen the reasons for every row.
 
 ## All three run on the same engine
 

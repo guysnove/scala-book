@@ -11,7 +11,7 @@ lesson: 5
 
 A mask is a SQL function that receives the real value and returns what the current reader may see. Ours all start from one condition: is the current user the owner? Only the owner, the pipeline identity, sees raw values. Everyone else gets a reduced value. A phone number keeps its last four digits, enough to confirm a caller, not to call them.
 
-A name becomes three stars. A birth date becomes 1 January of the same year; a ZIP code keeps three digits. And the row filter: a function that returns true for rows the reader may see. Restricted members are visible to the owner-only. Unity Catalog applies masks and filters to every query, from every tool: SQL, notebooks, Spark jobs, BI tools. No tool can go around them.
+A name becomes three stars. A birth date becomes 1 January of the same year; a ZIP code keeps three digits. And the row filter: a function that returns true for rows the reader may see. Restricted members are visible only to the owner. Unity Catalog applies masks and filters to every query, from every tool: SQL, notebooks, Spark jobs, BI tools. No tool can go around them.
 
 ## The same rows, as the engineer
 

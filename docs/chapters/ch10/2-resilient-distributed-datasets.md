@@ -11,7 +11,7 @@ lesson: 2
 |---|---|---|
 | a lost partition can be made again, from its lineage | the partitions live on different executors, and are processed at the same time | a collection of any type: numbers, text, tuples, case classes. It never changes |
 
-RDD stands for resilient distributed dataset. Resilient: any lost partition can be rebuilt from its lineage, as you watched in Chapter 9. Distributed: it’s split into partitions, spread across executors and processed in parallel. Dataset: a collection of elements of any Scala type. And immutable: you never change an RDD; every transformation creates a new one, which remembers its parent.
+RDD stands for resilient distributed dataset. Resilient: any lost partition can be rebuilt from its lineage, as you saw in Chapter 9. Distributed: it’s split into partitions, spread across executors and processed in parallel. Dataset: a collection of elements of any Scala type. And immutable: you never change an RDD; every transformation creates a new one, which remembers its parent.
 
 ## Five things every RDD knows
 

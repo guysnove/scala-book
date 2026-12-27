@@ -23,7 +23,7 @@ And data on its own is worth nothing. It becomes valuable when it’s correct, w
 | 2009–2014 | Spark at UC Berkeley; it becomes a top-level Apache project | the engine of this book |
 | 2019–today | Delta Lake becomes open source; the lakehouse; managed cloud platforms | Databricks, Azure (Part 5) |
 
-A little history helps all these names make sense. In 1970 Edgar Codd at IBM proposed the relational model: data in tables, queried with a declarative language. That idea became SQL, and it’s everywhere today. In the 19 eighties and nineties, companies built data warehouses: separate databases just for analysis, so that big reports didn’t slow down the systems running the business. In the two thousands, data outgrew single machines.
+A little history helps all these names make sense. In 1970 Edgar Codd at IBM proposed the relational model: data in tables, queried with a declarative language. That idea became SQL, and it’s everywhere today. In the 1980s and 1990s, companies built data warehouses: separate databases just for analysis, so that big reports didn’t slow down the systems running the business. In the 2000s, data outgrew single machines.
 
 Google described MapReduce, a way to process data across thousands of cheap computers, and the open-source project Hadoop made it available to everyone. Data lakes were born. In 2009 Spark started at Berkeley, as a faster, friendlier successor, and became a top level Apache project in 2014. And since around 2019 Delta Lake and the lakehouse brought warehouse reliability to lake storage, mostly running in the cloud. Every layer is still in use; each new one built on the last.
 
@@ -95,7 +95,7 @@ Images, audio and video are unstructured too. To a computer, a photo of a receip
 | Shape | Looks like | Examples | Easy to query? |
 |---|---|---|---|
 | Structured | fixed columns, one row per record | CSV exports, database tables, Parquet files | yes |
-| Semi-structured | named fields, nesting, flexible | JSON from APls, XML, Avro, log lines | after flattening |
+| Semi-structured | named fields, nesting, flexible | JSON from APIs, XML, Avro, log lines | after flattening |
 | Unstructured | no fields at all | documents, emails, images, audio, video | needs extra processing |
 
 To summarize. Structured data has fixed columns and one row per record: CSV exports, database tables, and a format called Parquet that you’ll meet in Chapter 11. It’s straightforward to query. Semi-structured data has named fields that can nest and vary: JSON from web services, XML, log lines. It becomes queryable once flattened. Unstructured data has no fields: documents, emails, images, audio. Most companies have all three, and a data platform must store all three sensibly.
@@ -106,7 +106,7 @@ To summarize. Structured data has fixed columns and one row per record: CSV expo
 |---|---|---|---|
 | Integer | whole numbers | quantity: 4 | “A” as text isn’t the number 4 |
 | Decimal | exact numbers with fixed places | unit_price: 12.63 | never use approximate types for money |
-| String (text) | characters | store_id: SO7 | spaces, capitals, empty strings |
+| String (text) | characters | store_id: S07 | spaces, capitals, empty strings |
 | Boolean | true or false | is_loyalty_member | three states once null is allowed |
 | Date / timestamp | a day / a moment in time | sold_at: 2026-11-09T15:36:03 | time zones; impossible times like 25:61 |
 

@@ -15,7 +15,7 @@ lesson: 8
 
 {{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 25-55}}
 
-`init`. Three databases, bronze, silver and gold. The bronze table keeps every raw change, plus the ingest date and the source file name, for lineage: you can always trace a row back to the file it came from. `silver.orders`: one row per order. `order` id is declared NOT NULL, and deletion vectors are on, because this table gets many small updates. A CHECK constraint allows only the five known statuses. Then the million historical orders are loaded, and the gold reports built for the first time.
+`init`. Three databases, bronze, silver and gold. The bronze table keeps every raw change, plus the ingest date and the source file name, for lineage: you can always trace a row back to the file it came from. `silver.orders`: one row per order. `order_id` is declared NOT NULL, and deletion vectors are on, because this table gets many small updates. A CHECK constraint allows only the five known statuses. Then the million historical orders are loaded, and the gold reports built for the first time.
 
 ## Step 1: bronze
 

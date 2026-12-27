@@ -15,7 +15,7 @@ lesson: 3
 
 {{output 13-025}}
 
-The first order was in January 2025 a Wednesday, 669 days before 1 November. The last, on Saturday 31 October, one day before. The arrays: the line totals of order 4, discounted by 10%, the big lines, and the total. Look at that total: 861.41, followed by a long tail of digits. The fold started at `0D`, a double, and doubles can’t store most decimal fractions exactly. For money, start with a decimal, `0BD`, or use `sum` on decimal columns.
+The first order was on a Wednesday in January 2025, 669 days before 1 November. The last, on Saturday 31 October, one day before. The arrays: the line totals of order 4, discounted by 10%, the big lines, and the total. Look at that total: 861.41, followed by a long tail of digits. The fold started at `0D`, a double, and doubles can’t store most decimal fractions exactly. For money, start with a decimal, `0BD`, or use `sum` on decimal columns.
 
 {{output 13-026}}
 
@@ -75,7 +75,7 @@ Identical optimized plans, and the same answer. SQL and the DataFrame API are tw
 
 {{output 13-036}}
 
-Read the plan from the bottom up. Operators one and four scan the two Parquet folders. Two and three filter and keep only needed columns. Six broadcasts the small customers table to every executor, and seven joins without a shuffle. Then nine is a partial aggregate inside each task; ten, the Exchange, is the shuffle; and 11 finishes the aggregation. 12 `AdaptiveSparkPlan`, means adaptive query execution may still change the plan at run time: `isFinalPlan` is false because we only explained it, without running it.
+Read the plan from the bottom up. Operators one and four scan the two Parquet folders. Two and three filter and keep only needed columns. Six broadcasts the small customers table to every executor, and seven joins without a shuffle. Then nine is a partial aggregate inside each task; ten, the Exchange, is the shuffle; and 11 finishes the aggregation. Number 12, `AdaptiveSparkPlan`, means adaptive query execution may still change the plan at run time: `isFinalPlan` is false because we only explained it, without running it.
 
 {{output 13-037}}
 

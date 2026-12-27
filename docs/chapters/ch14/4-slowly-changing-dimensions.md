@@ -24,7 +24,7 @@ Type two: keep history. Close the current row and add a new version. Right when 
 
 These rows are from our warehouse. Member 46 in the East region, with surrogate key 46 valid from 1 January 2025, forever. On 7 September 2026 they move North. The current row is closed: valid until the day before. And a new version is added, with a new surrogate key, 8,010.
 
-When we load facts, each claim gets the surrogate key of the version in force on its service date: March goes to 46, October to 8,010. That’s why warehouses need surrogate keys: the business key, M00046 is no longer unique in the dimension, but each version has its own key. History is kept, and queries stay simple joins.
+When we load facts, each claim gets the surrogate key of the version in force on its service date: March goes to 46, October to 8,010. That’s why warehouses need surrogate keys: the business key, M00046, is no longer unique in the dimension, but each version has its own key. History is kept, and queries stay simple joins.
 
 ## Both types as functions
 

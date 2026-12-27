@@ -71,9 +71,9 @@ Another computer in the same data center, about half a millisecond away. Those n
 
 ## Hardware and software
 
-<div class="cards"><div><h4>Hardware: the physical machine</h4><ul><li>processor, memory, drives, network card</li><li>you can touch it</li><li>fixed abilities: it can only follow very simple instructions</li><li>expensive to change</li></ul></div><div><h4>Software: instructions and data</h4><ul><li>programs: the operating system, a browser, e Spark</li><li>stored as bytes, like any data</li><li>turns a general machine into a specific tool</li><li>cheap to copy, change and update</li></ul></div></div>
+<div class="cards"><div><h4>Hardware: the physical machine</h4><ul><li>processor, memory, drives, network card</li><li>you can touch it</li><li>fixed abilities: it can only follow very simple instructions</li><li>expensive to change</li></ul></div><div><h4>Software: instructions and data</h4><ul><li>programs: the operating system, a browser, Spark</li><li>stored as bytes, like any data</li><li>turns a general machine into a specific tool</li><li>cheap to copy, change and update</li></ul></div></div>
 
-Hardware is the physical machine: the processor, memory, drives, the network card. You can touch it. On its own it can only follow very simple instructions, like the three we just watched. Software is the instructions, plus the data they work on. A web browser, a spreadsheet, Spark: all software, all stored as bytes. Software is what turns one general purpose machine into a specific tool, and it’s cheap to copy and change. As a data engineer you’ll write software, and choose and configure hardware to run it on, often rented by the hour in the cloud.
+Hardware is the physical machine: the processor, memory, drives, the network card. You can touch it. On its own it can only follow very simple instructions, like the three above. Software is the instructions, plus the data they work on. A web browser, a spreadsheet, Spark: all software, all stored as bytes. Software is what turns one general purpose machine into a specific tool, and it’s cheap to copy and change. As a data engineer you’ll write software, and choose and configure hardware to run it on, often rented by the hour in the cloud.
 
 ### Layers: from your program down to the hardware
 

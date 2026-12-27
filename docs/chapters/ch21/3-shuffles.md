@@ -73,7 +73,7 @@ Two ways to change the number of partitions. `repartition` does a full shuffle: 
 
 It’s the right tool after a filter that left many nearly empty partitions, or to write fewer files. One trap: coalesce to one also reduces the parallelism of everything before it in the same stage, so a coalesce one at the end of a big job can make the whole job run on one core.
 
-We measure four: repartition to four, coalesce to four, repartition to 24 each from 12 input partitions. And repartition by `provider_id`: hash partitioning, into our eight shuffle partitions. Then we count where the rows went.
+We measure four: repartition to four, coalesce to four, repartition to 24, each from 12 input partitions. And repartition by `provider_id`: hash partitioning, into our eight shuffle partitions. Then we count where the rows went.
 
 {{output 21-021}}
 

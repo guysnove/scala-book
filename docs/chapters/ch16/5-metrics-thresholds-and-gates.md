@@ -33,7 +33,7 @@ This is the batch of 1 November. The contract is `claims`, version 1.0.0, owned 
 
 {{output 16-026}}
 
-The checks: `member_id` complete at 99.81%, a warning; claim ids not quite unique, a warning; provider orphans, a warning; volume and freshness pass; the valid rate, 98.7, a warning. No failures, so the batch was published, 19,735 rows, with a warning alert.
+The checks: `member_id` complete at 99.81%, a warning; claim ids not quite unique, a warning; provider orphans, a warning; volume and freshness pass; the valid rate, 98.7%, a warning. No failures, so the batch was published, 19,735 rows, with a warning alert.
 
 ### Batch 2: held at the gate
 
@@ -43,10 +43,10 @@ Batch 2. 20,348 in, equals 17,568 valid, plus 2,483 invalid, plus 297 duplicates
 
 {{output 16-028}}
 
-And four checks failed: `member_id` complete at 98.12, below the 99% limit; 1.46% duplicated claim ids; 1.91% unknown providers; and a valid rate of 87.6%. The gate held the batch: the valid rows went to `dq.held`, not to silver, and an error alert was raised. One thing it did not catch: the 51 claims re-sent under new ids. They have unique ids and pass every rule; only attribute matching finds them. No set of rules catches everything; know which problems yours can’t see.
+And four checks failed: `member_id` complete at 98.12%, below the 99% limit; 1.46% duplicated claim ids; 1.91% unknown providers; and a valid rate of 87.6%. The gate held the batch: the valid rows went to `dq.held`, not to silver, and an error alert was raised. One thing it did not catch: the 51 claims re-sent under new ids. They have unique ids and pass every rule; only attribute matching finds them. No set of rules catches everything; know which problems yours can’t see.
 
 ### Batch 3: rejected by the contract
 
 {{output 16-029}}
 
-Batch 3 has 20,000 rows, and the schema check stopped it at once. The required field `member_id` is missing, and `patient_id` is unexpected. A critical alert: nothing loaded, contact the claims platform team. Notice what it didn’t report: billed as text with a currency. The schema check runs first, on column names; if it had passed, the type rule would then have failed every row’s billed. Rejecting the whole batch is right here: when the shape is wrong, row by row results would just be 20000 copies of the same problem.
+Batch 3 has 20,000 rows, and the schema check stopped it at once. The required field `member_id` is missing, and `patient_id` is unexpected. A critical alert: nothing loaded, contact the claims platform team. Notice what it didn’t report: billed as text with a currency. The schema check runs first, on column names; if it had passed, the type rule would then have failed every row’s billed. Rejecting the whole batch is right here: when the shape is wrong, row by row results would just be 20,000 copies of the same problem.

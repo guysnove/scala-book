@@ -7,7 +7,7 @@ lesson: 9
 
 ## What was taken
 
-In early 2015 Anthem, one of the largest US health insurers, disclosed that attackers had taken the records of nearly 79 million people from its enterprise data warehouse: names, Social Security numbers, medical identification numbers, addresses, dates of birth, and more. According to the settlement, the attack began with phishing emails to employees of a subsidiary, and ran from December 2014 to January 2015. In 2018 Anthem paid the HHS Office for Civil Rights 16 million dollars, then the largest HIPAA settlement ever, and agreed to a corrective action plan.
+In early 2015 Anthem, one of the largest US health insurers, disclosed that attackers had taken the records of nearly 79 million people from its enterprise data warehouse: names, Social Security numbers, medical identification numbers, addresses, dates of birth, and more. According to the settlement, the attack began with phishing emails to employees of a subsidiary, and ran from December 2014 to January 2015. In 2018 Anthem paid the HHS Office for Civil Rights $16 million, then the largest HIPAA settlement ever, and agreed to a corrective action plan.
 
 ## What the regulator said, and what this chapter built
 

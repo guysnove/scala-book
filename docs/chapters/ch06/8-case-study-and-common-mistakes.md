@@ -17,7 +17,7 @@ About 37 seconds after lift-off on 4 June 1996, both of the computers that tell 
 
 {{diagram 06-071}}
 
-The software was largely reused from Ariane 4. One function, used for alignment before launch, kept running after lift off, although on Ariane 5 it served no purpose. Ariane 5 flew a faster path, so one value became larger than on Ariane 4. Converting it from a 64-bit floating point number to a 16-bit integer overflowed, raising an Operand Error.
+The software was largely reused from Ariane 4. One function, used for alignment before launch, kept running after lift-off, although on Ariane 5 it served no purpose. Ariane 5 flew a faster path, so one value became larger than on Ariane 4. Converting it from a 64-bit floating point number to a 16-bit integer overflowed, raising an Operand Error.
 
 Of seven variables at risk of this kind of overflow, four had been protected. This one hadn’t, based on assumptions that held for Ariane 4. And the specification said: on any exception, shut down. The backup unit ran identical software, had failed in the same way a moment earlier, and so both units stopped, leaving no guidance at all.
 

@@ -42,7 +42,7 @@ The DELETE with deletion vectors: 6,310 rows deleted, zero rows copied, zero fil
 
 {{code 13/spark-lakehouse/src/main/scala/lake/DeltaHistory.scala 7-39}}
 
-`DeltaHistory`. October’s orders; an update; then a mistake: someone deletes every store order, when they meant to delete test orders. Then one more insert, so the mistake isn’t the latest version. DESCRIBE HISTORY lists every version. VERSION AS OF reads the table as it was at a version number, and TIMESTAMP AS OF at a point-in-time. EXCEPT between two versions shows exactly what changed. And RESTORE TABLE puts an old version back.
+`DeltaHistory`. October’s orders; an update; then a mistake: someone deletes every store order, when they meant to delete test orders. Then one more insert, so the mistake isn’t the latest version. DESCRIBE HISTORY lists every version. VERSION AS OF reads the table as it was at a version number, and TIMESTAMP AS OF at a point in time. EXCEPT between two versions shows exactly what changed. And RESTORE TABLE puts an old version back.
 
 {{output 13-059}}
 

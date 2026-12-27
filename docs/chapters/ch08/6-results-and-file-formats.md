@@ -9,7 +9,7 @@ lesson: 6
 
 ### The measurements, honestly
 
-| Run (6,000,000 rows, 258 MB) | Time | Notes |
+| Run (6,000,000 rows, 268 MB) | Time | Notes |
 |---|---|---|
 | plain Scala, everything in memory | failed | `OutOfMemoryError` with 1.5 GB |
 | plain Scala, line by line, one thread | about 2.5 s | very little memory; one core, one disk, one machine |
@@ -18,7 +18,7 @@ lesson: 6
 
 Let’s be honest about the numbers. Loading everything into memory failed. Streaming in plain Scala took about two and a half seconds. Spark took 16 to 19 seconds, and two slots didn’t help. Why? Spark has fixed costs: starting the session, planning, scheduling tasks, and parsing every value into typed columns. For a quarter of a gigabyte, those costs dominate.
 
-And this book machine has only two cores, which were also busy with other work while we measured, so the second slot had no free core to run on. On a two core laptop, plain Scala wins for this size of data. That’s the correct conclusion, and a lesson in itself.
+And the computer used for this book has only two cores, which were also busy with other work while we measured, so the second slot had no free core to run on. On a two core laptop, plain Scala wins for this size of data. That’s the correct conclusion, and a lesson in itself.
 
 ### Where the lines cross
 

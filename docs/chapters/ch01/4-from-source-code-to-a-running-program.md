@@ -27,7 +27,7 @@ But what did compiling actually produce? Let’s look in the folder where sbt pu
 
 {{output 01-033}}
 
-If we print the first bytes of a class file as numbers, in hexadecimal, a base 16 notation that programmers use for bytes, the file starts with `ca fe ba be`. Read it as “cafe babe”. Every Java class file in the world starts with those four bytes. It’s a signature, chosen by the Java designers as a joke in the nineties, and it tells the virtual machine: this really is a class file.
+If we print the first bytes of a class file as numbers, in hexadecimal, a base 16 notation that programmers use for bytes, the file starts with `ca fe ba be`. Read it as “cafe babe”. Every Java class file in the world starts with those four bytes. It’s a signature, chosen by the Java designers as a joke in the 1990s, and it tells the virtual machine: this really is a class file.
 
 ### The bytecode, made readable
 

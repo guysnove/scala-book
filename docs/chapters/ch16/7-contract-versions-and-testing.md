@@ -63,6 +63,6 @@ Three tests, all passed, in seconds, with no real data. In a team, these run in 
 | Databricks pipelines | expectations that warn, drop or fail; a commercial product |
 | Open Data Contract Standard | an open YAML format for contracts |
 
-We built our framework by hand, to understand the parts. The same ideas appear in tools you’ll meet. The table is based on the documentation of these tools; only the Delta constraints were run for this book. Delta’s check constraints, from Chapter 13 enforce row rules when data is written: a violating write fails as a whole. Deequ, an open source Scala library from AWS Labs, runs constraints and metrics on Spark, and can suggest constraints from a profile.
+We built our framework by hand, to understand the parts. The same ideas appear in tools you’ll meet. The table is based on the documentation of these tools; only the Delta constraints were run for this book. Delta’s check constraints, from Chapter 13, enforce row rules when data is written: a violating write fails as a whole. Deequ, an open source Scala library from AWS Labs, runs constraints and metrics on Spark, and can suggest constraints from a profile.
 
 Great Expectations and Soda define expectation suites as configuration, mostly from Python. Managed platforms build it in: Databricks pipelines have expectations that warn, drop or fail. And there are open specifications for data contracts in YAML, like the Open Data Contract Standard. The concepts, rules, thresholds, quarantine, contracts and compatibility, are the same everywhere; that’s what to learn.
