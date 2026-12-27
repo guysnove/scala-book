@@ -9,7 +9,7 @@ lesson: 4
 
 {{output 19-022}}
 
-Airflow 3.3.2 is installed in its own Python 3.12 virtual environment; `airflow-env.sh` sets its home folder and points it at our dags folder. Then: create the metadata database, create the default connections, which the file sensor uses, and create our pool, spark jobs, with one slot. The pool is created; the version is 3.3.2.
+Airflow 3.3.2 is installed in its own Python 3.12 virtual environment; `airflow-env.sh` sets its home folder and points it at our dags folder. Then: create the metadata database, create the default connections, which the file sensor uses, and create our pool, `spark_jobs`, with one slot.
 
 {{output 19-023}}
 
