@@ -29,7 +29,7 @@ A mistake almost everyone makes once. Here, `status` is declared as a `String`, 
 
 {{output 03-012}}
 
-sbt says: type mismatch; found Unit, required String. Unit is Scala’s word for no useful value. An if without an else has type `Unit`, because one of its paths produces nothing. The fix: add an else, such as else in credit. When you use if as a value, always write the else.
+The compiler says: type mismatch, found `Unit`, required `String`. `Unit` is Scala’s word for no useful value. An if without an else has type `Unit`, because one of its paths produces nothing. The fix: add an else, such as else in credit. When you use if as a value, always write the else.
 
 ### Statement or expression?
 

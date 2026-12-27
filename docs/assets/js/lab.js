@@ -61,7 +61,7 @@ ${go}
 `;
   }
   async function scastie(code) {
-    const post = await fetch(API + "run", { method: "POST", body: JSON.stringify({ SbtInputs: { isWorksheetMode: false, code, target: { Scala2: { scalaVersion: "2.13.18" } }, libraries: [], librariesFromList: [], sbtConfigExtra: 'scalacOptions ++= Seq("-deprecation", "-encoding", "UTF-8", "-feature")\nCompile / run / mainClass := Some("BookRun")', sbtConfigSaved: null, sbtPluginsConfigExtra: "", sbtPluginsConfigSaved: null, isShowingInUserProfile: false, forked: null } }) });
+    const post = await fetch(API + "run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ SbtInputs: { isWorksheetMode: false, code, target: { Scala2: { scalaVersion: "2.13.18" } }, libraries: [], librariesFromList: [], sbtConfigExtra: 'scalacOptions ++= Seq("-deprecation", "-encoding", "UTF-8", "-feature")\nCompile / run / mainClass := Some("BookRun")', sbtConfigSaved: null, sbtPluginsConfigExtra: "", sbtPluginsConfigSaved: null, isShowingInUserProfile: false, forked: null } }) });
     if (!post.ok) throw new Error("busy"); const { base64UUID: key } = await post.json();
     return new Promise((ok, no) => {
       const es = new EventSource(API + "progress-sse/" + key), out = [], problems = [], seen = new Set(); let build = "";
