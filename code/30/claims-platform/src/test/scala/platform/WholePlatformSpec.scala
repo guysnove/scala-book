@@ -69,6 +69,29 @@ class WholePlatformSpec extends SparkTestSuite {
     val r = load(day); assert(r.read == 3 && r.valid == 1 && r.quarantined == 2); assert(!silver().map(_._1).contains("G"))
   }
 
+  test("a file with only a header is rejected: it must not replace a full day with nothing", Slow) {
+    setup
+    val day = "2026-11-09"
+    csv(day, s"I,1,M1,2026-10-01,10.00,PAID,$day 10:00:00", s"J,1,M1,2026-10-01,20.00,PAID,$day 10:00:00"); load(day)
+    csv(day)                                                                            // the same name again, but no rows
+    assert(intercept[IllegalStateException](Ingest.run(spark, cat, "file:" + landing, day, "run-empty")).getMessage.contains("a header, but no rows"))
+    assert(bronze(day) == Seq("I", "J"))
+  }
+
+  test("two senders, the same claim, version and time: silver and its history always tell the same story", Slow) {
+    setup
+    def both(id: String) = Seq("silver.claims", "silver.claims_history").map(t => spark.table(t).filter($"claim_id" === id).select($"amount".cast("int"), $"source_file").as[(Int, String)].collect().toSeq)
+    val day = "2026-11-10"; val at = "2026-11-06 11:00:00"                              // the time in json(...)
+    csv(day, s"K,1,M1,2026-10-02,10.00,PAID,$at", s"L,1,M1,2026-10-02,30.00,PAID,$at", s"N,1,M1,2026-10-02,-5.00,PAID,$at")
+    portal(day, json("K", "20.00") + json("L", "30.00") + json("N", "40.00"))
+    val r = load(day); assert(r.valid == 3 && r.quarantined == 3)
+    assert(both("K") == Seq(Nil, Nil))                                                  // different amounts: both rows wait for a person
+    assert(both("L") == Seq.fill(2)(Seq((30, s"portal_$day.jsonl"))))                   // equal copies: one row, from the same file
+    assert(both("N") == Seq.fill(2)(Seq((40, s"portal_$day.jsonl"))))                   // one copy was broken: the good one is loaded
+    val next = "2026-11-11"; csv(next, s"L,1,M1,2026-10-02,99.00,PAID,$at"); load(next) // the other amount comes a day later
+    assert(both("L") == Seq.fill(2)(Seq((30, s"portal_$day.jsonl"))))                   // the first one stays, in both tables
+  }
+
   test("a changed plan closes the old period and opens a new one in one step; a change from the past stops", Slow) {
     setup
     def snap(plan: String, from: String) = Seq(("M1", plan, java.sql.Date.valueOf(from))).toDF("member_id", "plan", "effective_from")

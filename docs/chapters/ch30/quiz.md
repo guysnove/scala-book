@@ -11,7 +11,7 @@ chapter: 30
 - Check a file to the end before you load the first row.
 - Keep the history of claims and plans, and use the plan of the day of service.
 - A retry helps when there was no room. A bug needs a new version.
-- Rebuild from bronze, and compare counts and totals before and after.
+- Rebuild from bronze, and compare whole rows in both directions, copies included. Equal counts and totals can hide a mistake. The rebuild uses the plan history that already exists.
 - Measure first. The largest gain was the number of shuffle partitions, not clever code.
 - You have built a data platform from the first line of Scala. Now build one with your own data.
 

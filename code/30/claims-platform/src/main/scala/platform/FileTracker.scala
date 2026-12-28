@@ -29,7 +29,7 @@ object FileTracker {
     }.sortBy(_._1.name)
 
   /** Checks a file's bytes before rows are read: not empty; readable to the end (a cut-off .gz fails here); a CSV header
-    * equal to the contract; a first JSON record with the contract's fields. */
+    * equal to the contract, and at least one row after it; a first JSON record with the contract's fields. */
   def validateBytes(name: String, format: String, len: Long, bytes: Array[Byte], expected: Seq[String]): Option[String] =
     if (len == 0) Some("empty file")
     else try {
@@ -38,9 +38,10 @@ object FileTracker {
       val r = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF-8"))
       try {
         val first = r.readLine()
-        while (r.readLine() != null) {}                               // reading to the end proves the whole file decompresses
+        val dataLines = Iterator.continually(r.readLine()).takeWhile(_ != null).count(_.trim.nonEmpty)   // to the end: the whole file decompresses
         if (first == null) Some("no lines")
         else if (format == "csv" && first.split(",").map(_.trim).toSeq != expected) Some(s"header is not the contract: $first")
+        else if (format == "csv" && dataLines == 0) Some("a header, but no rows")
         else if (format == "json" && !hasFields(first, expected)) Some("first record lacks contract fields")
         else None
       } finally r.close()

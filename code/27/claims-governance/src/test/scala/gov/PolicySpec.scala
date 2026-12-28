@@ -14,6 +14,12 @@ class PolicySpec extends AnyFunSuite {
     val bad = p.copy(tables = p.tables.map(x => if (x eq t) x.copy(cols = x.cols.map(c => if (c.name == "phone") c.copy(mask = None) else c)) else x))
     assert(Rules.check(bad) == Seq("silver.members.phone: direct identifier without a mask"))
   }
+  test("member_id without a mask is allowed only in the listed tables, and only for the listed roles") {
+    val copy = Table("silver.new_table", "a new table", Level.Restricted, "o", "s", "1 year", Seq(Col("member_id", "id", pii = Some("direct"), phi = true)))
+    assert(Rules.check(p.copy(tables = p.tables :+ copy)) == Seq("silver.new_table.member_id: direct identifier without a mask"))
+    val newRole = p.copy(access = p.access.updated("prod", p.access("prod") :+ Access("claims-support", Seq("silver.claims"))))
+    assert(Rules.check(newRole) == Seq("prod: claims-support can read member_id in silver.claims"))
+  }
   test("giving analysts gold (member-level, confidential) is a violation") {
     val bad = p.copy(access = p.access.updated("prod", p.access("prod") :+ Access("claims-analyst", Seq("gold.member_month"))))
     assert(Rules.check(bad) == Seq("prod: claims-analyst can read confidential table gold.member_month"))

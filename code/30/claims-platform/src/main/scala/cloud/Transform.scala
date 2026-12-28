@@ -34,11 +34,12 @@ object Transform {
       rule("bad updated_at", col("updated_at").isNull))).cast("array<string>"))
   }
 
-  /** Two different versions of the truth: the same claim, version, time and file, but other content. No rule can choose
-    * between them, so none of them is valid: a person must ask the sender. */
+  /** Two different versions of the truth: the same claim, version and time, but other content. No rule can choose
+    * between them, so none of them is valid: a person must ask. Since Chapter 30 two systems send claims, so it does not
+    * matter which file the rows come from. Rows that already broke a rule don't count. */
   def flagConflicts(df: DataFrame): DataFrame = {
-    val same = Window.partitionBy("claim_id", "version", "updated_at", "source_file")
-    df.withColumn("_contents", size(collect_set(struct("member_id", "service_date", "amount", "status")).over(same)))
+    val same = Window.partitionBy("claim_id", "version", "updated_at")
+    df.withColumn("_contents", size(collect_set(when(size(col("issues")) === 0, struct("member_id", "service_date", "amount", "status"))).over(same)))
       .withColumn("issues", when(size(col("issues")) === 0 && col("_contents") > 1, array(lit("conflicting copies"))).otherwise(col("issues")))
       .drop("_contents")
   }
@@ -47,6 +48,12 @@ object Transform {
     * A total order, so the result never depends on how Spark happens to partition the data. (BUG-17: ties.) */
   def latest(df: DataFrame): DataFrame = {
     val w = Window.partitionBy("claim_id").orderBy(col("version").desc, col("updated_at").desc, col("source_file").desc)
+    df.withColumn("_rn", row_number().over(w)).filter(col("_rn") === 1).drop("_rn")
+  }
+
+  /** One row for each version of each claim, for the history. For equal copies, the latest file: the same choice as `latest`. */
+  def versions(df: DataFrame): DataFrame = {
+    val w = Window.partitionBy("claim_id", "version", "updated_at").orderBy(col("source_file").desc)
     df.withColumn("_rn", row_number().over(w)).filter(col("_rn") === 1).drop("_rn")
   }
 

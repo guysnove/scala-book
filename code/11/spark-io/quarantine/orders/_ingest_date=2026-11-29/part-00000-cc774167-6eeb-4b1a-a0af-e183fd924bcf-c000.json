@@ -1,0 +1,4 @@
+{"order_id":"O1BAD1","order_date":"2026-11-01","customer_id":"C001","product_id":"P001","unit_price":9.99,"packing":"Standard","_raw_line":"O1BAD1,2026-11-01,C001,P001,abc,9.99,\"Standard\"","_source":"csv:sources/orders","_reason":"unreadable line"}
+{"order_id":"O1BAD2","order_date":"2026-11-01","customer_id":"C002","product_id":"P002","quantity":1,"_raw_line":"O1BAD2,2026-11-01,C002,P002,1","_source":"csv:sources/orders","_reason":"unreadable line"}
+{"order_id":"O1NULL","order_date":"2026-11-01","customer_id":"C003","product_id":"P003","unit_price":4.50,"packing":"Standard","_source":"csv:sources/orders","_reason":"missing quantity"}
+{"order_id":"O2BAD1","customer_id":"C004","product_id":"P004","quantity":2,"unit_price":3.00,"packing":"Standard","_raw_line":"O2BAD1,2026-11-32,C004,P004,2,3.00,\"Standard\"","_source":"csv:sources/orders","_reason":"unreadable line"}

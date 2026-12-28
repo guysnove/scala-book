@@ -9,7 +9,7 @@ lesson: 5
 
 {{output 29-034}}
 
-The sender fixes the file, and we do the obvious thing: run day 4 again. The loads are idempotent, so that’s safe. And the monitor says: every check OK. Is the incident over? No. Look at silver: 281,000 claims whose latest version came from day 4’s file still have a mean of $124,000. The rerun fixed bronze, and silver kept the bad rows.
+The sender fixes the file, and we do the obvious thing: run day 4 again. The loads are idempotent, so that’s safe. And the monitor says that the data is OK. Only the duration has a warning: 52.4 seconds, and that says nothing about the data. Is the incident over? No. Look at silver: 281,000 claims whose latest version came from day 4’s file still have a mean of $124,000. The rerun fixed bronze, and silver kept the bad rows.
 
 ## Why that didn’t repair silver
 
@@ -31,7 +31,7 @@ So the monitor is repaired first. Version 1.4.1 adds a check: for each day, the 
 
 {{output 29-037}}
 
-The new version ran on the data as it was. Every old check says OK. The new one says critical: $124,000 in silver, against $1,251 in the file. Now the monitor sees the problem too.
+The new version ran on the data as it was. Every old check of the data says OK, and the warning about the duration is still there. The new one says critical: $124,000 in silver, against $1,251 in the file. Now the monitor sees the problem too.
 
 ## Restore silver, then load the day again
 
@@ -49,7 +49,7 @@ Every check of the data is OK, including the new one. One warning is left: the r
 
 {{output 29-040}}
 
-During an incident, keep a timeline as you go, with exact times. It’s the backbone of the report you write afterwards, and it’s very hard to rebuild from memory. This one goes from the arrival of the bad file to the end of the incident.
+During an incident, keep a timeline as you go, with exact times. It’s the backbone of the report you write afterwards, and it’s very hard to rebuild from memory. In this timeline, “every check OK” means the checks of the data. The warning about the duration was still there. This one goes from the arrival of the bad file to the end of the incident.
 
 ## Ask why, five times
 

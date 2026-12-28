@@ -37,7 +37,7 @@ First the transformations: `filter`, two `withColumn`, a `join`, `groupBy`, and 
 
 {{output 10-032}}
 
-The report’s schema: region, revenue as a decimal of 14 digits with two after the point, stores as a long, never null, because counts can’t be null, and last sale as a date. `show` prints the table: four regions. `count`, collect and take return Rows to the driver.
+The report’s schema: region, revenue as a decimal of 14 digits with two after the point, stores as a long, never null, because counts can’t be null, and last sale as a date. `show` prints the table: four regions. `count` returns one number, a `Long`. `collect` and `take` return an array of rows to the driver.
 
 ## A typo, found only at run time
 

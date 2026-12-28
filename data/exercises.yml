@@ -1166,6 +1166,10 @@ sql-idempotent:
     setup: UPDATE batch SET status = 'DENIED' WHERE claim_id = 'C3'; INSERT INTO silver VALUES ('C3', 'SENT');
     probe: SELECT claim_id, status FROM silver ORDER BY claim_id
     hint: C3 is known now, so it must be updated, not added.
+  - label: your statement, run twice
+    again: true
+    probe: SELECT claim_id, status FROM silver ORDER BY claim_id
+    hint: The second run finds every claim already there. It must change nothing, and it must not fail.
   extra: CREATE TABLE silver (claim_id TEXT PRIMARY KEY, status TEXT); INSERT INTO silver VALUES ('C1','SENT'),('C2','PAID'); CREATE TABLE batch (claim_id TEXT, status TEXT); INSERT INTO batch VALUES ('C1','PAID'),('C3','SENT');
 spend-per-currency:
   chapter: 23

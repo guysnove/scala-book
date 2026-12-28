@@ -3,7 +3,7 @@ package cloud
 import org.apache.spark.sql.{AnalysisException, DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 
-/** The Chapter 25 claims pipeline, deployed: the same Transform functions (copied unchanged), new edges.
+/** The Chapter 25 claims pipeline, deployed: the same Transform functions (with small additions), new edges.
   *  input:  CSV files in ADLS Gen2 (abfss://landing@.../claims/claims_<day>*.csv), read through a Unity Catalog external location
   *  output: Unity Catalog tables  <catalog>.bronze.claims_raw · .silver.claims · .silver.claims_quarantine · .gold.member_month
   *          and a run log         <catalog>.ops.run_log
@@ -58,7 +58,7 @@ object CloudPipeline {
     val absent = good.join(spark.table(t("silver.claims")).select("claim_id"), Seq("claim_id"), "left_anti").count()
     require(absent == 0, s"$absent valid claims of $day are not in silver after the merge")
     timed("history") {                               // Chapter 30: every valid version of every claim, kept (silver holds the latest)
-      Transform.toSilver(ok).dropDuplicates("claim_id", "version", "updated_at")
+      Transform.toSilver(Transform.versions(ok))
         .withColumn("load_day", lit(day).cast("date")).createOrReplaceTempView("versions")
       spark.sql(s"""MERGE INTO ${t("silver.claims_history")} AS h USING versions AS v
                    |ON h.claim_id = v.claim_id AND h.version = v.version AND h.updated_at = v.updated_at

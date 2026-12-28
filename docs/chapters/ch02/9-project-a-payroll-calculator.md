@@ -35,7 +35,7 @@ For each fact: print a question, then read the answer. For the name, `trim` remo
 
 ## Step 3: calculate
 
-{{code 02/payroll-calculator/src/main/scala/Payroll.scala 29-47}}
+{{code 02/payroll-calculator/src/main/scala/Payroll.scala 29-46}}
 
 This is the heart of the program. `normalHours` is `hours.min(standardHours)`: the smaller of the two. 46 hours give 40; 30 hours give 30. `overtimeHours` is `(hours - standardHours).max(0)`: the larger of that and zero. 46 gives 6; 30 gives -10, so `max` picks 0. Two lines, and no “if”.
 
@@ -45,7 +45,7 @@ Look at the whole calculation: every step is a `val`, with a name that says what
 
 ## Step 4: print the payslip
 
-{{code 02/payroll-calculator/src/main/scala/Payroll.scala 49-66}}
+{{code 02/payroll-calculator/src/main/scala/Payroll.scala 47-66}}
 
 `"-" * 44` makes a line of 44 dashes: a string times a number repeats it. Each line of the payslip uses `f`. Inside it, the label is itself built with `s`, then padded to 32 characters with `%-32s`, and the amount is aligned right in ten characters with `%10s`. That’s how every pound sign and every amount lines up in a column.
 

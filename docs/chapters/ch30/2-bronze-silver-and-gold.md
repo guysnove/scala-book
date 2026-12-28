@@ -28,6 +28,20 @@ The first part is the check from Chapter 26: landed, valid and quarantined are c
 
 Silver’s merge keeps only the latest version of a claim. That’s what reports want, but it forgets. So after the merge, every valid version is also merged into a history table, matched on the claim, its version and its update time, and only inserted, never updated. A rerun inserts nothing new. That’s historical data management at its simplest: never overwrite what was true.
 
+### When two senders disagree
+
+Now two systems send claims. Suppose both send claim C1, version 1, with the same update time. The clearinghouse says $10.00, and the portal says $20.00. Which one is right? The program can’t know.
+
+The first version of this code did not notice it. It looked for conflicts only inside one file. So the claims table kept $20.00, and the history table kept $10.00: two tables of the same platform, with two different answers.
+
+{{code 30/claims-platform/src/main/scala/cloud/Transform.scala 37-58}}
+
+Now the file no longer matters. If the claim, the version and the time are the same, but the content is different, all these rows go to quarantine, and a person asks the senders. A row that already broke another rule doesn’t count: if one copy is broken and the other is good, the good one is loaded. And if the copies are equal, both tables choose the row in the same way: the one from the last file name.
+
+Perhaps your team knows that one sender is always right. Then write that down as a rule, and use it once, before both tables.
+
+One case is still quiet: the second amount arrives on another day. Then both tables keep the first one, so they agree, but nobody is told. To find it, compare the new rows with the history before you load them.
+
 ## The enrollment system
 
 {{output 30-012}}

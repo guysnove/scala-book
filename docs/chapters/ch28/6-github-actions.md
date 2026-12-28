@@ -9,7 +9,23 @@ lesson: 6
 
 {{code 28/github-workflows/claims-platform.yml 1-28}}
 
-The workflow is one file in the repository. The comment at the top says what happens when: pull requests are built, tested and validated; pushes to main also deploy to dev and QA; version tags bring the tested JAR to production; and a manual run can deploy any version anywhere, which is also how you roll back. The triggers look only at the folder of this project, so other chapters don’t start deployments. There are also two safety settings. Permissions: the workflow’s own GitHub token may only read the code. Concurrency: never two deployments at once; a second one waits.
+The workflow is one file in the repository. The comment at the top says what happens when: pull requests are built, tested and validated; pushes to main also deploy to dev and QA; version tags bring the tested JAR to production; and a manual run can deploy any version anywhere, which is also how you roll back. The triggers look only at the folder of this project, so other chapters don’t start deployments.
+
+### Use it in your own repository
+
+In this book’s repository, the file is only an example. It sits in `code/28/github-workflows`, where GitHub doesn’t look, so it never runs. To use it:
+
+1. Make your own copy of the book’s repository (a fork), and keep the folder `code/30/claims-platform` where it is.
+2. Copy the file to `.github/workflows/claims-platform.yml`.
+3. Replace the address in `DATABRICKS_HOST` with the address of your workspace. The one in the file is not real.
+4. In the settings of your repository, create two environments, `nonprod` and `prod`. In each one, save the secrets `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` of that environment’s identity.
+5. For `prod`, add a required reviewer, and allow only tags that start with `v`.
+
+You also need the Azure resources of Chapters 26 to 28. They cost money while they run.
+
+### Two safety settings
+
+ Permissions: the workflow’s own GitHub token may only read the code. Concurrency: never two deployments at once; a second one waits.
 
 ## The build job
 

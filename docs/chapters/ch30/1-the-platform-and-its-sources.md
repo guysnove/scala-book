@@ -58,13 +58,15 @@ We read each source’s folder with Spark’s binary file reader, which gives ev
 
 ### Check a file before you read its rows
 
-{{code 30/claims-platform/src/main/scala/platform/FileTracker.scala 31-54}}
+{{code 30/claims-platform/src/main/scala/platform/FileTracker.scala 31-55}}
 
 This check comes before a single row is loaded. A compressed file is decompressed and read to the very end: a file cut off during transfer fails here, instead of half loading. And the first line must match the contract: for CSV, the exact header; for JSON, the contract’s fields, at the top level of the first record. It really reads the record as JSON. Searching for the words in the text would accept a line where the names only appear inside a comment. A sender who changes the format is stopped at the door.
 
+There must also be at least one row after the header. A file with a perfect header and no rows looks correct, but it would replace a full day with nothing. If a sender really can have a day without claims, agree on a clear way to say so, for example a small extra file that says “0 rows”.
+
 ### Load it, skip it, or refuse it
 
-{{code 30/claims-platform/src/main/scala/platform/FileTracker.scala 56-69}}
+{{code 30/claims-platform/src/main/scala/platform/FileTracker.scala 57-70}}
 
 Then the decision for each file. The rule: the same bytes under another name is a duplicate. But the same file name again is a rerun of that file, and is loaded again, so a retry or a repair always works. And if two copies arrive in the same batch, the second is the duplicate. A small detail, the kind tests find.
 
@@ -80,9 +82,9 @@ The ingest step puts it together: find the files, decide, then read the loaded o
 
 So this step makes two checks before it touches bronze:
 
-- If any file of the day is rejected, nothing is loaded. The good files get the status WAITING in the file log.
+- If any file of the day is rejected, nothing is loaded. A file with no rows is rejected too. The good files get the status WAITING in the file log.
 - If bronze already holds a file of this day, and that file is no longer in the landing folder, the step stops. Replacing the day would lose its rows.
 
 The first version checked for rejected files only after writing. The test with the damaged file, later in this chapter, did not find that, because on that day the damaged file was the only one. A new test, `WholePlatformSpec`, breaks one of two files, and then removes it.
 
-One case remains: if a file is missing on the very first run, the platform can’t know it. Only the sender can tell, with a list of what was sent.
+Two cases remain. If a file is missing on the very first run, the platform can’t know it. And if a file has 290,000 good rows instead of 300,000, every check passes. Only the sender can tell, with a list of the files and the number of rows in each.

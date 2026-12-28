@@ -29,7 +29,7 @@ An earlier version used dynamic partition overwrite, which replaces only the par
 
 {{output 11-054}}
 
-This is the run for 28 November. Orders: 3,004 read, 3,000 good, four bad. Customers: one bad, the broken line. Products and events: all good. The quarantined orders, with their reasons: three unreadable lines, each with its raw text, and O1NULL, with a missing quantity, which had no raw line because it was readable. One detail: in quarantine, the program renames the column `_corrupt_record` to `raw_line`. The first version kept the original name, and when we read the JSON back, the JSON reader treated that name specially and showed it as null. And the lake has 3,000 orders for 28 November.
+This is the run for 28 November. Orders: 3,004 read, 3,000 good, four bad. Customers: one bad, the broken line. Products and events: all good. The quarantined orders, with their reasons: three unreadable lines, each with its raw text, and O1NULL, with a missing quantity, which had no raw line because it was readable. One detail: in quarantine, the program renames the column `_corrupt_record` to `_raw_line`. The first version kept the original name, and when we read the JSON back, the JSON reader treated that name specially and showed it as null. And the lake has 3,000 orders for 28 November.
 
 {{output 11-055}}
 
@@ -45,6 +45,6 @@ On disk: for each source, one folder per ingestion date, with one Parquet file i
 
 ## A bad line, kept with its reason
 
-{{code 11/spark-io/quarantine/orders/_ingest_date=2026-11-29/part-00000-a5991fc0-2efb-4261-9841-f6ac2e0799f5.c000.json 1-4}}
+{{code 11/spark-io/quarantine/orders/_ingest_date=2026-11-29/part-00000-cc774167-6eeb-4b1a-a0af-e183fd924bcf-c000.json 1-4}}
 
 In the quarantine, each bad order is a JSON line: the fields that could be parsed, the reason, the source, the ingestion date, and the raw line exactly as it was in the file. Someone can now fix the source, or explain the problem to the supplier. Bad data is visible, not silently lost.

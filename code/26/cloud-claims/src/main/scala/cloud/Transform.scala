@@ -32,10 +32,10 @@ object Transform {
   }
 
   /** Two different versions of the truth: the same claim, version, time and file, but other content. No rule can choose
-    * between them, so none of them is valid: a person must ask the sender. */
+    * between them, so none of them is valid: a person must ask the sender. Rows that already broke a rule don't count. */
   def flagConflicts(df: DataFrame): DataFrame = {
     val same = Window.partitionBy("claim_id", "version", "updated_at", "source_file")
-    df.withColumn("_contents", size(collect_set(struct("member_id", "service_date", "amount", "status")).over(same)))
+    df.withColumn("_contents", size(collect_set(when(size(col("issues")) === 0, struct("member_id", "service_date", "amount", "status"))).over(same)))
       .withColumn("issues", when(size(col("issues")) === 0 && col("_contents") > 1, array(lit("conflicting copies"))).otherwise(col("issues")))
       .drop("_contents")
   }

@@ -9,7 +9,7 @@ lesson: 2
 
 {{output 28-007}}
 
-Continuous integration starts with tests. These are the suites CI runs on every push and every pull request: the transformations and validation from Chapter 25, the replace helper added in this chapter, and the governance policy from Chapter 27, with its pipeline role. 39 tests. If one fails, nothing is deployed anywhere.
+Continuous integration starts with tests. These are the suites CI runs on every push and every pull request: the transformations and validation from Chapter 25, the replace helper added in this chapter, and the governance policy from Chapter 27, with its pipeline role. 39 tests in this run (one more was added later). If one fails, nothing is deployed anywhere.
 
 ## What the JAR is built against
 

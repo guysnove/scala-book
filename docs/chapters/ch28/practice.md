@@ -12,11 +12,11 @@ One deployment costs about $0.09, because it runs a job. GitHub Actions is free 
 
 ### 1. Build an artifact
 
-Run `sbt test` (39 tests), then `sbt package`; then `jar tf target/claims-platform-1.2.0.jar`. Count the classes, and check there’s no `org/apache/spark`.
+Run `sbt test` (40 tests), then `sbt package`; then `jar tf target/claims-platform-1.2.0.jar`. Count the classes, and check there’s no `org/apache/spark`.
 
 <details markdown="1"><summary>Show the answer</summary>
 
-All 39 tests pass. The JAR has 68 classes, all from the packages `cloud` and `gov`, and 0 entries from `org/apache/spark`. It is only about 150 KB, because the cluster brings its own Spark. See [Build, test and publish](2-build-test-and-publish.md).
+All 40 tests pass. The JAR has 68 classes, all from the packages `cloud` and `gov`, and 0 entries from `org/apache/spark`. It is only about 150 KB, because the cluster brings its own Spark. See [Build, test and publish](2-build-test-and-publish.md).
 
 </details>
 
@@ -91,6 +91,6 @@ List every change to the platform’s code and workflow since the last release t
 
 <details markdown="1"><summary>Show the answer</summary>
 
-`git log --oneline v1.2.0..HEAD -- part-05-production/chapter-28/code .github/workflows` lists two commits: 17bbd33 (1.3.0, Scala ops tools) and 746a80a (its revert).
+`git log --oneline v1.2.0..HEAD -- part-05-production/chapter-28/code .github/workflows` lists two commits in the course’s own repository, where the folders have other names than in this book: 17bbd33 (1.3.0, Scala ops tools) and 746a80a (its revert).
 
 </details>

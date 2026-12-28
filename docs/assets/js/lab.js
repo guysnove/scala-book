@@ -131,7 +131,7 @@ ${go}
       const db = await newDb(which, extra), last = q => { const r = db.exec(q); return r.length ? r[r.length - 1] : { columns: [], values: [] }; }, x = { rows: [], cols: 0 };
       try {
         if (t.setup) db.run(t.setup);
-        try { const r = last(sql.replace(/^\s*\..*$/gm, "")); x.rows = r.values; x.cols = r.columns.length; } catch (e) { x.err = e.message; }
+        try { const r = last(sql.replace(/^\s*\..*$/gm, "")); if (t.again) db.run(sql.replace(/^\s*\..*$/gm, "")); x.rows = r.values; x.cols = r.columns.length; } catch (e) { x.err = e.message; }
         try { db.run("ROLLBACK"); x.open = true; } catch (e) { /* no open transaction: good */ }
         if (x.err) return x;
         try {

@@ -90,7 +90,7 @@ Step 1: reclassify the table as confidential, in the policy. The tests run, and 
 
 {{output 27-045}}
 
-Step 2: the analyst gets the aggregate table only, not the whole share schema. All eight tests pass.
+Step 2: the analyst gets the aggregate table only, not the whole share schema. All eight tests pass. (A ninth test, for the exception of `member_id`, was added later.)
 
 ## 3. Apply it, and look for drift
 

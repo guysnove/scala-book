@@ -13,9 +13,9 @@ The latest function: one row per claim. A window per `claim_id`, ordered by vers
 
 {{spark 25/TestAFunction | Four small tests for one function. Remove `col("updated").desc` from the function and run them again. Does a test notice?}}
 
-What if even these three columns are equal, and the amounts are different? Then there is no latest row, and any choice would be a guess. `flagConflicts` finds these rows before `latest` runs, and gives them the issue “conflicting copies”, so they go to quarantine and a person asks the sender. An exact copy is not a conflict: equal rows hold only one version of the truth. The test for this is in a file of its own:
+What if even these three columns are equal, and the amounts are different? Then there is no latest row, and any choice would be a guess. `flagConflicts` finds these rows before `latest` runs, and gives them the issue “conflicting copies”, so they go to quarantine and a person asks the sender. An exact copy is not a conflict: equal rows hold only one version of the truth. And a row that already broke a rule doesn’t count: the good copy next to it stays valid. The test for this is in a file of its own:
 
-{{code 25/claims-pipeline/src/test/scala/pipe/ConflictSpec.scala 1-11}}
+{{code 25/claims-pipeline/src/test/scala/pipe/ConflictSpec.scala 1-13}}
 
 ## A test with the name of a bug
 

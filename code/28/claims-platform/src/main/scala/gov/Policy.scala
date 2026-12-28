@@ -92,9 +92,14 @@ object ClaimsPolicy {
 
 /** The rules every policy change must keep. Returned as messages; an empty list means compliant. */
 object Rules {
+  /** The one exception to "a direct identifier needs a mask": member_id, for joins. Only in these tables, only for these roles.
+    * A new table or role is not in the list, so the rule stops it until somebody has decided. */
+  val memberIdTables = Set("bronze.claims_raw", "silver.claims", "silver.claims_quarantine", "silver.members", "gold.member_month")
+  val memberIdRoles = Set("claims-engineer", "claims-pipeline")
+
   def check(p: Policy): Seq[String] = {
     val directUnmasked = for {
-      t <- p.tables; c <- t.cols if c.pii.contains("direct") && c.mask.isEmpty && c.name != "member_id"
+      t <- p.tables; c <- t.cols if c.pii.contains("direct") && c.mask.isEmpty && !(c.name == "member_id" && memberIdTables(t.name))
     } yield s"${t.name}.${c.name}: direct identifier without a mask"
     val untagged = for { t <- p.tables; c <- t.cols if (c.pii.nonEmpty || c.phi) && t.level.rank < Level.Confidential.rank }
       yield s"${t.name}.${c.name}: sensitive column in a ${t.level.tag} table"
@@ -103,6 +108,10 @@ object Rules {
     } yield s"$env: claims-analyst can read ${t.level.tag} table ${t.name}"
     val auditorData = for { env <- p.access.keys.toSeq.sorted; t <- p.readable(env, "claims-auditor") if t.level.rank > Level.Internal.rank }
       yield s"$env: claims-auditor can read ${t.level.tag} data in ${t.name}"
+    val memberIdReaders = for {
+      env <- p.access.keys.toSeq.sorted; role <- p.access(env).map(_.role).distinct if !(memberIdRoles ++ Set("claims-analyst", "claims-auditor"))(role)   // these two: rules above
+      t <- p.readable(env, role) if t.cols.exists(_.name == "member_id")
+    } yield s"$env: $role can read member_id in ${t.name}"
     val prodWrites = p.access.getOrElse("prod", Nil).filter(a => a.modify.nonEmpty && a.role != "claims-pipeline").map(a => s"prod: ${a.role} can modify data (only the pipeline may)")
     val pipelineShare = for { env <- p.access.keys.toSeq.sorted; a <- p.access(env) if a.role == "claims-pipeline" && (a.read ++ a.modify).exists(_.startsWith("share")) }
       yield s"$env: the pipeline identity can reach the share schema (only the governance job writes it)"
@@ -110,6 +119,6 @@ object Rules {
     // Unity Catalog refuses column masks on a table with CHECK constraints (COLUMN_MASKS_FEATURE_NOT_SUPPORTED.CHECK_CONSTRAINT,
     // found when this policy was first applied): such a table's rules must be checked by the job that writes it.
     val masksAndChecks = p.tables.filter(t => t.checks.nonEmpty && t.cols.exists(_.mask.nonEmpty)).map(t => s"${t.name}: column masks and CHECK constraints can't be combined")
-    directUnmasked ++ untagged ++ analystLeaks ++ auditorData ++ prodWrites ++ noOwner ++ masksAndChecks ++ pipelineShare
+    directUnmasked ++ untagged ++ analystLeaks ++ auditorData ++ memberIdReaders ++ prodWrites ++ noOwner ++ masksAndChecks ++ pipelineShare
   }
 }

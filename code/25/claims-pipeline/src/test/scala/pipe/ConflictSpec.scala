@@ -7,5 +7,7 @@ class ConflictSpec extends SparkTestSuite {
     val out = Transform.flagConflicts(Transform.validate(Transform.parse(rawRows(a, b, other, other)), "2026-11-02"))
     assert(out.filter("size(issues) > 0").select("claim_id", "issues").collect().map(r => (r.getString(0), r.getSeq[String](1).mkString)).toSeq == Seq.fill(2)(("C1", "conflicting copies")))
     assert(out.filter("size(issues) = 0").count() == 2)      // an exact copy is not a conflict
+    val broken = Transform.flagConflicts(Transform.validate(Transform.parse(rawRows(a, a.updated(4, "-10.00"))), "2026-11-02"))
+    assert(broken.filter("size(issues) = 0").select("amount").collect().map(_.getDecimal(0).toString).toSeq == Seq("10.00"))   // the good copy stays
   }
 }
