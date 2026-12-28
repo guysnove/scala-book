@@ -45,7 +45,7 @@ And the branch: a condition task comparing the validation result with FAIL, and 
 | pools, `max_active_runs` | protect a shared cluster or database |
 | warn about failures, watch the rest | people hear only what needs a person |
 
-Patterns that hold up in production. One task, one idempotent job, parameterised by date, so retries, clears and backfills are always safe. Thin DAGs: keep logic in the jobs, so the DAG reads like a diagram. Sensors always with timeouts, and in reschedule mode, so waiting doesn’t hold a worker slot. Gates and branches before anything is published. Retries for transient errors, with a delay; an error that will never fix itself should fail fast. Pools and run limits to protect shared resources. And alerts on failure, plus monitoring of lateness, so people hear about exactly what needs them.
+Patterns that hold up in production. One task, one idempotent job, parameterized by date, so retries, clears and backfills are always safe. Thin DAGs: keep logic in the jobs, so the DAG reads like a diagram. Sensors always with timeouts, and in reschedule mode, so waiting doesn’t hold a worker slot. Gates and branches before anything is published. Retries for transient errors, with a delay; an error that will never fix itself should fail fast. Pools and run limits to protect shared resources. And alerts on failure, plus monitoring of lateness, so people hear about exactly what needs them.
 
 ### Schedule in UTC
 

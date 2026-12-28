@@ -35,7 +35,7 @@ And with force, every step really runs again. Bronze replaced its partition: sti
 
 ### Backfill: run the past
 
-A backfill runs the pipeline for a range of past dates. You need one when a new table needs history, when a bug fix has to be applied to old data, or when a source sends a block of historical files. It’s only possible if steps are parameterised by date and idempotent: a backfill is just many ordinary runs. Ours takes a range. The next run backfills 2 to 5 November, with a failure in silver on 3 November, as if the database had been away for a moment.
+A backfill runs the pipeline for a range of past dates. You need one when a new table needs history, when a bug fix has to be applied to old data, or when a source sends a block of historical files. It’s only possible if steps are parameterized by date and idempotent: a backfill is just many ordinary runs. Ours takes a range. The next run backfills 2 to 5 November, with a failure in silver on 3 November, as if the database had been away for a moment.
 
 {{output 17-028}}
 

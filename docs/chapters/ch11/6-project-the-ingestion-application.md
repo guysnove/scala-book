@@ -23,7 +23,7 @@ A null result counts as a failure too: coalesce with false. Good rows are those 
 
 An earlier version used dynamic partition overwrite, which replaces only the partitions that are present in the new data. That has a trap: if somebody corrects all the bad rows and runs the day again, there are no new bad rows, so there is no partition to replace, and yesterday’s bad rows stay in quarantine. Writing directly to the folder of the date replaces it even when there is nothing to write.
 
- `coalesce(1)`, because these are small daily batches: one file per day, not hundreds.
+We use `coalesce(1)`, because these are small daily batches: one file per day, not hundreds.
 
 ## First run
 
