@@ -37,7 +37,7 @@ The typed Dataset version: a filter lambda on Sale objects, `joinWith`, a map to
 
 {{output 10-054}}
 
-All five give the same answer: East, 103.48 million. Now the times. And a surprise: the RDD version is the fastest. Why? On CSV, most of the time is parsing text. Our RDD code does the least parsing possible: it splits each line on commas and converts two fields. The CSV reader behind the DataFrame does much more: it handles quotes, escapes and nulls, and parses every value into its declared type, even the dates. That’s correct and robust, and it costs time.
+All five give the same answer: East, 103.48 million. Now the times. And a surprise: the RDD version is the fastest. Why? All versions must read all the bytes of the file. The difference is what happens to the text after that. Our RDD code does as little as possible: it splits each line on commas and converts two fields. The CSV reader behind the DataFrame does much more: it handles quotes, escapes and nulls, and parses every value into its declared type, even the dates. That’s correct and robust, and it costs time.
 
 The DataFrame, SQL and column based Dataset versions take between about three and four seconds; they become essentially the same plan, and the differences between them are within the run to run variation on this busy two core machine. And the typed Dataset with lambdas is by far the slowest, around three times slower than the DataFrame. Every row is converted into a Sale object for the filter lambda, and into tuples for the map, and back again. The shuffles are tiny everywhere, under 2 kilobytes, because every version combines before the shuffle.
 

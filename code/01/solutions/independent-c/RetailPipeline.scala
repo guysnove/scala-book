@@ -32,11 +32,12 @@ object RetailPipeline {
         .withColumn("quantity_raw", col("quantity"))
         .withColumn("sold_at", try_to_timestamp(col("sold_at"), lit("yyyy-MM-dd'T'HH:mm:ss")))   // impossible times become null
         .withColumn("quantity", col("quantity").try_cast("int"))
-        .withColumn("unit_price", col("unit_price").cast("decimal(10,2)"))
+        .withColumn("unit_price", col("unit_price").try_cast("decimal(10,2)"))
         .withColumn("problem",
           when(col("sold_at").isNull, "impossible date or time")
             .when(col("store_id").isNull, "missing store")
-            .when(col("quantity") <= 0, "quantity must be positive"))
+            .when(col("quantity").isNull || col("quantity") <= 0, "quantity must be positive")   // null: not a number at all
+            .when(col("unit_price").isNull || col("unit_price") < 0, "missing or bad price"))
       val bad = typed.filter(col("problem").isNotNull)
       val good = typed.filter(col("problem").isNull).drop("problem", "sold_at_raw", "quantity_raw")   // silver doesn't need them
         .dropDuplicates("transaction_id")                          // a sale sent twice counts once

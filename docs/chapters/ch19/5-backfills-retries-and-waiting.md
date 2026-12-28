@@ -67,7 +67,7 @@ Two alerts, one per failure: the sensor timeout, and transform’s timeout, with
 airflow tasks clear claims_daily   # with the date, only the failed tasks
 ```
 
-The run of 8 November failed because its file never came. Suppose the producer now delivers it. We don’t create a new run: we fix the cause, and clear the failed tasks. Clearing resets those task instances, and the scheduler runs them again within the same run, keeping its logical date and history. Successful tasks aren’t repeated unless you clear them too, and because every job is idempotent, clearing more than necessary is safe, just slower.
+The run of 8 November failed because its file never came. Suppose the producer now delivers it. We don’t create a new run: we fix the cause, and clear the failed tasks. Always give the command a start date and an end date, here both 8 November. Without dates, it clears the failed tasks of every run. Clearing resets those task instances, and the scheduler runs them again within the same run, keeping its logical date and history. Successful tasks aren’t repeated unless you clear them too, and because every job is idempotent, clearing more than necessary is safe, just slower.
 
 {{output 19-037}}
 

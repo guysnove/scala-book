@@ -21,7 +21,7 @@ Testable architecture means the design makes tests cheap. Our specification is p
 
 {{output 20-043}}
 
-The test suite: five tests, all passing. The real specification is valid. The broken one reports every expected problem. Secrets come from the environment and are masked. Environments change database names, not the specification. And mapping, rules and dedupe on three hand made rows. That last test earned its place during development. Its first run failed: dedupe kept the oldest row instead of the newest.
+The first test suite: five tests, all passing. (A second one, `RecoverySpec`, came later. It checks that a stopped append is not doubled, that a lookup table with a repeated key stops the run, and that append is refused for a source that can’t remember its progress.) The real specification is valid. The broken one reports every expected problem. Secrets come from the environment and are masked. Environments change database names, not the specification. And mapping, rules and dedupe on three hand made rows. That last test earned its place during development. Its first run failed: dedupe kept the oldest row instead of the newest.
 
 Spark’s `expr` function had read `at DESC` as a column `at` with the new name DESC, not as a sort order; so the framework now parses the direction itself. The sample data had hidden the bug, because its duplicates were identical. That’s exactly why frameworks need tests on small, deliberate inputs.
 

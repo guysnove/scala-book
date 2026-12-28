@@ -27,4 +27,4 @@ The bundle created the two new jobs, the daily job and the reprocessing job, and
 
 {{output 30-046}}
 
-Now every environment runs the same tested version: dev, QA and production, all 2.0.1, the same JAR file. Production’s first daily run will be scheduled once its real feeds are agreed; the platform is ready for it.
+Now every environment runs the same tested version: dev, QA and production, all 2.0.1. The version and the file name are the same everywhere. That is not yet proof of the same file, because this release still built its JAR again. The improved workflow in Chapter 28 takes the tested file itself, and compares its fingerprint. Production’s first daily run will be scheduled once its real feeds are agreed; the platform is ready for it.

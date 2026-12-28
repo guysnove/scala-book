@@ -26,7 +26,7 @@ object Pipeline {
         when(col("txn_id").isNull || col("event_time").isNull, lit("malformed"))     // from_json gives nulls for bad JSON
         .when(col("account_id").isNull, lit("missing account"))
         .when(col("amount").isNull || col("amount") <= 0, lit("invalid amount"))
-        .when(!col("currency").isin(currencies: _*), lit("unknown currency")))
+        .when(col("currency").isNull || !col("currency").isin(currencies: _*), lit("unknown currency")))
   }
 
   def start(spark: SparkSession, trigger: Trigger): Seq[StreamingQuery] = {
@@ -36,9 +36,9 @@ object Pipeline {
       .withColumn("event_date", to_date(col("event_time")))
     val bad = v.filter(col("reason").isNotNull).select("reason", "raw", "topic", "partition", "offset", "kafka_time")
     val byCategory = valid.withWatermark("event_time", "10 minutes")
-      .groupBy(window(col("event_time"), "5 minutes").as("w"), col("category"))
+      .groupBy(window(col("event_time"), "5 minutes").as("w"), col("category"), col("currency"))   // never add euros to dollars
       .agg(count("*").as("transactions"), sum("amount").as("spend"))
-      .select(col("w.start").as("window_start"), col("w.end").as("window_end"), col("category"), col("transactions"), col("spend"))
+      .select(col("w.start").as("window_start"), col("w.end").as("window_end"), col("category"), col("currency"), col("transactions"), col("spend"))
     Seq(
       valid.writeStream.queryName("valid").format("parquet").partitionBy("event_date")
         .option("path", "data/valid").option("checkpointLocation", "checkpoints/valid").trigger(trigger).start(),

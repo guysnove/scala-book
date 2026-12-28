@@ -44,7 +44,7 @@ The first function in our DAG file is `alert`. Airflow calls it when any task fa
 
 ### The schedule and the limits
 
-{{code 19/airflow/dags/claims_daily.py 41-65}}
+{{code 19/airflow/dags/claims_daily.py 41-69}}
 
 The DAG itself. Schedule: a cron expression, `0 6 * * *`: every day at 6:00 UTC. Start date 2 November. `catchup` false: when the DAG is switched on, don’t create runs for every missed day since the start date; we’ll backfill deliberately instead. `max_active_runs` is 1: one day at a time. Default arguments apply to every task unless overridden: one retry, after 15 seconds; a five minute execution timeout; the alert on failure; and a pool called `spark_jobs`, with one slot, so only one Spark job runs at a time, across all runs, backfills included.
 
@@ -52,7 +52,7 @@ Our jobs share an embedded metastore that allows one process at a time; in produ
 
 ### The tasks and the arrows
 
-{{code 19/airflow/dags/claims_daily.py 66-72}}
+{{code 19/airflow/dags/claims_daily.py 70-76}}
 
 The tasks. `wait_for_file` is a `FileSensor`: it checks every ten seconds whether the day’s file exists, and gives up after 90 seconds. Reschedule mode frees its worker slot between checks. `decide` is a branch: a Python function that receives validate’s output line, which Airflow passed through XCom, and returns the id of the task to run next: quarantine on FAIL, otherwise transform.
 

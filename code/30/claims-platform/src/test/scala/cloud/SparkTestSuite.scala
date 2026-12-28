@@ -11,7 +11,7 @@ import org.scalatest.Tag
 object Slow extends Tag("pipe.Slow")
 
 /** The shared fixture: one local SparkSession for the whole test run (starting Spark takes seconds; tests should take
-  * milliseconds), small shuffles, UI off. (No Delta here: these are unit tests of the logic only.) Plus helpers to build DataFrames and compare them. */
+  * milliseconds), small shuffles, UI off, and Delta Lake for the tests that write real tables. Plus helpers to build DataFrames and compare them. */
 trait SparkTestSuite extends AnyFunSuite with BeforeAndAfterAll {
   lazy val spark: SparkSession = SparkTestSuite.spark
   import SparkTestSuite._
@@ -38,6 +38,10 @@ object SparkTestSuite {
     val s = SparkSession.builder().appName("tests").master("local[2]")
       .config("spark.sql.shuffle.partitions", "2")                     // tiny data: 200 partitions would only add overhead
       .config("spark.sql.session.timeZone", "UTC")
+      .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+      .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+      .config("spark.sql.sources.default", "delta")                    // as on Databricks: a table without a named format is a Delta table
+      .config("spark.sql.warehouse.dir", java.nio.file.Files.createTempDirectory("warehouse").toString)
       .config("spark.ui.enabled", "false").getOrCreate()
     s.sparkContext.setLogLevel("ERROR"); s
   }

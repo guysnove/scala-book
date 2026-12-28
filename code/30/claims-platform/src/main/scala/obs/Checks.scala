@@ -52,7 +52,7 @@ object Checks {
     median(history) match {
       case None => Check(name, sev, fmt(today), "no history yet", ok = true, "first day: baseline only")
       case Some(m) =>
-        val change = if (m == 0) 0.0 else (today - m) / m
+        val change = if (m != 0) (today - m) / m else if (today == 0) 0.0 else Double.PositiveInfinity   // from nothing to something is a change
         Check(name, sev, fmt(today), s"${fmt(m)} ± ${pct(tol)}", math.abs(change) <= tol, f"${change * 100}%+.1f%% vs the median of ${history.size} earlier days")
     }
 

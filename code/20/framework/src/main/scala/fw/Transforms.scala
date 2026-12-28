@@ -24,6 +24,8 @@ object Transforms {
     // look up columns from another table: a left join, so no row is lost; a flag says whether a match was found
     "lookup" -> ((spark, ctx, df, a) => {
       val t = spark.table(ctx.env.table(a("table"))).select((a("on") +: a("select").split(",").map(_.trim).toSeq).distinct.map(col): _*).withColumn(a("flag"), lit(true))
+      val twice = t.filter(col(a("on")).isNotNull).groupBy(a("on")).count().filter("count > 1").count()     // two matches would double the row
+      if (twice > 0) throw new IllegalArgumentException(s"lookup ${a("table")}: $twice values of ${a("on")} appear more than once")
       df.join(broadcast(t), Seq(a("on")), "left").withColumn(a("flag"), coalesce(col(a("flag")), lit(false)))
     }))
   val names: Seq[String] = builtIn.keys.toSeq.sorted

@@ -9,7 +9,7 @@ import org.apache.spark.sql.functions._
 abstract class GoldStep extends Step {
   def build(spark: SparkSession, silver: DataFrame, ctx: StepContext): DataFrame
   def run(spark: SparkSession, ctx: StepContext): StepResult = {
-    val dates = Pipeline.affectedDates(spark, ctx.batchDate, "silver_dispensing")
+    val dates = Pipeline.affectedDates(spark, ctx.batchDate, "silver_dispensing", ctx.conf.name)
     if (dates.isEmpty) return StepResult(0, 0, Nil, "nothing changed upstream: no dates to recompute")
     val silver = spark.table("silver.dispensing").filter(col("event_date").cast("string").isin(dates: _*) && col("status") === "OK")
     val out = build(spark, silver, ctx).withColumn("event_date", col("event_date").cast("string"))

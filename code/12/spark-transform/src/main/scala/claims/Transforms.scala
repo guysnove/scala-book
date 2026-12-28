@@ -36,8 +36,18 @@ object Transforms {
       .when(col("service_date").isNull, "bad service date")
       .when(col("amount").isNull || col("amount") < 0, "bad amount"))
 
-  /** Remove copies of the same version of a claim, from any source (keep one). */
-  def dropDuplicateVersions(df: DataFrame): DataFrame = df.dropDuplicates("claim_id", "version")
+  /** Remove rows that are equal in every column (only the source may differ). Never by key alone: two rows with
+    * the same key can hold different amounts, and we don't know yet which one is right. */
+  def dropExactCopies(df: DataFrame): DataFrame = df.dropDuplicates(df.columns.filter(_ != "source").toSeq)
+
+  /** Valid rows with the same claim, version AND time, but different content: nobody can choose, so set them all aside. */
+  def flagConflicts(df: DataFrame): DataFrame = {
+    val sameMoment = Window.partitionBy("claim_id", "version", "updated_at")
+    val validRows = count(when(col("invalid_reason").isNull, 1)).over(sameMoment)
+    df.withColumn("_n", validRows)
+      .withColumn("invalid_reason", when(col("invalid_reason").isNull && col("_n") > 1, "conflicting copies").otherwise(col("invalid_reason")))
+      .drop("_n")
+  }
 
   /** For each claim: the latest VALID version (highest version, then latest update). */
   def latestValid(df: DataFrame): DataFrame = {

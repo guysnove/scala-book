@@ -1,6 +1,7 @@
 package claims
 
 import org.apache.spark.sql.SparkSession
+import org.apache.spark.sql.functions._
 import org.scalatest.funsuite.AnyFunSuite
 import java.sql.Timestamp
 
@@ -30,5 +31,24 @@ class TransformsSpec extends AnyFunSuite {
       .toDF("claim_id", "version", "updated_at", "invalid_reason")
     val kept = latestValid(df).orderBy("claim_id").select("claim_id", "version").as[(String, Int)].collect().toSeq
     assert(kept == Seq(("C1", 2), ("C2", 1)))
+  }
+
+  // the same claim and version, sent twice: first a wrong amount, an hour later the correct one
+  private def current(rows: Seq[(String, Int, String, Int)]) = {
+    import spark.implicits._
+    val df = rows.toDF("claim_id", "version", "t", "amount").coalesce(1)
+      .select($"claim_id", $"version", $"t".cast("timestamp").as("updated_at"), $"amount", lit("M1").as("member_id"), current_date().as("service_date"), lit("A").as("source"))
+    latestValid(flagConflicts(withValidation(dropExactCopies(df)))).select("amount").as[Int].collect().toSeq
+  }
+
+  test("a valid correction wins, whatever the order of the rows") {
+    val rows = Seq(("C1", 2, "2026-01-01 09:00:00", -1), ("C1", 2, "2026-01-01 10:00:00", 105))
+    assert(current(rows) == Seq(105))
+    assert(current(rows.reverse) == Seq(105))
+  }
+
+  test("different amounts at the same moment are a conflict: no row is chosen") {
+    val rows = Seq(("C1", 2, "2026-01-01 09:00:00", 100), ("C1", 2, "2026-01-01 09:00:00", 105))
+    assert(current(rows).isEmpty)
   }
 }

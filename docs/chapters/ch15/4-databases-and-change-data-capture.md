@@ -24,7 +24,7 @@ Database extraction, over JDBC, as in Chapter 11. A URL picks the database; for 
 
 Incremental extraction with a high watermark. The first run reads everything. It remembers the largest `updated_at` that it saw: 28 October. That’s the watermark. The next run asks only for rows updated after the watermark: the two rows that changed. Then the watermark moves forward to the largest new value, but only after the load succeeded. The weakness: a deleted row is simply gone, so no query on `updated_at` can ever return it. The project measures that.
 
-{{code 15/ingestion/src/main/scala/ingest/Framework.scala 164-172}}
+{{code 15/ingestion/src/main/scala/ingest/Framework.scala 181-189}}
 
 The framework’s `JdbcTable` source. With no watermark, no WHERE clause: a full extract. With one, `updated_at` greater than the watermark. The read: URL, user and password from the environment, and the query. The new watermark is the largest `updated_at` in this extract, or the old one if nothing changed. And it counts the rows in the source table now, for reconciliation.
 

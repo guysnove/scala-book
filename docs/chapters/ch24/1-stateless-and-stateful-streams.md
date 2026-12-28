@@ -48,6 +48,6 @@ The generator plants what a real system has to survive. Half a percent poison me
 
 ### Forget the old ids
 
-{{code 24/monitoring/src/main/scala/mon/Monitor.scala 27-57}}
+{{code 24/monitoring/src/main/scala/mon/Monitor.scala 28-58}}
 
 Deduplication. Every query that needs valid transactions uses this definition: a ten minute watermark, then `dropDuplicatesWithinWatermark`, on the transaction id. The first copy passes; any copy that arrives while its id is still remembered is dropped. Once the watermark passes the event time plus ten minutes, the id is forgotten, so the state stays bounded. A plain `dropDuplicates` would keep every id forever; one of the exercises measures that. Below it is a retry helper, which the lesson on crashes needs.

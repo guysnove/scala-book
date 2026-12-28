@@ -3,11 +3,22 @@ package fw
 import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 
-/** Reusable writers. Every mode is idempotent for a re-run of the same input: append is guarded by the file manifest
-  * and watermarks (the input isn't read twice), overwrite replaces, merge compares a hash of the row. */
+/** Reusable writers. Every mode is idempotent for a re-run of the same input: before an append, the rows of an unfinished
+  * attempt are removed; overwrite replaces; merge compares a hash of the row. */
 case class WriteResult(written: Long, inserted: Long, updated: Long)
 
 object Writers {
+  /** A run can stop after its append and before its progress is recorded. Then the next run reads the same input again, so
+    * first remove what is already there: the rows of these files, or of runs that never recorded a watermark. */
+  def removeLeftovers(spark: SparkSession, ctx: RunContext, d: Dataset, files: Seq[String], table: String): Unit =
+    if (d.target.mode == "append" && spark.catalog.tableExists(table)) {
+      def list(xs: Iterable[String]) = xs.map(x => s"'$x'").mkString("(", ", ", ")")
+      val leftovers = if (files.nonEmpty) s"_source_file IN ${list(files.map(f => new java.io.File(f).getName))}"
+                      else s"_run_id NOT IN ${list(Audit.committedRuns(spark, ctx, d.name) + "")}"
+      val n = spark.sql(s"DELETE FROM $table WHERE $leftovers").first().getLong(0)
+      if (n > 0) Log.event(ctx, d.name, "recovered", "rows_removed" -> n, "table" -> table)
+    }
+
   def write(spark: SparkSession, df: DataFrame, table: String, t: Target): WriteResult = {
     val exists = spark.catalog.tableExists(table)
     def create(x: DataFrame) = { val w = x.write.format("delta"); t.partitionBy.fold(w)(p => w.partitionBy(p)).saveAsTable(table) }

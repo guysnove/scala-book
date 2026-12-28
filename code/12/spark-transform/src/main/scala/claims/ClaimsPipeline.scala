@@ -14,7 +14,7 @@ object ClaimsPipeline {
     val providers = spark.read.option("header", "true").csv("data/providers")
 
     val combined = a.unionByName(b).select(Columns.map(col): _*).cache()  // same columns, matched by name
-    val deduped  = combined.transform(dropDuplicateVersions).transform(withValidation).cache()
+    val deduped  = combined.transform(dropExactCopies).transform(withValidation).transform(flagConflicts).cache()
     val current  = deduped.transform(latestValid)
       .join(members, Seq("member_id"), "left")                           // keep claims even if the member is unknown
       .join(broadcast(providers), Seq("provider_id"), "left")
@@ -22,7 +22,7 @@ object ClaimsPipeline {
       .cache()
 
     println(f"rows read:            A ${a.count()}%,9d   B ${b.count()}%,9d   combined ${combined.count()}%,d")
-    println(f"after dropDuplicates: ${deduped.count()}%,9d  (removed ${combined.count() - deduped.count()}%,d exact or cross-system copies)")
+    println(f"after exact copies:   ${deduped.count()}%,9d  (removed ${combined.count() - deduped.count()}%,d copies with the same content)")
     println("invalid versions by reason:")
     deduped.groupBy("invalid_reason").count().orderBy("invalid_reason").show()
     println(f"distinct claims: ${deduped.select("claim_id").distinct().count()}%,d; with a current valid record: ${current.count()}%,d")

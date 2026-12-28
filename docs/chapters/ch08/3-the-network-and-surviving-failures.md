@@ -9,7 +9,7 @@ lesson: 3
 
 {{sim shuffle}}
 
-Some operations can’t stay local. To total by category, every RENT row, from every partition, must end up in the same place. So each partition sends its rows to the right destination. This is called a shuffle. A shuffle means writing to disk, sending over the network, and converting objects to bytes and back. It’s usually the most expensive part of a Spark job, and much of performance tuning, later in the book, is about avoiding or shrinking shuffles.
+Some operations can’t stay local. To total by category, everything that belongs to RENT, from every partition, must come together in one place. So each partition sends its part to the right destination. For a sum, that part is small: each partition first adds up its own RENT rows, and sends only the result. For other questions, such as a median or a sorted list, all the rows themselves must travel. This is called a shuffle. A shuffle means writing to disk, sending over the network, and converting objects to bytes and back. It’s usually the most expensive part of a Spark job, and much of performance tuning, later in the book, is about avoiding or shrinking shuffles.
 
 ## How slow is the network, really?
 

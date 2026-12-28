@@ -15,13 +15,17 @@ object Parse {
   def date(text: String): Option[LocalDate] = Try(LocalDate.parse(text)).toOption
 
   def amount(text: String): Option[BigDecimal] =
-    Try(BigDecimal(text)).toOption.filter(_ > 0)                        // must be a number AND positive
+    Try(BigDecimal(text)).toOption.filter(a => a > 0 && a.scale <= 2)   // a positive number, with at most two decimals
+
+  def opening(text: String): Option[BigDecimal] =
+    Try(BigDecimal(text)).toOption.filter(_.scale <= 2)                 // an opening balance may be zero or negative
 
   /** One CSV line -> Some(transaction), or None if anything is wrong. */
   def transaction(line: String): Option[Transaction] = {
     val f = line.split(",", -1).toList
     if (f.size != 7) None
     else for {                                                          // each step must succeed
+      _ <- if (f(0).trim.isEmpty || f(2).trim.isEmpty) None else Some(()) // the id and the account must be there
       d <- date(f(1))
       k <- kind(f(3))
       a <- amount(f(6))
@@ -29,7 +33,7 @@ object Parse {
   }
 
   def account(line: String): Option[AccountInfo] = line.split(",").toList match {
-    case List(n, owner, opening) => amount(opening).map(o => AccountInfo(n, owner, o))
+    case List(n, owner, opening) => this.opening(opening).map(o => AccountInfo(n, owner, o))
     case _                       => None
   }
 }

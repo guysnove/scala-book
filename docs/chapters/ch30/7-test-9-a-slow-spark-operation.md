@@ -23,7 +23,7 @@ With the UDF, Spark’s plan shows just `UDF(amount)`: a black box. The optimize
 
 The data are 1.5 million rows, five days of claims, on one computer with 4 cores. Each pair runs the same work twice, changing one thing, and reports the second, warm run. The UDF: 2.1 seconds; built-in: 1.3. About 40% faster, just by using Spark’s own functions. The join: sort merge, two and a half seconds, with its slowest task over half a second; broadcast, 1.9, slowest task 70 milliseconds. Shuffle partitions: Spark’s default of 200 took 9.7 seconds; eight partitions, 2.1.
 
-For a small job on one machine, 200 tiny tasks cost more than the work itself. That’s why our job clusters set eight. Skew: one member with 40% of the claims. With adaptive execution’s skew handling switched on, nothing improved, and the plan says why: no partition was big enough to split. So at this size, skew doesn’t hurt. And caching: three questions about the same data took 5.7 seconds recomputing from the CSV, and under one second from the cache.
+For a small job on one machine, 200 tiny tasks cost more than the work itself. That’s why our job clusters set eight. Skew: one member with 40% of the claims. With adaptive execution’s skew handling switched on, nothing improved, and the plan says why: no partition was big enough to split. So this experiment shows only that the repair did not start. To measure what skew costs, you would compare with the same amount of data, spread evenly. And caching: three questions about the same data took 5.7 seconds recomputing from the CSV, and under one second from the cache. The time to fill the cache is not in that second. Someone who asks only one question pays for the cache and gains nothing.
 
 ## What we changed, and why
 
@@ -33,6 +33,6 @@ For a small job on one machine, 200 tiny tasks cost more than the work itself. T
 | 200 shuffle partitions on 1 node | 8 partitions | the job cluster’s Spark conf |
 | small dimension joined by shuffle | broadcast the plan table | Gold.paidByPlanMonth |
 | the same input read 3 times | cache once, unpersist after | the pipeline’s validate step |
-| skew: no effect at this size | nothing; measure again at 10× | the capacity plan |
+| skew: the repair did not start at this size | nothing; measure again at 10× | the capacity plan |
 
-Built-in expressions only, which the pipeline has used since Chapter 25. Eight shuffle partitions on the one node job cluster. Broadcast the plan table. Cache the validated data the pipeline reads several times, and release it after. And for skew, nothing: we don’t add complexity to fix a problem we measured and didn’t find. When the data grows, measure again.
+Built-in expressions only, which the pipeline has used since Chapter 25. Eight shuffle partitions on the one node job cluster. Broadcast the plan table. Cache the validated data the pipeline reads several times, and release it after. And for skew, nothing: we don’t add complexity to fix a problem that we have not seen. When the data grows, measure again.

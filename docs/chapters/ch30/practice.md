@@ -8,6 +8,12 @@ chapter: 30
 One daily run costs about $0.04, and so does the complete rebuild. The three independent exercises need only your computer. The answers come from real runs.
 { .lead }
 
+## Exercises that check your answer
+
+Write your answer in the box and choose the button to check it. The page runs your code and tells you what is still wrong. You don’t need Kafka, Azure or any other account for this.
+
+{{exercise same-rows}}
+
 ## Guided exercises
 
 ### 1. Sources and ingestion
@@ -49,7 +55,7 @@ Repeat scenarios 1–8. Verify each one with a query on the tables, not with the
 | 5 a late record | C90000002 counts in August |
 | 6 a failed job | the file is REJECTED, and nothing reached bronze |
 | 7 a repair | the same file name is LOADED, with 300,000 rows |
-| 8 a full rebuild | counts and totals are the same before and after |
+| 8 a full rebuild | no row is different, in either direction, and the published tables were not touched |
 
 See [Tests 1, 2, 4 and 5: a new day](4-tests-1-2-4-and-5-a-new-day.md), [Tests 3, 6 and 7: failures](5-tests-3-6-and-7-failures.md) and [Test 8: rebuild everything](6-test-8-rebuild-everything.md).
 

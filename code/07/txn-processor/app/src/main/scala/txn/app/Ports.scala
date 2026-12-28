@@ -17,7 +17,10 @@ final class DirectoryReportSink(dir: String) extends ReportSink {
   def write(name: String, lines: List[String]): Try[String] = Try {
     Files.createDirectories(Paths.get(dir))
     val path = Paths.get(dir, name).toString
-    Using.resource(new PrintWriter(path, "UTF-8"))(w => lines.foreach(w.println))
+    Using.resource(new PrintWriter(path, "UTF-8")){ w =>
+      lines.foreach(w.println)
+      if (w.checkError()) throw new java.io.IOException(s"could not write $path") // PrintWriter hides write errors
+    }
     path
   }
 }

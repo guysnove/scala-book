@@ -6,20 +6,21 @@ import scala.math.BigDecimal.RoundingMode
 /** The changing state of ONE account. Only the ledger can change it. */
 class AccountState(val account: Account, val customer: Customer) {
   private var balance: BigDecimal = account.opening
-  private var withdrawalDay = ""
-  private var withdrawnThatDay = BigDecimal(0)
+  private var withdrawals = List[(String, BigDecimal)]()        // every accepted withdrawal: its date and its amount
   private var lines = List[StatementLine]()                 // Independent C
 
   def currentBalance: BigDecimal = balance
   def statementLines: List[StatementLine] = lines
   private[bank] def note(date: String, description: String, amount: BigDecimal): Unit = lines = lines :+ StatementLine(date, description, amount, balance)
-  def withdrawnOn(date: String): BigDecimal = if (date == withdrawalDay) withdrawnThatDay else BigDecimal(0)
+  def withdrawnOn(date: String): BigDecimal = {                 // correct in any order: it adds up that date's withdrawals
+    var total = BigDecimal(0)
+    for ((day, amount) <- withdrawals) if (day == date) total += amount
+    total
+  }
 
   private[bank] def add(amount: BigDecimal): Unit = balance = (balance + amount).setScale(2, RoundingMode.HALF_UP)
-  private[bank] def recordWithdrawal(date: String, amount: BigDecimal): Unit = {
-    if (date != withdrawalDay) { withdrawalDay = date; withdrawnThatDay = BigDecimal(0) }
-    withdrawnThatDay += amount
-  }
+  private[bank] def recordWithdrawal(date: String, amount: BigDecimal): Unit =
+    withdrawals = withdrawals :+ ((date, amount))
 }
 
 class Ledger(accounts: List[Account], customers: List[Customer], rules: List[Rule], overdraftFee: BigDecimal) {

@@ -55,7 +55,7 @@ Spark’s generated code works on binary rows directly: it can filter, join and 
 val sold = sales.filter(s => s.quantiti > 0)        // typo: quantiti
 ```
 
-This is the same typo as before, but now in a typed Dataset. You don’t have to run anything. The compiler refuses at once: value `quantiti` is not a member of `apis.Sale`, and even asks: did you mean quantity? With a DataFrame, the same mistake waited until run time. In a large codebase, this is why many Scala teams like typed Datasets.
+This is the same typo as before, but now in a typed Dataset. You don’t have to run anything. The compiler refuses at once: value `quantiti` is not a member of `apis.Sale`, and even asks: did you mean quantity? With a DataFrame, the same mistake waited until run time. In a large codebase, this is why many Scala teams like typed Datasets. But the compiler checks only the Scala fields. In `ds.select("quantiti")` or `$"quantiti"`, the name is text, and Spark finds the mistake only at run time, as with a DataFrame.
 
 | Untyped: DataFrame, columns, SQL | Typed: Dataset with lambdas |
 |---|---|

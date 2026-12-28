@@ -51,7 +51,7 @@ NW-1001 gives `Some(200)` both ways. NW-9999 gives `None` both ways, because the
 
 {{code 06/advanced-scala/src/main/scala/Currying.scala 3-17}}
 
-Currying means a function with more than one parameter list. `fee` takes a rate, and then, separately, an amount. Give it only the first list, and you get a function that waits for the second: `studentFee` is `fee` with the rate fixed at 0.5%. That’s partial application. A normal function can be partially applied too: an underscore, with its type, marks the parameter that is left open.
+Currying means a function with more than one parameter list. `fee` takes a rate, and then, separately, an amount. Give it only the first list, and you get a function that waits for the second: `studentFee` is `fee` with the rate fixed at 0.5%. That’s partial application. Notice the type in front of it, `BigDecimal => BigDecimal`. Scala 2 needs it: without an expected type, `val f = fee(0.01)` gives the error “missing argument list for method fee”. A normal function can be partially applied too: an underscore, with its type, marks the parameter that is left open.
 
 {{output 06-027}}
 

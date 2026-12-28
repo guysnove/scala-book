@@ -12,6 +12,7 @@ lazy val root = (project in file("."))
     name := "claims-platform",
     libraryDependencies ++= Seq(
       "org.apache.spark" %% "spark-sql" % sparkVersion % Provided,
+      "io.delta"         %% "delta-spark" % "4.1.0"    % Test,   // the cluster has Delta; tests on a laptop bring their own
       "org.scalatest"    %% "scalatest" % "3.2.19"     % Test
     ),
     javacOptions ++= Seq("--release", "21"),

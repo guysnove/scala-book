@@ -59,7 +59,7 @@ These are the unit tests of Chapter 25. They run on your computer, but against S
 
 ## Three failed tests, one missing option
 
-{{code 26/cloud-claims/build.sbt 24-31}}
+{{code 26/cloud-claims/build.sbt 22-26}}
 
 The first time, 3 of the 16 tests failed, all on rows with dates: “Failed to decode a row”, caused by an `IllegalAccessException` on the class `sun.util.calendar.ZoneInfo`. It looked like a Spark 4.1 problem. It wasn’t. On Java 17 and later, Spark needs some of the JDK’s internal packages opened, and our new build file opened only four of them. The fix is Spark’s own list of module options. Databricks sets them on the cluster; locally you must set them yourself. The lesson: check the cause before blaming the version.
 

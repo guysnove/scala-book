@@ -37,13 +37,13 @@ The new version ran on the data as it was. Every old check says OK. The new one 
 
 {{output 29-038}}
 
-Now the data itself. Silver’s history says version 55 is the last version before the bad load. Delta can restore a table to any version it still keeps. This needs the table’s owner, the platform’s identity, not the pipeline’s: a deliberate, reviewed step. 742,000 claims, a mean of $1,250, exactly as before day 4. Then day 4 is loaded again from the corrected file. Bronze, quarantine and gold are rebuilt by the run itself.
+Now the data itself. Silver’s history says version 55 is the last version before the bad load. Delta can restore a table to any version it still keeps. This needs the table’s owner, the platform’s identity, not the pipeline’s: a deliberate, reviewed step. 742,000 claims, a mean of $1,250, exactly as before day 4. Then day 4 is loaded again from the corrected file. Here, day 4 was the last day. If day 5 and day 6 had already been loaded, the restore would have removed them from silver too, and they would have to be loaded again, in order. Bronze, quarantine and gold are rebuilt by the run itself.
 
 ## Is it right now?
 
 {{output 29-039}}
 
-Every check is OK, including the new one. The claims of day 4 have a mean of $1,251.33 in silver and $1,251.16 in the file. Every day’s file now looks the same in silver. Gold is back to sensible numbers: $13.4 million paid for November, $249 million for October. The incident took 24 minutes from the alert to verified data.
+Every check of the data is OK, including the new one. One warning is left: the run took 56.3 seconds, and the limit was 44.4. It says nothing about the data; the lesson on performance explains it. The claims of day 4 have a mean of $1,251.33 in silver and $1,251.16 in the file. Every day’s file now looks the same in silver. Gold is back to sensible numbers: $13.4 million paid for November, $249 million for October. The incident took 24 minutes from the alert to verified data.
 
 ## Write down the times
 

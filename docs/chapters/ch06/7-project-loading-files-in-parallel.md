@@ -25,9 +25,9 @@ The Cardiff file has the columns id, date, account, type and amount. Synthetic d
 
 ## The model, with every error as a type
 
-{{code 06/async-ingestion/src/main/scala/ingest/Model.scala 1-26}}
+{{code 06/async-ingestion/src/main/scala/ingest/Model.scala 1-27}}
 
-`Kind` has a parse function that returns an `Option`. A `Transaction` remembers which file and line it came from: essential for tracing any number back to its source. That’s called lineage. And `IngestError`: seven cases, from a file that can’t be read, to a duplicate id that records where the first copy was seen. Each carries exactly the details needed to explain it. `FileResult` groups one file’s results.
+`Kind` has a parse function that returns an `Option`. A `Transaction` remembers which file and line it came from: essential for tracing any number back to its source. That’s called lineage. And `IngestError`: eight cases, from a file that can’t be read, to a duplicate id that records where the first copy was seen. Each carries exactly the details needed to explain it. `FileResult` groups one file’s results.
 
 ## Check one line
 
@@ -43,15 +43,15 @@ The Cardiff file has the columns id, date, account, type and amount. Synthetic d
 
 ## Read the files, all at once
 
-{{code 06/async-ingestion/src/main/scala/ingest/Reader.scala 1-18}}
+{{code 06/async-ingestion/src/main/scala/ingest/Reader.scala 1-22}}
 
-`readFile` returns a Future of an Either: later, either an error or a `FileResult`. It takes an implicit `ExecutionContext`, like every function that works with `Future`s. Inside the Future, Using reads the file and always closes it, and returns a Try, converted to an Either. A failure to read becomes a `FileUnreadable` value, naming the exception. Otherwise every line after the header is validated, with its real line number. And recover catches anything unexpected, so the Future itself never fails: every outcome is a value.
+`readFile` returns a Future of an Either: later, either an error or a `FileResult`. It takes an implicit `ExecutionContext`, like every function that works with `Future`s. Inside the Future, Using reads the file and always closes it, and returns a Try, converted to an Either. A failure to read becomes a `FileUnreadable` value, naming the exception. Before it skips the first line, it checks that this line really is the header. An empty file, or a file without a header, gives a `WrongHeader` error. Without that check, an empty file would look like a perfect success, and a file without a header would lose its first record. Otherwise every line after the header is validated, with its real line number. And recover catches anything unexpected, so the Future itself never fails: every outcome is a value.
 
 ## Errors in words
 
-{{code 06/async-ingestion/src/main/scala/ingest/Report.scala 1-27}}
+{{code 06/async-ingestion/src/main/scala/ingest/Report.scala 1-28}}
 
-`Describe[A]` is a type class, like Show: how to explain a value in words. The instance for `IngestError` is one pattern match, with a case for each kind of error. Because `IngestError` is sealed, if someone adds a new kind of error and forgets to describe it, the compiler will say so. The last section of this lesson proves it. And `writeLines` is the only place that writes files; `Using` makes sure that each file is closed.
+`Describe[A]` is a type class, like Show: how to explain a value in words. The instance for `IngestError` is one pattern match, with a case for each kind of error. Because `IngestError` is sealed, if someone adds a new kind of error and forgets to describe it, the compiler will say so. The last section of this lesson proves it. And `writeLines` is the only place that writes files; `Using` makes sure that each file is closed. It also asks `checkError`: a `PrintWriter` stays silent when a write fails, for example on a full disk, so we must ask it.
 
 ## The main program
 

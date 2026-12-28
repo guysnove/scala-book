@@ -19,7 +19,7 @@ Real data is messy: the names of categories arrive with extra spaces, in mixed c
 
 The three small functions are values of the type `String => String`. `cleanCategory` is `trim andThen upper andThen noSpaces`. `sameThing` builds the identical function with `compose`, written in the opposite order.
 
-This works for any types that fit together. `parse` turns text into an `Option[BigDecimal]`, and `positive` keeps only positive amounts. The result type of the first matches the parameter type of the second, so they join into `parseAmount`.
+This works for any types that fit together. `parse` turns text into an `Option[BigDecimal]`. It goes straight from text to `BigDecimal`: a step through `Double` would change very long numbers. And `positive` keeps only positive amounts. The result type of the first matches the parameter type of the second, so they join into `parseAmount`.
 
 {{output 05-051}}
 

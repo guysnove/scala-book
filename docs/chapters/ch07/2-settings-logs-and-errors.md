@@ -59,15 +59,15 @@ Main mixes in `LazyLogging`, which gives it a logger named after the class. It l
 
 ### Decide what every error means
 
-{{code 07/txn-processor/app/src/main/scala/txn/app/Pipeline.scala 7-33}}
+{{code 07/txn-processor/app/src/main/scala/txn/app/Pipeline.scala 7-41}}
 
 How a program treats errors should be decided before it is written, and be written down. A `RunResult` is one of three cases: Completed, exit code 0; `TooManyRejections`, exit code 2; Failed, exit code 1. The comment states the policy. Format problems and rule violations are data: counted, reported, and the run continues. Infrastructure problems, a missing file, an unwritable folder, bad configuration, are failures: logged, exit code 1.
 
-`TooManyRejections` is a quality failure: the reports are still written, but the exit code is two, so someone investigates the source. And run: both input files must be readable, as a for over Eithers. If either fails, the reason is logged and the result is Failed. Otherwise, processing begins.
+`TooManyRejections` is a quality failure: the reports are still written, but the exit code is two, so someone investigates the source. And run: both input files must be readable, as a for over Eithers. If either fails, the reason is logged and the result is Failed. Otherwise, `readAccounts` reads the accounts. An account line that can’t be read is logged with its line number, because every payment of that account would be rejected as “unknown account”, and someone must be able to find out why. Then processing begins.
 
 ### The rest of the pipeline
 
-{{code 07/txn-processor/app/src/main/scala/txn/app/Pipeline.scala 34-58}}
+{{code 07/txn-processor/app/src/main/scala/txn/app/Pipeline.scala 42-66}}
 
 `process`, the rest of the pipeline. Each line is parsed, with its real line number, and `partitionMap` separates format errors from transactions. Each format error is logged as a warning. The processor runs; each rejection is logged at DEBUG, and a summary line at INFO. The three reports are written through the sink, as a `for` over `Try`s: if one write fails, the rest are skipped and the failure is reported. And the quality limit: the share of rejected lines. Above the configured maximum, it’s an error, and the exit code will be two; otherwise, Completed.
 

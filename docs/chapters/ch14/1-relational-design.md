@@ -60,13 +60,13 @@ Normal forms exist to prevent three anomalies. An update anomaly: in a flat tabl
 | Form | Rule | Broken, for example, by |
 |---|---|---|
 | 1NF | one value in each cell | the diagnoses `DX-1;DX-2` in one column |
-| 2NF | every column depends on the **whole** key | the description of the procedure in `claim_lines` |
-| 3NF | no column depends on another column that is not a key | the region of the member on each claim line |
+| 2NF | every column depends on the **whole** key | the date of the claim in `claim_lines`: it depends only on `claim_id` |
+| 3NF | no column depends on another column that is not a key | the description of the procedure on each claim line: it depends on the procedure code |
 | the goal | store every fact once | then an update happens in one place |
 
-Normalization is a set of rules for avoiding repeated facts. First normal form: one value per cell. A list of codes in one text column breaks it. Second normal form: in a table with a composite key, every column must depend on the whole key. A procedure’s description depends only on the procedure, not on the claim line, so it belongs in a procedures table.
+Normalization is a set of rules for avoiding repeated facts. First normal form: one value per cell. A list of codes in one text column breaks it. Second normal form: in a table with a composite key, every column must depend on the whole key. The key of `claim_lines` is the claim number plus the line number. The date of the claim depends on the claim number alone, which is only a part of that key, so it belongs in the claims table.
 
-Third normal form: no column may depend on another non key column. A member’s region depends on the member, so copying it onto every claim line breaks it. The goal is simple: store each fact once. Then an update happens in one place, and two copies can never disagree. Let’s see what happens when they can.
+Third normal form: no column may depend on another non key column. Suppose that a claim line holds a procedure code and also the description of that procedure. The description depends on the code, and the code is not a key of the line. So the description belongs in a procedures table. The region of a member is the same kind of mistake: it depends on the member. The goal is simple: store each fact once. Then an update happens in one place, and two copies can never disagree. Let’s see what happens when they can.
 
 ### Take a flat file apart
 

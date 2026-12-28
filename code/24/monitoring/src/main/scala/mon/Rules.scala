@@ -3,9 +3,11 @@ package mon
 import java.sql.Timestamp
 import org.apache.spark.sql.streaming.{GroupState, GroupStateTimeout}
 
-case class Tx(txn_id: String, account_id: String, amount: java.math.BigDecimal, event_time: Timestamp)
-/** What we remember per account between micro-batches: recent event times (last 10 minutes), a running count and total. */
-case class AcctState(recent: Seq[Long], n: Long, total: Double, lastBurstAlertMs: Long)
+case class Tx(txn_id: String, account_id: String, currency: String, amount: java.math.BigDecimal, event_time: Timestamp)
+case class Spend(n: Long, total: Double)
+/** What we remember per account between micro-batches: recent event times (last 10 minutes), and a running count and total
+  * for each currency. */
+case class AcctState(recent: Seq[Long], spend: Map[String, Spend], lastBurstAlertMs: Long)
 case class Alert(alert_id: String, account_id: String, rule: String, txn_id: String, event_time: Timestamp, detail: String)
 
 /** Stateful rules per account, run by flatMapGroupsWithState. Alert ids are deterministic (rule + transaction), so writing
@@ -15,20 +17,23 @@ object Rules {
 
   def apply(account: String, txns: Iterator[Tx], state: GroupState[AcctState]): Iterator[Alert] = {
     if (state.hasTimedOut) { state.remove(); return Iterator.empty }        // no events for 30 minutes of event time: forget
-    var s = state.getOption.getOrElse(AcctState(Seq(), 0, 0, 0))
+    var s = state.getOption.getOrElse(AcctState(Seq(), Map(), 0))
     val out = scala.collection.mutable.ArrayBuffer[Alert]()
     for (t <- txns.toSeq.sortBy(_.event_time.getTime)) {
       val ms = t.event_time.getTime; val amount = t.amount.doubleValue
       val latest = math.max(ms, s.recent.maxOption.getOrElse(ms))
       val recent = (s.recent :+ ms).filter(_ > latest - 10 * 60000L)               // keep 10 minutes: late events still find their neighbours
-      val near = recent.count(x => x > ms - burstWindowMs && x <= ms)               // this one and those up to 2 s before it
+      // Every 2-second window that contains this event. Not only the one that ends here: a late event can complete a burst
+      // whose other events came in an earlier batch.
+      val near = recent.filter(end => end >= ms && end < ms + burstWindowMs).map(end => recent.count(x => x > end - burstWindowMs && x <= end)).max
       if (near >= burstSize && math.abs(ms - s.lastBurstAlertMs) > 60000L) {         // at most one burst alert a minute
         out += Alert(s"burst-${t.txn_id}", account, "burst", t.txn_id, t.event_time, s"$near transactions within 2 s")
         s = s.copy(lastBurstAlertMs = ms)
       }
-      if (s.n >= 5 && amount > spikeFactor * (s.total / s.n))
-        out += Alert(s"spike-${t.txn_id}", account, "spike", t.txn_id, t.event_time, f"amount $amount%.2f vs average ${s.total / s.n}%.2f")
-      s = s.copy(recent = recent, n = s.n + 1, total = s.total + amount)
+      val past = s.spend.getOrElse(t.currency, Spend(0, 0))                          // an average only makes sense in one currency
+      if (past.n >= 5 && amount > spikeFactor * (past.total / past.n))
+        out += Alert(s"spike-${t.txn_id}", account, "spike", t.txn_id, t.event_time, f"amount $amount%.2f vs average ${past.total / past.n}%.2f")
+      s = s.copy(recent = recent, spend = s.spend.updated(t.currency, Spend(past.n + 1, past.total + amount)))
     }
     state.update(s)
     val latest = s.recent.maxOption.getOrElse(0L)

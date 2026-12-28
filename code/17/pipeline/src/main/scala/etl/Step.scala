@@ -19,6 +19,23 @@ object Audit {
       .withColumn("_loaded_at", current_timestamp()).withColumn("_source", lit(source))
 }
 
+/** The event dates that gold must recompute, written down BEFORE silver changes. If the program stops after the merge, the
+  * next run finds nothing left to merge, but it still finds these dates. */
+object Pending {
+  private val table = "ops.pending_dates"
+  def add(spark: SparkSession, ctx: StepContext, dates: Seq[String]): Unit = {
+    import spark.implicits._
+    if (dates.nonEmpty) dates.map(d => (ctx.batchDate, ctx.conf.name, d, ctx.runId)).toDF("batch_date", "step", "event_date", "run_id")
+      .withColumn("added_at", current_timestamp()).write.format("delta").mode("append").saveAsTable(table)
+  }
+  /** Every date added since this step last succeeded for this batch date. */
+  def open(spark: SparkSession, ctx: StepContext): Seq[String] = if (!spark.catalog.tableExists(table)) Nil else {
+    val last = Pipeline.lastSuccess(spark, ctx.batchDate, ctx.conf.name)
+    spark.table(table).filter(col("batch_date") === ctx.batchDate && col("step") === ctx.conf.name && last.fold(lit(true))(t => col("added_at") > t))
+      .select("event_date").distinct().collect().map(_.getString(0)).sorted.toSeq
+  }
+}
+
 /** The three idempotent write patterns the steps use. Running a step twice gives the same table. */
 object Writers {
   private def exists(spark: SparkSession, t: String) = spark.catalog.tableExists(t)

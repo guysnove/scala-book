@@ -18,6 +18,7 @@ object Validate extends Job("validate") {
   def run(spark: SparkSession, date: String, args: List[String]): String = {
     val b = spark.table("bronze.claims").filter(col("load_date") === date)
     val n = b.count().toDouble
+    if (n == 0) return "no rows arrived -> QUALITY=FAIL"                          // 0 / 0 is not a number, and would look like a pass
     val invalid = b.filter(expr("try_cast(amount AS DECIMAL(12,2))").isNull || col("member_id").isNull).count() / n
     val dupes = (n - b.dropDuplicates("claim_id").count()) / n
     val q = if (invalid > 0.02 || dupes > 0.01) "FAIL" else if (invalid > 0.001) "WARN" else "PASS"
@@ -53,8 +54,10 @@ object Reconcile extends Job("reconcile") {
     if (flaky.exists()) { flaky.delete(); throw new java.io.IOException("simulated transient error: metastore busy (try again)") }
     val b = spark.table("bronze.claims").filter(col("load_date") === date)
     val s = spark.table("silver.claims").filter(col("load_date") === date)
-    val rejected = b.filter(expr("try_cast(amount AS DECIMAL(12,2))").isNull || col("member_id").isNull).select("claim_id").distinct().count()
-    val dups = b.count() - b.dropDuplicates("claim_id").count()
+    // Every row has exactly one fate, decided in the same order as in Transform: first rejected, then duplicate, else in silver.
+    val isBad = expr("try_cast(amount AS DECIMAL(12,2))").isNull || col("member_id").isNull
+    val rejected = b.filter(isBad).count()
+    val dups = b.filter(!isBad).count() - b.filter(!isBad).dropDuplicates("claim_id").count()
     val gold = spark.table("gold.daily_summary").filter(col("load_date") === date).agg(sum("claims"), sum("amount")).first()
     val silverSum = s.agg(sum("amount")).first().getDecimal(0)
     val ok = b.count() == s.count() + rejected + dups && gold.getLong(0) == s.count() && gold.getDecimal(1).compareTo(silverSum) == 0

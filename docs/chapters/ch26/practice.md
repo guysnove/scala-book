@@ -8,6 +8,12 @@ chapter: 26
 Reading and planning cost nothing. Commands that start a job or a cluster cost a little money, and the exercise says so. Try every exercise before you open its answer.
 { .lead }
 
+## Exercises that check your answer
+
+Write your answer in the box and choose the button to check it. The page runs your code and tells you what is still wrong. You don’t need Kafka, Azure or any other account for this.
+
+{{exercise may-we-publish}}
+
 ## Guided exercises
 
 ### 1. Costs and secure access

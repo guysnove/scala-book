@@ -7,23 +7,25 @@ lesson: 5
 
 ## The same steps for every source
 
-{{code 15/ingestion/src/main/scala/ingest/Framework.scala 49-79}}
+{{code 15/ingestion/src/main/scala/ingest/Framework.scala 59-94}}
 
-The framework. `Framework.run` does the same steps for every source. It adds metadata columns to every row: the source, the run id, and the time of ingestion. File sources also add the source file. It writes to the source’s bronze table, and counts what it wrote itself: an empty write makes no Delta commit, so reading the latest history entry would report an older operation.
+The framework. `Framework.run` does the same steps for every source. First it writes one row to `ops.attempts`: this run is starting this source, from this watermark. Then it adds metadata columns to every row: the source, the run id, and the time of ingestion. File sources also add the source file. It writes to the source’s bronze table, and counts what it wrote itself: an empty write makes no Delta commit, so reading the latest history entry would report an older operation.
 
-You saw that in Chapter 13. Rejected rows go to the quarantine table, loaded files to the file manifest, and the watermark moves forward, only now, after everything else succeeded. Finally, an audit row: SUCCEEDED with the counts, or, if anything threw an error, FAILED, with the message. One source failing doesn’t stop the others.
+You saw that in Chapter 13. Rejected rows go to the quarantine table, loaded files to the file manifest, and the watermark moves forward, only now, after everything else succeeded. Finally, an audit row: SUCCEEDED with the counts, or, if anything threw an error, FAILED, with the message. Only after SUCCEEDED does the attempt disappear from `ops.attempts`. One source failing doesn’t stop the others.
 
 ## Clean up after a failed run
 
-{{code 15/ingestion/src/main/scala/ingest/Framework.scala 29-59}}
+{{code 15/ingestion/src/main/scala/ingest/Framework.scala 38-57}}
 
-Before each run, recover looks for FAILED runs in the audit table, deletes any rows they left in bronze and quarantine, by run id, and marks them cleaned. Then the new run can simply try again. Run ids on every row are what make this cleanup precise.
+Before each run, `recover` looks at the attempts that are still open. An open attempt did not finish. Perhaps it failed and said so. Or the computer lost power, and it could not say anything: then there is no FAILED row anywhere, and a cleanup that only looks for FAILED would miss it.
 
-{{code 15/ingestion/src/main/scala/ingest/Framework.scala 92-119}}
+For each open attempt, `recover` undoes everything that run wrote: its rows in bronze and quarantine, its files in the manifest, and the watermark, which goes back to where the attempt started. Then the new run can simply try again. Run ids on every row are what make this cleanup precise.
+
+{{code 15/ingestion/src/main/scala/ingest/Framework.scala 96-138}}
 
 The order files source. A zip is unpacked entry by entry; other files are read by Spark, which decompresses gzip and bzip2. Schema drift: the header is read, agreed renames are applied, and new columns are noted. Values are converted with try functions, so a bad value becomes null instead of failing the job. And a row is bad if it couldn’t be parsed at all, or any required value is missing after conversion. Bad rows go to quarantine with the raw line.
 
-{{code 15/ingestion/src/main/scala/ingest/Framework.scala 144-172}}
+{{code 15/ingestion/src/main/scala/ingest/Framework.scala 155-189}}
 
 The API source lands pages into a folder named after the watermark window, so a crashed run resumes in the same folder. It calls `landAll` with `updated_since` set to the watermark, for incremental loads. And it reconciles: the number of records parsed must equal the total the API reported, or the run fails.
 
@@ -36,11 +38,14 @@ The API source lands pages into a folder named after the watermark window, so a 
 | It crashes… | What is left | The next run |
 |---|---|---|
 | while fetching pages | some raw pages; the state file knows the last one | goes on after the last page |
-| after writing bronze, before the audit row | rows with the run id, but no SUCCEEDED | is marked FAILED; its rows are deleted by run id |
-| before the watermark moves | data is written, the watermark is still old | reads the same window again |
-| after the watermark moved | everything is done | has nothing to do |
+| after writing bronze or quarantine | rows with the run id; the attempt is open | deletes those rows by run id |
+| after writing the file manifest | the file counts as loaded; the attempt is open | deletes the rows, and forgets the file |
+| after the watermark moved, before SUCCEEDED | the watermark is new; the attempt is open | deletes the rows, and sets the watermark back |
+| after SUCCEEDED | everything is done | has nothing to do |
 
-Before running it, think like an operator: where can a run crash, and what happens next? While fetching API pages: some pages have landed, and the state file says which, so the next run resumes. After writing bronze but before recording success: the rows carry the run id, the audit says FAILED, and recovery deletes them precisely. Before moving the watermark: the next run reads the same window again, so downstream steps must tolerate duplicates, which is why silver uses MERGE. After moving it: nothing to redo. Every crash point has a defined, tested recovery.
+Before running it, think like an operator: where can a run crash, and what happens next? While fetching API pages: some pages have landed, and the state file says which, so the next run resumes. After any write, but before success is recorded: the attempt is still open, the rows carry the run id, and recovery removes them precisely, together with the progress that belongs to them. Rows and progress must always go back together. If the watermark stayed new while the rows were deleted, those rows would never be read again.
+
+A test, `RecoverySpec`, stops the program after each of the four writes, starts it again, and compares all tables with those of a run that was never stopped. They are the same each time.
 
 {{output 15-043}}
 

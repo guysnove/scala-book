@@ -73,7 +73,7 @@ Keep one row per claim with `row_number()` over `(claim_id ORDER BY version DESC
 
 <details markdown="1"><summary>Show the answer</summary>
 
-- **Duplicates first:** identical copies get the row numbers 1 and 2 in an arbitrary order (claim C00000011). The result could then come from either copy.
+- **Exact copies first** (never “one row per key”, which can throw away a correction): identical copies get the row numbers 1 and 2 in an arbitrary order (claim C00000011). The result could then come from either copy.
 - **Validation first:** otherwise the latest version can be an invalid one. Version 2 of claim C00000097 has a negative amount, so version 1 is the latest *valid* version.
 
 </details>

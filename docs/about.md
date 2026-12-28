@@ -5,13 +5,14 @@ hide: [navigation, toc]
 
 # About this book
 
-This book belongs to the course *Complete Scala, Apache Spark, and Enterprise Data Engineering* by [Guysnove](https://github.com/guysnove). The text comes from the course’s lessons, edited for reading. Claude, an AI assistant made by Anthropic, helped to turn it into a book. The book is free.
+This book belongs to the course *Complete Scala, Apache Spark, and Enterprise Data Engineering* by [Guysnove](https://github.com/guysnove). The text comes from the course’s lessons, edited for reading. Some programs were corrected for the book, so they can differ from what the video lessons show. Claude, an AI assistant made by Anthropic, helped to turn it into a book. The book is free.
 
 ## What is real
 
 - The code boxes show the course’s own files. You can find all of them in the [code folder](https://github.com/guysnove/scala-book/tree/main/code).
 - The results come from real runs. Times such as “5.9 s” were measured on a small computer with two processor cores, so yours will be different.
 - The cloud chapters were run on a real Azure Databricks workspace. Account names and ids are left out.
+- In December 2026, a careful review found mistakes in some programs, and they were repaired. The repaired programs were run again on one computer, or tested there with small cases. They were not run again in Azure or on GitHub. Lessons with older output say so.
 - The case studies are real events. Each chapter lists its sources on the page “Quiz and summary”.
 
 ## What is invented

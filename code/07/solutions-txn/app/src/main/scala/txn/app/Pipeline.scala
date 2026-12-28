@@ -35,9 +35,17 @@ final class Pipeline(cfg: AppConfig, source: LineSource, sink: ReportSink, notif
         .toEither
         .left
         .map(e => s"cannot read ${cfg.accountsFile}: ${e.getMessage}")
-    } yield process(txLines.drop(1), accLines.drop(1).flatMap(Parser.account))
+    } yield process(txLines.drop(1), readAccounts(accLines.drop(1)))
     result.fold(reason => { logger.error(reason); RunResult.Failed(reason) }, identity)
   }
+
+  /** An account line that can't be read is reported, never dropped in silence. */
+  private def readAccounts(lines: List[String]): List[Account] =
+    lines.zipWithIndex.flatMap { case (text, i) =>
+      val account = Parser.account(text)
+      if (account.isEmpty) logger.warn(s"accounts file, line ${i + 2}: cannot be read, so this account is unknown")
+      account
+    }
 
   private def process(lines: List[String], accounts: List[Account]): RunResult = {
     logger.info(s"read ${lines.size} transaction lines and ${accounts.size} accounts for ${cfg.period}")

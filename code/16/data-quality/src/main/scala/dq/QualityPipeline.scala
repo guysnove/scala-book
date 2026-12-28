@@ -45,8 +45,8 @@ object QualityPipeline {
 
     // 1. schema validation against the contract: a breaking change rejects the whole batch
     val problems = Validator.schemaProblems(raw, c)
-    if (problems.nonEmpty) {
-      problems.foreach(p => println(s"  schema: $p"))
+    problems.foreach(p => println(s"  schema: $p"))
+    if (Validator.breaking(problems)) {
       logBatch(spark, day, "REJECTED (contract)", raw.count(), 0, 0, 0)
       alert(spark, day, "CRITICAL", s"batch $day breaks contract ${c.name} v${c.version}: ${problems.mkString("; ")}. Nothing loaded; contact ${c.owner}.")
       return
@@ -54,7 +54,13 @@ object QualityPipeline {
     // 2. row rules, duplicates and dataset checks
     val o = Validator.validate(spark, raw, c, day)
     val (validN, invalidN) = (o.valid.count(), o.invalid.count())
-    println(f"  input ${o.input}%,d = valid $validN%,d + invalid $invalidN%,d + exact duplicates removed ${o.duplicatesRemoved}%,d  -> ${if (o.input == validN + invalidN + o.duplicatesRemoved) "reconciled" else "MISMATCH"}")
+    val reconciled = o.input == validN + invalidN + o.duplicatesRemoved
+    println(f"  input ${o.input}%,d = valid $validN%,d + invalid $invalidN%,d + exact duplicates removed ${o.duplicatesRemoved}%,d  -> ${if (reconciled) "reconciled" else "MISMATCH"}")
+    if (!reconciled) {                                 // rows have gone missing: publish nothing
+      logBatch(spark, day, "STOPPED (rows missing)", o.input, validN, invalidN, o.duplicatesRemoved)
+      alert(spark, day, "CRITICAL", s"batch $day: ${o.input - validN - invalidN - o.duplicatesRemoved} input rows are unaccounted for. Nothing loaded.")
+      sys.error(s"batch $day does not reconcile")
+    }
     o.ruleStats.filter("failed > 0").orderBy(desc("failed")).show(false)
     for ((ch, v, st) <- o.checks) println(f"  check ${ch.name}%-20s ${ch.dimension}%-13s ${ch.metric}%-36s = ${v}%12.4f  $st")
     // 3. record everything

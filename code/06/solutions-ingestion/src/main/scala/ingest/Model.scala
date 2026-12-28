@@ -16,6 +16,7 @@ case class Transaction(id: String, date: LocalDate, account: String, kind: Kind,
 /** Everything that can go wrong, as data. The compiler checks that every report handles every case. */
 sealed trait IngestError { def file: String }
 case class FileUnreadable(file: String, reason: String)                       extends IngestError
+case class WrongHeader(file: String, found: String)                           extends IngestError
 case class WrongFieldCount(file: String, line: Int, found: Int)               extends IngestError
 case class MissingField(file: String, line: Int, field: String)               extends IngestError
 case class BadDate(file: String, line: Int, text: String)                     extends IngestError

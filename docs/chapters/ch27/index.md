@@ -8,7 +8,7 @@ lesson: 0
 The platform works. Now decide who may see what, write it down as code, and prove that it is true. You build classification, access rights, masks, a scanner for personal data, audit logs and retention rules, and then you test them as another person.
 { .lead }
 
-The members, claims and providers are invented. Every command, refusal and count is real, from December 2026. Account numbers were replaced.
+The members, claims and providers are invented. Every command, refusal and count is real, from December 2026. Account numbers were replaced. If you repeat the exercises that change rights or delete data, use invented data in a place that you can throw away. The chapter shows how such controls work; it does not make a platform compliant by itself.
 
 The case study at the end shows what happened to a real health insurer.
 

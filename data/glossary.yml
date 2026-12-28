@@ -77,7 +77,7 @@
 - id: val
   name: val
   chapter: 2
-  meaning: A name for a value that never changes.
+  meaning: 'A name that always points to the same value. You can’t give the name another value. But the thing it points to may still change: after `val a = Array(1, 2)`, the line `a(0) = 9` works.'
 - id: var
   name: var
   chapter: 2
@@ -177,11 +177,11 @@
 - id: future
   name: Future
   chapter: 6
-  meaning: A result that is still being calculated and will arrive later.
+  meaning: A result that may not be there yet. It is still being calculated, or it has arrived, or it has failed. A Future that failed an hour ago is still a Future.
 - id: race-condition
   name: race condition
   chapter: 6
-  meaning: A mistake that appears only when two threads change the same thing at the same time.
+  meaning: A mistake that depends on the timing of threads. At least one of them changes a value while another one reads or changes it. One thread that writes a balance and one that only reads it are enough.
 - id: dependency
   name: dependency
   chapter: 7
@@ -501,7 +501,7 @@
 - id: kafka
   name: Kafka
   chapter: 23
-  meaning: A program that stores events in order and gives them to many readers.
+  meaning: A program that stores events and gives them to many readers. The order is kept within one partition of a topic. Between two partitions, there is no order, so events that belong together need the same key.
 - id: topic
   name: topic
   chapter: 23
@@ -525,7 +525,7 @@
 - id: watermark
   name: watermark
   chapter: 23
-  meaning: How long a stream waits for late events.
+  meaning: The point in event time that a stream has reached, minus the lateness that you allow. Events older than that may be ignored. It follows the times inside the events, not the clock on the wall. If no new events arrive, it stands still.
 - id: state
   name: state
   chapter: 24

@@ -31,9 +31,17 @@ object Gold {
       .withColumn("quarantine_pct", round(col("quarantined") * 100.0 / col("rows_read"), 2)).orderBy("load_day")
   }
 
+  /** Two plans on one day would count a claim twice. So every claim must come out of the join exactly once. */
+  def requireOnce(claims: DataFrame, byPlan: DataFrame): Unit = {
+    val (in, out) = (claims.count(), byPlan.agg(coalesce(sum("claims"), lit(0L))).first().getLong(0))
+    require(in == out, s"$in claims went into the plan join and $out came out: the plan periods of a member overlap")
+  }
+
   def run(spark: SparkSession, cat: String): Unit = {
     spark.sparkContext.setJobDescription("gold_plan")
-    Replace(paidByPlanMonth(spark.table(s"$cat.silver.claims"), spark.table(s"$cat.silver.member_plans")), s"$cat.gold.paid_by_plan_month")
+    val claims = spark.table(s"$cat.silver.claims"); val byPlan = paidByPlanMonth(claims, spark.table(s"$cat.silver.member_plans"))
+    requireOnce(claims, byPlan)
+    Replace(byPlan, s"$cat.gold.paid_by_plan_month")
     spark.sparkContext.setJobDescription("gold_ops")
     Replace(opsDaily(spark.table(s"$cat.bronze.claims_raw"), spark.table(s"$cat.silver.claims_quarantine"), spark.table(s"$cat.ops.file_log")), s"$cat.gold.ops_daily")
     Log("event" -> "gold", "paid_by_plan_month" -> spark.table(s"$cat.gold.paid_by_plan_month").count(), "ops_daily" -> spark.table(s"$cat.gold.ops_daily").count())
@@ -42,30 +50,47 @@ object Gold {
   def main(argv: Array[String]): Unit = { val a = Args.parse(argv); run(SparkSession.builder().getOrCreate(), a("catalog")) }
 }
 
-/** A full reprocessing request: rebuild silver and gold from bronze, every day in order, then prove nothing changed
-  * that shouldn't have: the same claims, the same amounts, the same gold totals as before. */
+/** A full reprocessing request: rebuild silver and gold from bronze, every day in order, NEXT TO the published tables, and
+  * compare every row. The published tables change only at the end, and only if somebody asked for changes:
+  *   (default)          a rebuild that must give the same rows. Any difference fails the run; the published tables stay as they are
+  *   --accept=changes   a business rule changed on purpose: after a person has looked at the differences, publish the rebuild
+  * It uses the existing plan history (silver.member_plans); it does not rebuild that table. */
 object Reprocess {
-  def totals(spark: SparkSession, cat: String): Seq[(String, String)] = {
-    def one(sql: String) = spark.sql(sql).first().toSeq.map(String.valueOf).mkString(" / ")
-    Seq("silver.claims (rows / amount)" -> one(s"SELECT count(*), sum(amount) FROM $cat.silver.claims"),
-        "silver.claims_history (rows)" -> one(s"SELECT count(*) FROM $cat.silver.claims_history"),
-        "silver.claims_quarantine (rows)" -> one(s"SELECT count(*) FROM $cat.silver.claims_quarantine"),
-        "gold.member_month (rows / paid)" -> one(s"SELECT count(*), sum(paid) FROM $cat.gold.member_month"),
-        "gold.paid_by_plan_month (rows / paid)" -> one(s"SELECT count(*), sum(paid) FROM $cat.gold.paid_by_plan_month"))
+  val Suffix = "_rebuild"
+  val tables = Seq("silver.claims", "silver.claims_history", "silver.claims_quarantine", "gold.member_month")
+
+  /** How many rows are only in `before`, and how many only in `after`. Equal counts and equal sums can hide a swapped amount;
+    * comparing whole rows, in both directions, cannot. */
+  def differences(before: DataFrame, after: DataFrame): (Long, Long) = {
+    val cols = before.columns.toSeq.map(col)
+    (before.select(cols: _*).exceptAll(after.select(cols: _*)).count(), after.select(cols: _*).exceptAll(before.select(cols: _*)).count())
   }
-  def main(argv: Array[String]): Unit = {
-    val a = Args.parse(argv); val spark = SparkSession.builder().getOrCreate(); val cat = a("catalog"); val runId = a.get("run_id").getOrElse("local")
-    val before = totals(spark, cat)
+
+  def run(spark: SparkSession, cat: String, runId: String, accept: Boolean): Unit = {
     val days = spark.table(s"$cat.bronze.claims_raw").select(col("load_day").cast("string")).distinct().collect().map(_.getString(0)).sorted
     Log("run" -> runId, "event" -> "reprocess_start", "days" -> days.mkString(","))
-    Seq("silver.claims", "silver.claims_history", "silver.claims_quarantine").foreach(t => spark.sql(s"DELETE FROM $cat.$t"))
+    tables.foreach { t =>                                       // empty working tables with the same columns; only *_rebuild is ever dropped
+      spark.sql(s"DROP TABLE IF EXISTS $cat.$t$Suffix")
+      spark.table(s"$cat.$t").limit(0).write.format("delta").saveAsTable(s"$cat.$t$Suffix")
+    }
     val t0 = System.currentTimeMillis()
-    days.foreach(d => cloud.CloudPipeline.run(spark, cat, "", d, d, s"$runId-$d", ingested = true))
-    Gold.run(spark, cat)
-    val after = totals(spark, cat)
-    before.zip(after).foreach { case ((k, b), (_, x)) => Log("run" -> runId, "event" -> "reprocess_check", "table" -> k, "before" -> b, "after" -> x, "same" -> (b == x)) }
+    days.foreach(d => cloud.CloudPipeline.run(spark, cat, "", d, d, s"$runId-$d", ingested = true, suffix = Suffix))
+    val rebuiltClaims = spark.table(s"$cat.silver.claims$Suffix"); val byPlan = Gold.paidByPlanMonth(rebuiltClaims, spark.table(s"$cat.silver.member_plans"))
+    Gold.requireOnce(rebuiltClaims, byPlan)
+
+    val compared = tables.map(t => t -> differences(spark.table(s"$cat.$t"), spark.table(s"$cat.$t$Suffix"))) :+
+      ("gold.paid_by_plan_month" -> differences(spark.table(s"$cat.gold.paid_by_plan_month"), byPlan))
+    compared.foreach { case (t, (old, neu)) => Log("run" -> runId, "event" -> "reprocess_check", "table" -> t, "rows_only_before" -> old, "rows_only_after" -> neu, "same" -> (old + neu == 0)) }
     Log("run" -> runId, "event" -> "reprocess_done", "days" -> days.length, "ms" -> (System.currentTimeMillis() - t0))
-    val diff = before.zip(after).filter { case ((_, b), (_, x)) => b != x }
-    require(diff.isEmpty, "reprocessing changed: " + diff.map { case ((k, b), (_, x)) => s"$k $b -> $x" }.mkString("; "))
+    val changed = compared.filter { case (_, (old, neu)) => old + neu > 0 }
+    if (changed.nonEmpty && !accept)
+      throw new IllegalStateException("the rebuild is different; the published tables are unchanged. Look at the _rebuild tables: " +
+        changed.map { case (t, (old, neu)) => s"$t ($old rows only before, $neu only after)" }.mkString("; "))
+    if (changed.nonEmpty) { tables.foreach(t => Replace(spark.table(s"$cat.$t$Suffix"), s"$cat.$t")); Gold.run(spark, cat); Log("run" -> runId, "event" -> "reprocess_published") }
+  }
+
+  def main(argv: Array[String]): Unit = {
+    val a = Args.parse(argv)
+    run(SparkSession.builder().getOrCreate(), a("catalog"), a.get("run_id").getOrElse("local"), a.get("accept").contains("changes"))
   }
 }

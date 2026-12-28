@@ -8,6 +8,7 @@ trait Describe[A] { def describe(a: A): String }
 object Describe {
   implicit val errors: Describe[IngestError] = {
     case FileUnreadable(f, why)         => s"$f: file could not be read ($why)"
+    case WrongHeader(f, found)          => s"$f: the first line is not the header we expect: '$found'"
     case WrongFieldCount(f, l, n)       => s"$f:$l: expected 5 fields, found $n"
     case MissingField(f, l, name)       => s"$f:$l: missing $name"
     case BadDate(f, l, t)               => s"$f:$l: '$t' is not a valid date"
@@ -22,7 +23,7 @@ object Report {
   def describe[A](a: A)(implicit d: Describe[A]): String = d.describe(a)
 
   def writeLines(path: String, header: String, lines: List[String]): Unit =
-    Using(new PrintWriter(path, "UTF-8")) { w => w.println(header); lines.foreach(w.println) }.get
+    Using(new PrintWriter(path, "UTF-8")) { w => w.println(header); lines.foreach(w.println); if (w.checkError()) throw new java.io.IOException(s"could not write $path") }.get
 
   def csv(t: Transaction): String = s"${t.id},${t.date},${t.account},${t.kind.toString.toUpperCase},${t.amount},${t.file}"
 }

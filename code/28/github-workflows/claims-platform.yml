@@ -1,7 +1,7 @@
 # Chapter 28: CI/CD for the claims platform. Since Chapter 30 it builds the capstone (part-06-capstone/chapter-30/code/claims-platform).
 #   every pull request:       build, all tests (including the governance policy rules), package, validate the bundle
 #   every push to main:       ... then deploy to dev, run, check; then QA, run, check
-#   every tag vX.Y.Z:         build that exact commit, then deploy to prod after a person approves (environment "prod")
+#   every tag vX.Y.Z:         no new build: take the JAR that QA tested for this commit, then deploy to prod after a person approves
 #   manual run (any ref):     deploy that ref to one environment: this is also how a rollback is done
 name: claims-platform
 
@@ -35,7 +35,8 @@ defaults:
     working-directory: part-06-capstone/chapter-30/code/claims-platform
 
 jobs:
-  build:
+  build:                     # never for production: that job takes the JAR that was already tested
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.target != 'prod')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -49,16 +50,16 @@ jobs:
         run: |
           V=$(sbt -batch -error -Dsbt.color=false 'print version' | tail -n 1 | tr -d '[:space:]')
           echo "version=$V" >> "$GITHUB_OUTPUT"; echo "version $V"
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$V" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match build.sbt version $V"; exit 1; fi
       - name: Test (unit, contract, property, governance policy)
         run: sbt -batch -Dsbt.color=false test
       - name: Package
-        run: sbt -batch -Dsbt.color=false package && ls -l target/*.jar
+        run: sbt -batch -Dsbt.color=false package && cd target && sha256sum claims-platform-*.jar | tee claims-platform.sha256   # its fingerprint
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
           name: claims-platform-jar
-          path: part-06-capstone/chapter-30/code/claims-platform/target/claims-platform-*.jar
+          path: |
+            part-06-capstone/chapter-30/code/claims-platform/target/claims-platform-*.jar
+            part-06-capstone/chapter-30/code/claims-platform/target/claims-platform.sha256
           if-no-files-found: error
 
   validate:
@@ -108,17 +109,31 @@ jobs:
         run: bash ops/ci_deploy.sh qa ${{ needs.build.outputs.version }}
 
   deploy-prod:
-    needs: build
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.target == 'prod')
     runs-on: ubuntu-latest
     environment: prod        # required reviewer + only v* tags: a person approves every production deployment
+    permissions: {contents: read, actions: read}      # actions: read, to download the JAR of an earlier run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Which run tested this commit in dev and QA?
+        id: tested
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          RUN=$(gh run list --workflow claims-platform.yml --commit "$GITHUB_SHA" --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$RUN" ]; then echo "::error::no successful run on main for $GITHUB_SHA: this commit was never tested in QA"; exit 1; fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"; echo "using the JAR of run $RUN"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: {name: claims-platform-jar, path: part-06-capstone/chapter-30/code/claims-platform/target}
+        with: {name: claims-platform-jar, path: part-06-capstone/chapter-30/code/claims-platform/target, run-id: "${{ steps.tested.outputs.run }}", github-token: "${{ github.token }}"}
+      - name: Is it that exact JAR, and the version of the tag?
+        id: jar
+        run: |
+          (cd target && sha256sum --check claims-platform.sha256)
+          V=$(basename target/claims-platform-*.jar .jar); V=${V#claims-platform-}; echo "version=$V" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$V" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the JAR's version $V"; exit 1; fi
       - uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad
       - name: Deploy to prod, run, check
         env:
           DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
-        run: bash ops/ci_deploy.sh prod ${{ needs.build.outputs.version }}
+        run: bash ops/ci_deploy.sh prod ${{ steps.jar.outputs.version }}

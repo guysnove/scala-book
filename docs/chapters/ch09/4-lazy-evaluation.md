@@ -14,7 +14,7 @@ lesson: 4
 | `filter`, `select`, `withColumn`, `map`, `join`, `groupBy` | `count`, `collect`, `take`, `show`, `first`, `write`, `foreach` |
 | take almost no time | this is where the time goes |
 
-Every operation in Spark is one of two kinds. Transformations, like filter, select, with column, join and group by, return a new DataFrame. But they don’t process any data. They just add a step to a plan. They’re cheap to call. Actions, like count, collect, take, show and write, are different. They need an actual answer, so they make Spark run the plan: they trigger jobs on the cluster. A simple rule: if it returns a DataFrame, it’s a transformation. If it returns something else, a number, an array, or nothing because it wrote a file, it’s an action.
+Every operation in Spark is one of two kinds. Transformations, like filter, select, with column, join and group by, return a new DataFrame. But they don’t process any data. They just add a step to a plan. They’re cheap to call. Actions, like count, collect, take, show and write, are different. They need an actual answer, so they make Spark run the plan: they trigger jobs on the cluster. A simple rule: if it returns a DataFrame, it’s a transformation. If it returns something else, a number, an array, or nothing because it wrote a file, it’s an action. The word `count` shows why you should look at the result: `sales.count()` returns a number, so it is an action. But `sales.groupBy("store").count()` returns a new DataFrame with a column of counts, so it is a transformation, and nothing runs yet.
 
 ## Lazy evaluation
 

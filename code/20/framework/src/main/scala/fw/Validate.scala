@@ -21,6 +21,8 @@ object Validate {
       chk(modes(d.target.mode), s"$at: unknown target mode '${d.target.mode}'")
       chk(d.target.table.count(_ == '.') == 1, s"$at: target table '${d.target.table}' must be database.table")
       chk(d.target.mode != "merge" || d.target.keys.nonEmpty, s"$at: mode merge needs keys")
+      chk(d.target.mode != "append" || Set("csv", "json")(d.source.kind) || d.source.kind == "jdbc" && d.source.options.contains("watermark"),
+        s"$at: mode append needs a source that remembers its progress (files, or jdbc with a watermark)")
       d.dependsOn.filterNot(names.contains).foreach(x => p += s"$at: depends on unknown dataset '$x'")
       for (m <- d.mapping) {
         try CatalystSqlParser.parseDataType(m.dataType) catch { case _: Exception => p += s"$at: column ${m.target}: unknown type '${m.dataType}'" }

@@ -30,6 +30,17 @@ class ProcessorSpec extends AnyFunSuite with Matchers {
     o.balances("NW-1001") shouldBe BigDecimal(-75) // 100 - 150 - 15 fee - 10
   }
 
+  test("the overdraft limit is checked before the fee, so the fee can take the balance past the limit") {
+    val student  = Account("NW-2001", "Ben Hughes", Segment.Student, BigDecimal(40))
+    val withRule = settings.copy(overdraftLimits = Map(Segment.Student -> BigDecimal(100)))
+    def after(amount: String) =
+      Processor.run(List(student), List(tx("T1", 2, Kind.Payment, amount, "NW-2001")), withRule, nov).balances("NW-2001")
+    after("125.00") shouldBe BigDecimal("-100.00") // 40 - 125 - 15
+    after("125.01") shouldBe BigDecimal("-100.01")
+    after("140.00") shouldBe BigDecimal("-115.00") // exactly at the limit, and then the fee
+    after("140.01") shouldBe BigDecimal("40")      // rejected: nothing changes
+  }
+
   test("duplicates, unknown accounts and other months are rejected, not dropped") {
     val o = Processor.run(
       List(amara),

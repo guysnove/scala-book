@@ -31,29 +31,31 @@ The program wrote 1,047,860 sales over seven days. It broke 6,250 of them on pur
 
 ## Step 0: start Spark
 
-{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 6-36}}
+{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 6-18}}
 
 Now the pipeline program. The comments at the top describe the plan: landing, then bronze, silver and gold. The program starts by creating a Spark session: the entry point to Spark. It gives the application a name, and switches on Delta Lake. And `local[*]` says: run Spark inside this one program, using every processor core on this machine. On Databricks, this line goes, and the same code uses a whole cluster.
 
 ## Step 1, bronze: keep everything
 
-{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 37-50}}
+{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 20-26}}
 
 Read every CSV file in the landing folder, using the header line for column names. Every column is read as plain text: nothing can fail here, nothing is lost. Then add two metadata columns: `source_file`, the name of the file each row came from, and `ingested_at`, when it was loaded. Then save it, as a Delta table. Raw data, kept safe, and traceable.
 
 ## Step 2, silver: clean and check
 
-{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 51-58}}
+{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 28-44}}
 
-First, give each column its real type. `sold_at` becomes a timestamp, `quantity` a whole number, `unit_price` a decimal with two places, because money must never be stored as an approximate number. Then check the rules, and label each problem in a column called `problem`: an impossible date or time, a missing store, or a quantity that isn’t positive.
+First, give each column its real type. `sold_at` becomes a timestamp, `quantity` a whole number, `unit_price` a decimal with two places, because money must never be stored as an approximate number. Then check the rules, and label each problem in a column called `problem`: an impossible date or time, a missing store, a quantity that isn’t positive, or a missing price.
+
+Note the test `col("quantity").isNull || col("quantity") <= 0`. If the text is not a number at all, such as `two`, the conversion gives null, meaning no value. A comparison with null is neither true nor false, so `<= 0` alone would let that row through without a word. Always test for null separately.
 
 Rows with no problem have an empty label. Then split. Rows with a problem go to a quarantine table: kept, not deleted, so someone can investigate. Good rows lose their duplicates: a sale sent twice counts once, based on its transaction id. And we add the amount, quantity times price.
 
 ## Step 3, gold: answer the question
 
-{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 59-75}}
+{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 46-64}}
 
-Join the clean sales with the stores, to find each sale’s region, and with the products. Group by day and region, add up the amounts and count the sales, and save that as the gold table: daily revenue by region. And finally, step 4, serve: print how many rows arrived, how many were clean, and how many were set aside, the reasons, and the revenue for the first day.
+Join the clean sales with the stores, to find each sale’s region, and with the products. Group by day and region, add up the amounts and count the sales, and save that as the gold table: daily revenue by region. And finally, step 4, serve: print how many rows arrived, how many were clean, and how many were set aside, the reasons, and the revenue for the first day of the week, Monday 9 November.
 
 ## The first run fails
 
@@ -79,9 +81,9 @@ That’s where the time begins. Spark even suggests a fix. Think before applying
 
 ## The repair: convert, flag, quarantine
 
-{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 30-46}}
+{{code 01/retail-pipeline/src/main/scala/retail/RetailPipeline.scala 31-39}}
 
-So we change two lines. `try_to_timestamp` converts the text if it can, and gives null, meaning no value, if it can’t. `try_cast` does the same for the quantity. The bad rows don’t crash the job anymore; and because our rules already say a null `sold_at` means impossible date or time, those rows land in quarantine, labeled. We didn’t hide the problem; we moved it to where someone can deal with it. This pattern, convert, flag, quarantine, is one you’ll use in every pipeline.
+The code in step 2 already contains the repair. `try_to_timestamp` converts the text if it can, and gives null if it can’t. `try_cast` does the same for the quantity and the price. The bad rows don’t crash the job anymore; and because our rules already say a null `sold_at` means impossible date or time, those rows land in quarantine, labeled. We didn’t hide the problem; we moved it to where someone can deal with it. This pattern, convert, flag, quarantine, is one you’ll use in every pipeline.
 
 ## The second run works
 

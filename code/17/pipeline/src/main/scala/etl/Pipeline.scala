@@ -51,11 +51,18 @@ object Pipeline {
     spark.catalog.tableExists("ops.step_runs") &&
       !spark.table("ops.step_runs").filter(col("batch_date") === date && col("step") === step && col("status") === "SUCCEEDED").isEmpty
 
-  /** The dates the latest successful run of `step` for this batch date changed. Read from the record, so a gold step that
-    * runs later (after a failure, in another run) still knows what to recompute. */
-  def affectedDates(spark: SparkSession, date: String, step: String): Seq[String] =
-    spark.table("ops.step_runs").filter(col("batch_date") === date && col("step") === step && col("status") === "SUCCEEDED")
-      .orderBy(desc("finished_at")).select("affected_dates").head(1).headOption.map(_.getString(0)).filter(_.nonEmpty).map(_.split(",").toSeq).getOrElse(Nil)
+  def lastSuccess(spark: SparkSession, date: String, step: String): Option[java.sql.Timestamp] =
+    if (!spark.catalog.tableExists("ops.step_runs")) None
+    else Option(spark.table("ops.step_runs").filter(col("batch_date") === date && col("step") === step && col("status") === "SUCCEEDED")
+      .agg(max("finished_at")).first().getTimestamp(0))
+
+  /** The dates that `step` changed for this batch date since `reader` last succeeded. Read from the record, so a gold step
+    * that runs later (after a failure, in another run) still knows everything it must recompute. */
+  def affectedDates(spark: SparkSession, date: String, step: String, reader: String): Seq[String] = {
+    val since = lastSuccess(spark, date, reader)
+    spark.table("ops.step_runs").filter(col("batch_date") === date && col("step") === step && col("status") === "SUCCEEDED" && since.fold(lit(true))(t => col("finished_at") > t))
+      .select("affected_dates").collect().flatMap(_.getString(0).split(",")).filter(_.nonEmpty).distinct.sorted.toSeq
+  }
 
   def run(spark: SparkSession, conf: PipelineConf, batchDates: Seq[String], force: Boolean): Boolean = {
     import spark.implicits._

@@ -9,7 +9,7 @@ lesson: 3
 
 ### What is a step?
 
-{{code 17/pipeline/src/main/scala/etl/Step.scala 1-31}}
+{{code 17/pipeline/src/main/scala/etl/Step.scala 1-20}}
 
 The modular design. Every step receives a `StepContext`: the run id, the batch date it’s processing, its own configuration, and the pipeline’s. `param` reads a setting, filling in the date. A Step is one method: run, given Spark and the context, returning a result: `rowsIn`, rows out, the dates it affected, and a note.
 
@@ -17,7 +17,7 @@ That’s the whole contract between the orchestrator and a step. And `Audit.add`
 
 ### Three safe ways to write
 
-{{code 17/pipeline/src/main/scala/etl/Step.scala 32-47}}
+{{code 17/pipeline/src/main/scala/etl/Step.scala 39-67}}
 
 Idempotency means running a step twice has the same effect as running it once. It’s the most important property of a pipeline step, because steps will be re-run: after failures, for backfills, by mistake. Writers holds three idempotent patterns. `overwrite`, for small reference tables: replace everything. `replacePartitions`: replace exactly the partitions this run is responsible for, using Delta’s replace where.
 
@@ -31,15 +31,25 @@ The bronze step. Error handling starts with a clear failure: if the day’s file
 
 ### The silver step
 
-{{code 17/pipeline/src/main/scala/etl/steps/SilverDispensing.scala 7-30}}
+{{code 17/pipeline/src/main/scala/etl/steps/SilverDispensing.scala 7-35}}
 
-The silver step. Read the mapping file. Apply it to this batch’s bronze rows: each mapping row becomes a CAST of the expression, AS the target column, in one `selectExpr`. Remove re-sent duplicates by transaction id, and compute the row hash. Then the key question for everything downstream: which event dates does this batch change? A left anti join against silver on transaction id and hash finds rows that are new or different; their distinct event dates are the affected dates. And merge into silver by transaction id. The result reports rows inserted and updated, and the affected dates, which the orchestrator records.
+The silver step. Read the mapping file. Apply it to this batch’s bronze rows: each mapping row becomes a CAST of the expression, AS the target column, in one `selectExpr`. Remove exact copies. If one transaction arrived twice with different content, stop: the step can’t know which one is right. Then compute the row hash. Then the key question for everything downstream: which event dates does this batch change? A left anti join against silver on transaction id and hash finds rows that are new or different. Their event dates are affected, and so are the dates that silver holds for them now. Suppose a sale moves from 4 November to 3 November: the third must go up, and the fourth must go down.
+
+Then comes a small line with a big job: `Pending.add` writes these dates down, before the merge. And only then, merge into silver by transaction id. The result reports rows inserted and updated, and the affected dates, which the orchestrator records.
+
+### Why write the dates down first?
+
+{{code 17/pipeline/src/main/scala/etl/Step.scala 22-37}}
+
+Imagine that the computer stops right after the merge, before the step is recorded as done. The next run starts silver again. But silver is already up to date, so nothing is different, and the step would report: no dates changed. Gold would do nothing, and its totals would stay wrong, with every step green.
+
+With the list on disk, the next run still finds the dates, because they were added after the last recorded success. The rule is general: write down what still has to happen before you change the thing that tells you about it. The test `RecoverySpec` plays exactly this case: a corrected date, and a stop between the merge and the record.
 
 ### The gold steps
 
 {{code 17/pipeline/src/main/scala/etl/steps/Gold.scala 4-33}}
 
-The gold steps share a base class. First come the affected dates. They are read from the recorded result of the silver step for this batch date, and not passed in memory. So a gold step that runs later, in a different run after a failure, still knows exactly what to recompute.
+The gold steps share a base class. First come the affected dates. They are read from the recorded result of the silver step for this batch date, and not passed in memory. They cover every success of silver since this gold step last succeeded. So a gold step that runs later, in a different run after a failure, still knows exactly what to recompute.
 
 If nothing changed, it does nothing. Otherwise it rebuilds those event dates from silver, and replaces exactly those partitions. Each gold table is then just its own logic: daily store sales joins the stores, and adds up transactions, items and revenue.
 

@@ -31,7 +31,7 @@ The results match the experiment. Inner: two rows. Left: four, with nulls for me
 
 Left semi: claims C1 and C2, with only the claim columns. Left anti: claims C3 and C4. The traps. One claim joined to two plans gave two rows: duplicate keys multiply rows, and totals double. Always check the key is unique on the side you’re joining to. And null keys never match, not even each other: zero rows.
 
-The null safe operator, `<=>`, matches them: one row. On the real data: 906,000 rows after both left joins, exactly as many as we started with, which proves the members and providers keys are unique. 86 claim versions have a member that doesn’t exist. And 3,750 of the 5,000 members have at least one claim in system A.
+The null safe operator, `<=>`, matches them: one row. On the real data: 906,000 rows after both left joins, exactly as many as we started with. So no claim matched twice. That does not prove that every key is unique: a member without claims could be there twice, and this count would not change. Test the table itself: group it by its key, and look for counts above 1. 86 claim versions have a member that doesn’t exist. And 3,750 of the 5,000 members have at least one claim in system A.
 
 ## Which plan was valid on that day?
 

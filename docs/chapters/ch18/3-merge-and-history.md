@@ -60,7 +60,7 @@ From the same stream of changes we maintain two tables, the slowly changing dime
 
 ### The history
 
-{{code 18/claims-cdc/src/main/scala/cdc/ClaimsCdc.scala 79-85}}
+{{code 18/claims-cdc/src/main/scala/cdc/ClaimsCdc.scala 79-86}}
 
 History. Which claims did this batch touch? For those, take every change we know: already applied, plus ready now. Compute all their versions again with the versions function. Recomputing a claim’s whole chain, instead of just closing the last version, is what lets a late change land in the middle. Then one MERGE on `claim_id` and lsn, so a version is identified by the change that created it. Matched, with a different `valid_to`: update `valid_to` and `is_current`; that’s a version being closed, or re-split by a late change.
 

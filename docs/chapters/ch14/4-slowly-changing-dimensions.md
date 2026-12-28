@@ -30,7 +30,7 @@ When we load facts, each claim gets the surrogate key of the version in force on
 
 {{code 14/claims-warehouse/src/main/scala/dw/Scd.scala 1-31}}
 
-`Scd.scala` holds both types as reusable functions on Delta tables. Type 1 is a single MERGE: when the business key matches and any of the columns is distinct from the new value, overwrite it, in every version. IS DISTINCT FROM is equals that also treats two nulls as the same. Type 2 begins by finding the real changes. Join the incoming changes to the current versions, and keep only those that are newer and actually change a value. A change to the plan the member already has is not a change.
+`Scd.scala` holds both types as reusable functions on Delta tables. Type 1 is a single MERGE: when the business key matches and any of the columns is distinct from the new value, overwrite it, in every version. IS DISTINCT FROM means “not equal”, but it can handle null: two nulls are not distinct, and a null and a value are distinct. Type 2 begins by finding the real changes. Join the incoming changes to the current versions, and keep only those that are newer and actually change a value. A change to the plan the member already has is not a change.
 
 {{code 14/claims-warehouse/src/main/scala/dw/Scd.scala 32-59}}
 

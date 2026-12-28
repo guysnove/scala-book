@@ -15,9 +15,9 @@ Amara’s account is NW-1001, with £350. And you can build as many as you need,
 
 ## Our first class
 
-{{code 04/oop-basics/src/main/scala/Classes.scala 5-32}}
+{{code 04/oop-basics/src/main/scala/Classes.scala 1-32}}
 
-The first line is both the class’s name and its constructor: the values you must give to create an account. `val owner` and `val number` become fields: outside code can read them, and they never change. `openingBalance`, without `val`, is just a constructor parameter: used inside, not visible outside.
+The line that starts with `class` is both the class’s name and its constructor: the values you must give to create an account. `val owner` and `val number` become fields: outside code can read them, and they never change. `openingBalance`, without `val`, is just a constructor parameter: used inside, not visible outside.
 
 Inside is `private var balance`. It’s a field that changes, so a `var`, but private: only code inside this class can see or change it. `currentBalance` is a public method that lets others read the balance, but not change it.
 

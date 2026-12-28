@@ -82,8 +82,8 @@ object ClaimsCdc {
 
   /** Compare silver's live claims with the source system's own snapshot of the same day. */
   def reconcile(spark: SparkSession, day: String): Unit = {
-    val snap = spark.read.option("header", "true").csv(s"data/snapshots/claims_$day.csv").select(col("claim_id"), col("status"), col("amount").cast("decimal(12,2)").as("amount"))
-    val mine = spark.table("silver.claims_current").filter(!col("is_deleted")).select("claim_id", "status", "amount")
+    val snap = spark.read.option("header", "true").csv(s"data/snapshots/claims_$day.csv").select(col("claim_id"), col("member_id"), col("provider_id"), col("status"), col("amount").cast("decimal(12,2)").as("amount"))
+    val mine = spark.table("silver.claims_current").filter(!col("is_deleted")).select("claim_id", "member_id", "provider_id", "status", "amount")
     val (onlySource, onlySilver) = (snap.exceptAll(mine).count(), mine.exceptAll(snap).count())
     println(f"  reconcile with the source snapshot of $day: source ${snap.count()}%,d claims, silver ${mine.count()}%,d; rows only in source $onlySource, only in silver $onlySilver -> ${if (onlySource + onlySilver == 0) "MATCH" else "DIFFERENT"}")
   }

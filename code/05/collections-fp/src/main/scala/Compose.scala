@@ -7,7 +7,7 @@ object Compose {
   val cleanCategory: String => String = trim andThen upper andThen noSpaces       // left to right
   val sameThing: String => String = noSpaces compose upper compose trim           // right to left
 
-  val parse: String => Option[BigDecimal] = s => s.trim.toDoubleOption.map(d => BigDecimal(d))
+  val parse: String => Option[BigDecimal] = s => scala.util.Try(BigDecimal(s.trim)).toOption   // straight from text: no Double in between
   val positive: Option[BigDecimal] => Option[BigDecimal] = _.filter(_ > 0)
   val parseAmount: String => Option[BigDecimal] = parse andThen positive
 

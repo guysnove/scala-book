@@ -10,10 +10,10 @@ object ReadText {
     lines.printSchema(); lines.show(3, truncate = false)
     val pattern = """^(\S+ \S+) (\w+)\s+(\w+) user=(\w+) ms=(\d+)$"""
     val events = lines.select(
-      to_timestamp(regexp_extract(col("value"), pattern, 1)).as("ts"),
+      try_to_timestamp(regexp_extract(col("value"), pattern, 1)).as("ts"),
       regexp_extract(col("value"), pattern, 2).as("level"),
       regexp_extract(col("value"), pattern, 4).as("user"),
-      regexp_extract(col("value"), pattern, 5).cast("int").as("ms"))
+      regexp_extract(col("value"), pattern, 5).try_cast("int").as("ms"))
     events.show(3)
     events.groupBy("level").agg(count(lit(1)).as("events"), round(avg("ms"), 1).as("avg_ms")).orderBy("level").show()
     spark.stop()

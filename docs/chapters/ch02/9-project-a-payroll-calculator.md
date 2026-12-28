@@ -76,6 +76,7 @@ Here’s a professional habit: check a program’s result by hand, at least once
 | fewer than 40 hours, pay near the tax-free limit | no overtime, small tax | Ben |
 | exactly 40 hours | the boundary: no overtime, no negative hours | Chloe |
 | meals under the limit | `min` must not raise the amount | Chloe |
+| a part of an hour (7.5 hours at £12.35 = 92.625) | the normal pay must be rounded too | Dana |
 | miles that give half a penny (12.5 × 0.45 = 5.625) | the rounding rule: half up, 5.63 | Chloe |
 | pay below £240 | tax must be 0, not negative | the exercises |
 
@@ -90,6 +91,16 @@ Meals under the limit test that min doesn’t raise the amount. And 12 and a hal
 Ben Hughes worked 22.5 hours, with no miles and no meals. `min` and `max` did their job without any “if”. But look at the line for the meals: a plain 0, not 0.00. We typed 0, a `BigDecimal` with no decimal places, and `min` kept it as it was.
 
 That is a small bug in the output, found by testing a second case. The fix is one call, `setScale(2)`, and it’s part of an exercise. Real programs are full of little things like this, and testing different cases is how you find them.
+
+## Half an hour that stopped the program
+
+{{output 02-118b}}
+
+Dana Price worked 7.5 hours at £12.35. That is exactly £92.625: half a penny again, this time in the normal pay. The first version of this program printed the normal pay with `setScale(2)`, without a rounding rule. For 740.00 that is fine. For 92.625, Scala refuses to guess, and the program stopped with an `ArithmeticException: Rounding necessary`.
+
+The fix is the second value in `setScale(2, RoundingMode.HALF_UP)`: it says how to round. Now the payslip shows £92.63. The mistake stayed hidden as long as everyone in the tests worked a “nice” number of hours. That is why the list above now has a case with a part of an hour.
+
+One more detail about rounding. With 42 hours at £12.35, the overtime rate is exactly £18.525. The payslip shows it as £18.53, but the program calculates with the exact rate: 2 × 18.525 = £37.05, not 2 × 18.53 = £37.06. Round only what you show, not what you still calculate with.
 
 ## Exactly on the boundary
 

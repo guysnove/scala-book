@@ -22,7 +22,15 @@ object ReportingPipeline {
   def metrics(spark: SparkSession, table: String) =
     spark.sql(s"DESCRIBE HISTORY $table LIMIT 1").first().getAs[scala.collection.Map[String, String]]("operationMetrics")
 
+  /** init deletes databases, so it may only run in the lab: Spark on this computer, with its tables inside this project's folder. */
+  def requireLab(spark: SparkSession): Unit = {
+    val here = new File("").getAbsoluteFile.toURI.getPath; val warehouse = new java.net.URI(spark.conf.get("spark.sql.warehouse.dir")).getPath
+    if (!spark.sparkContext.master.startsWith("local") || !warehouse.startsWith(here))
+      sys.error(s"init deletes the databases bronze, silver and gold. It stops here: $warehouse is not this project's own warehouse.")
+  }
+
   def init(spark: SparkSession): Unit = {
+    requireLab(spark)
     Seq("bronze", "silver", "gold").foreach(db => spark.sql(s"DROP DATABASE IF EXISTS $db CASCADE"))
     Seq("bronze", "silver", "gold").foreach(db => spark.sql(s"CREATE DATABASE $db"))
     spark.sql("""CREATE TABLE bronze.order_changes (
@@ -63,7 +71,11 @@ object ReportingPipeline {
 
     // 2. SILVER: one change per order (latest wins), then MERGE. Older changes than what we hold are ignored.
     spark.sql(s"""CREATE OR REPLACE TEMP VIEW changes AS
-                 |SELECT * FROM bronze.order_changes WHERE ingest_date = DATE'$day'
+                 |SELECT * EXCEPT (customer_id, channel, amount),   -- an update may leave these empty: take the last value that was sent
+                 |       last_value(customer_id, true) OVER (PARTITION BY order_id ORDER BY changed_at) AS customer_id,
+                 |       last_value(channel, true) OVER (PARTITION BY order_id ORDER BY changed_at) AS channel,
+                 |       last_value(amount, true) OVER (PARTITION BY order_id ORDER BY changed_at) AS amount
+                 |FROM bronze.order_changes WHERE ingest_date = DATE'$day'
                  |QUALIFY row_number() OVER (PARTITION BY order_id ORDER BY changed_at DESC) = 1""".stripMargin)
     val distinctOrders = spark.table("changes").count()
     val hasCoupon = spark.table("changes").columns.contains("coupon_code")

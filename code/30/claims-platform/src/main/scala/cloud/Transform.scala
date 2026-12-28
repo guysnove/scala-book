@@ -34,6 +34,15 @@ object Transform {
       rule("bad updated_at", col("updated_at").isNull))).cast("array<string>"))
   }
 
+  /** Two different versions of the truth: the same claim, version, time and file, but other content. No rule can choose
+    * between them, so none of them is valid: a person must ask the sender. */
+  def flagConflicts(df: DataFrame): DataFrame = {
+    val same = Window.partitionBy("claim_id", "version", "updated_at", "source_file")
+    df.withColumn("_contents", size(collect_set(struct("member_id", "service_date", "amount", "status")).over(same)))
+      .withColumn("issues", when(size(col("issues")) === 0 && col("_contents") > 1, array(lit("conflicting copies"))).otherwise(col("issues")))
+      .drop("_contents")
+  }
+
   /** One row per claim: the highest version; for the same version, the latest update; then the latest file.
     * A total order, so the result never depends on how Spark happens to partition the data. (BUG-17: ties.) */
   def latest(df: DataFrame): DataFrame = {

@@ -56,7 +56,7 @@ Spark measures everything it does: every task’s run time, CPU time, garbage co
 
 ## Put it into the pipeline
 
-{{code 29/claims-platform/src/main/scala/cloud/CloudPipeline.scala 60-80}}
+{{code 29/claims-platform/src/main/scala/cloud/CloudPipeline.scala 65-85}}
 
 In the pipeline, the listener is registered before the work starts, and its rows are appended to a table, `ops.stage_metrics`, with the run id and the day. And if the load fails, it logs an ERROR event with the error’s class and message, still keeps the metrics, then fails as before. A failed run is exactly when you want the most information.
 

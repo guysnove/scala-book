@@ -197,7 +197,7 @@ fee-match:
 savings-loop:
   chapter: 3
   title: When is the goal reached?
-  task: Write `months(goal, deposit)`. Start with 0 and add the deposit every month. Return how many months it takes until the balance is **at least** the goal.
+  task: Write `months(goal, deposit)`. Start with 0 and add the deposit every month. Return how many months it takes until the balance is **at least** the goal. The deposit is always more than 0; with a deposit of 0 the loop would never end.
   start: |
     object Main {
       def months(goal: Int, deposit: Int): Int = {
@@ -1167,3 +1167,169 @@ sql-idempotent:
     probe: SELECT claim_id, status FROM silver ORDER BY claim_id
     hint: C3 is known now, so it must be updated, not added.
   extra: CREATE TABLE silver (claim_id TEXT PRIMARY KEY, status TEXT); INSERT INTO silver VALUES ('C1','SENT'),('C2','PAID'); CREATE TABLE batch (claim_id TEXT, status TEXT); INSERT INTO batch VALUES ('C1','PAID'),('C3','SENT');
+spend-per-currency:
+  chapter: 23
+  title: Euros and dollars don’t add up
+  task: 'Write `spend(payments)`: the total for each currency, in the columns `currency` and `total`. Count only payments in `EUR`, `USD` or `GBP`. A payment without a currency, or with another one, must not be in any total.'
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def spend(payments: DataFrame): DataFrame = {
+        payments.agg(sum("amount").as("total")) // One total for everything. That can’t be right.
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val payments = Seq(("EUR", 10), ("USD", 10), ("EUR", 5), (null, 2)).toDF("currency", "amount")
+        spend(payments).show()
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def spend(payments: DataFrame): DataFrame = {
+        payments.filter(col("currency").isin("EUR", "USD", "GBP"))
+          .groupBy("currency").agg(sum("amount").as("total"))
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val payments = Seq(("EUR", 10), ("USD", 10), ("EUR", 5), (null, 2)).toDF("currency", "amount")
+        spend(payments).show()
+        spark.stop()
+      }
+    }
+  hints:
+  - '`groupBy("currency")` before `agg` gives one row for each currency.'
+  - 'Keep only what you know: `filter(col("currency").isin("EUR", "USD", "GBP"))`. For a missing currency, `isin` gives null, and `filter` keeps only rows where the answer is true.'
+  - 'Be careful with the opposite question. `!isin(…)` is also null for a missing currency, so a rule that looks for bad rows needs `isNull` too.'
+  tests:
+  - label: two currencies
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.spend(Seq(("EUR", 10), ("USD", 10), ("EUR", 5)).toDF("currency", "amount")).select("currency", "total").orderBy("currency").collect().mkString(" ")) }'
+    say: gives 15 euros and 10 dollars
+    hint: There must be one row for each currency, not one total of 25.
+    lines:
+    - '[EUR,15] [USD,10]'
+  - label: a missing and an unknown currency
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.spend(Seq(("GBP", 7), (null, 2), ("XYZ", 100)).toDF("currency", "amount")).select("currency", "total").orderBy("currency").collect().mkString(" ")) }'
+    say: gives only 7 pounds
+    hint: The payment without a currency and the one in XYZ must not be in the result.
+    lines:
+    - '[GBP,7]'
+may-we-publish:
+  chapter: 26
+  title: May we publish?
+  task: 'A file with `landed` rows arrived. The pipeline counted the `accepted` rows and the `quarantined` rows separately. Write `decide(landed, accepted, quarantined)`. If every row has its place, the answer is `publish`. If rows are missing, it is `stop: 1 missing`, with the right number. If there are too many, it is `stop: 1 too many`.'
+  start: |
+    object Main {
+      def decide(landed: Int, accepted: Int, quarantined: Int): String = {
+        val good = landed - quarantined
+        if (good + quarantined == landed) "publish" else "stop" // Can this ever say stop?
+      }
+
+      def main(args: Array[String]): Unit =
+        println(decide(100, 95, 4))
+    }
+  model: |
+    object Main {
+      def decide(landed: Int, accepted: Int, quarantined: Int): String = {
+        val difference = landed - (accepted + quarantined)
+        if (difference == 0) "publish"
+        else if (difference > 0) s"stop: $difference missing"
+        else s"stop: ${-difference} too many"
+      }
+
+      def main(args: Array[String]): Unit =
+        println(decide(100, 95, 4))
+    }
+  hints:
+  - 'The first version never uses `accepted`. It calculates the good rows from the other two numbers, so its check is always true.'
+  - 'Calculate `landed - (accepted + quarantined)`. Zero is good. A number above zero means that rows are missing.'
+  tests:
+  - label: decide(100, 95, 4)
+    add: 'println(Main.decide(100, 95, 4))'
+    say: 'gives stop: 1 missing'
+    hint: 95 and 4 are 99, but 100 rows landed.
+    lines:
+    - 'stop: 1 missing'
+  - label: decide(100, 96, 4)
+    add: 'println(Main.decide(100, 96, 4))'
+    say: gives publish
+    hint: 96 and 4 are exactly 100.
+    lines:
+    - publish
+  - label: decide(100, 99, 4)
+    add: 'println(Main.decide(100, 99, 4))'
+    say: 'gives stop: 3 too many'
+    hint: Too many rows are a mistake too. Perhaps some were counted twice.
+    lines:
+    - 'stop: 3 too many'
+same-rows:
+  chapter: 30
+  title: Is it really the same table?
+  task: 'Write `sameRows(before, after)`. It is `true` only if both tables hold exactly the same rows, in any order. A row that is there twice must be there twice in the other table too.'
+  start: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def sameRows(before: DataFrame, after: DataFrame): Boolean = {
+        def totals(t: DataFrame) = t.agg(count("*"), sum("amount")).head()
+        totals(before) == totals(after) // Is that enough?
+      }
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val before = Seq(("A", 10), ("B", 20)).toDF("claim", "amount")
+        val after = Seq(("A", 20), ("B", 10)).toDF("claim", "amount")
+        println(sameRows(before, after))
+        spark.stop()
+      }
+    }
+  model: |
+    import org.apache.spark.sql.{DataFrame, SparkSession}
+    import org.apache.spark.sql.functions._
+
+    object Main {
+      def sameRows(before: DataFrame, after: DataFrame): Boolean =
+        before.exceptAll(after).isEmpty && after.exceptAll(before).isEmpty
+
+      def main(args: Array[String]): Unit = {
+        val spark = SparkSession.builder().master("local[2]").appName("Exercise").getOrCreate()
+        import spark.implicits._
+        val before = Seq(("A", 10), ("B", 20)).toDF("claim", "amount")
+        val after = Seq(("A", 20), ("B", 10)).toDF("claim", "amount")
+        println(sameRows(before, after))
+        spark.stop()
+      }
+    }
+  hints:
+  - '`before.exceptAll(after)` gives the rows that are only in the first table. It counts copies too.'
+  - 'Ask in both directions, and check that both answers are empty: `x.isEmpty && y.isEmpty`.'
+  tests:
+  - label: two amounts were swapped
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.sameRows(Seq(("A", 10), ("B", 20)).toDF("claim", "amount"), Seq(("A", 20), ("B", 10)).toDF("claim", "amount"))) }'
+    say: gives false
+    hint: Both tables have 2 rows and a total of 30. Compare the rows themselves.
+    lines:
+    - 'false'
+  - label: the same rows in another order
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.sameRows(Seq(("A", 10), ("B", 20)).toDF("claim", "amount"), Seq(("B", 20), ("A", 10)).toDF("claim", "amount"))) }'
+    say: gives true
+    hint: A table has no order, so the order must not matter.
+    lines:
+    - 'true'
+  - label: one row twice, and one row missing
+    add: '{ val spark = org.apache.spark.sql.SparkSession.builder().master("local[2]").getOrCreate(); import spark.implicits._; println(Main.sameRows(Seq(("A", 10), ("A", 10), ("B", 10)).toDF("claim", "amount"), Seq(("A", 10), ("B", 10), ("B", 10)).toDF("claim", "amount"))) }'
+    say: gives false
+    hint: Use `exceptAll`, not `except`. `except` ignores how many copies there are.
+    lines:
+    - 'false'

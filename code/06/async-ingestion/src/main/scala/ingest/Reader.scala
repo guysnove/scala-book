@@ -6,10 +6,14 @@ import scala.io.Source
 import scala.util.Using
 
 object Reader {
+  val header = "id,date,account,type,amount"
+
   def readFile(dir: String, file: String)(implicit ec: ExecutionContext): Future[Either[IngestError, FileResult]] =
     Future {
       Using(Source.fromFile(s"$dir/$file", "UTF-8"))(_.getLines().toList).toEither match {   // Try -> Either
         case Left(e)      => Left(FileUnreadable(file, e.getClass.getSimpleName))
+        case Right(lines) if !lines.headOption.exists(_.trim == header) =>       // empty file, or no header line
+          Left(WrongHeader(file, lines.headOption.getOrElse("(empty file)").take(60)))
         case Right(lines) =>
           val body = lines.drop(1).zipWithIndex.map { case (text, i) => Validate.line(file, i + 2, text) }  // +2: header is line 1
           Right(FileResult(file, body.size, body))

@@ -66,4 +66,4 @@ The pipeline’s own logic deserves tests, and the most important is the orderin
 
 {{output 17-048}}
 
-Four tests, all passing, in seconds, with no data: the three we saw, and one checking that date ranges include both ends, the kind of off by one error that silently skips the last day of a backfill. In a real project you’d add tests that run each step on tiny input tables, like Chapter 12’s transformation tests, and a test that every SQL expression in the mapping parses.
+Four tests, all passing, in seconds, with no data (`RecoverySpec`, from the lesson on steps, was added later and needs real tables): the three we saw, and one checking that date ranges include both ends, the kind of off by one error that silently skips the last day of a backfill. In a real project you’d add tests that run each step on tiny input tables, like Chapter 12’s transformation tests, and a test that every SQL expression in the mapping parses.

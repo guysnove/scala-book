@@ -54,7 +54,7 @@ object Payroll {
     println(line)
     println(s"PAYSLIP  $name")
     println(line)
-    println(f"${s"Normal   $normalHours h x £$rate"}%-32s £${normalPay.setScale(2)}%10s")
+    println(f"${s"Normal   $normalHours h x £$rate"}%-32s £${normalPay.setScale(2, RoundingMode.HALF_UP)}%10s")
     println(f"${s"Overtime $overtimeHours h x £$overtimeRate"}%-32s £${overtimePay.setScale(2, RoundingMode.HALF_UP)}%10s")
     println(f"${"Gross pay"}%-32s £$gross%10s")
     println(f"${s"Tax (20% above £$taxFreePerWeek)"}%-32s-£$tax%10s")

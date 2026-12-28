@@ -11,13 +11,15 @@ lesson: 2
 
 Before orchestrating, make each stage a job an orchestrator can run. Every job extends this Job class. It takes the date as its first argument; reads Airflow’s run id and try number from environment variables Airflow sets, or says manual. It runs the stage inside try: success, or failure with the exception’s message; either way it records the outcome in `ops.job_runs`. And it exits with code 0 for success, and 1 for failure. That exit code is the entire interface: the orchestrator needs nothing else to know whether to continue, retry or stop.
 
-{{code 19/claims-jobs/src/main/scala/orch/Jobs.scala 19-49}}
+{{code 19/claims-jobs/src/main/scala/orch/Jobs.scala 16-47}}
 
-The stages are short objects: Ingest, Validate, Transform, Reconcile, Report, and Quarantine. Validate doesn’t decide what happens next: it measures, and prints `QUALITY=PASS`, WARN or FAIL as its result. The decision belongs to the workflow. Transform accepts a sleep option, to simulate a slow run to test the time limit.
+The stages are short objects: Ingest, Validate, Transform, Reconcile, Report, and Quarantine. Validate doesn’t decide what happens next: it measures, and prints `QUALITY=PASS`, WARN or FAIL as its result. The decision belongs to the workflow. A file without any rows is a FAIL: zero divided by zero is not a number, and it is not above any limit, so without that line an empty file would pass. Transform accepts a sleep option, to simulate a slow run to test the time limit.
 
-{{code 19/claims-jobs/src/main/scala/orch/Jobs.scala 50-77}}
+{{code 19/claims-jobs/src/main/scala/orch/Jobs.scala 49-85}}
 
-And Reconcile has a planted transient failure: if a marker file exists, it deletes it and fails with a simulated metastore busy error, so the first attempt fails and a retry succeeds. Both simulations are clearly labeled in the code.
+Reconcile gives every row exactly one fate, in the same order as Transform: first rejected, then duplicate, and what is left must be in silver. The order matters. If one row were counted as rejected and as a duplicate too, the sum would be one too high, and a correct day would fail.
+
+Reconcile also has a planted transient failure: if a marker file exists, it deletes it and fails with a simulated metastore busy error, so the first attempt fails and a retry succeeds. Both simulations are clearly labeled in the code.
 
 ## The script that starts a job
 

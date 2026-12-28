@@ -53,7 +53,7 @@ Now the everyday DataFrame transformations, on just eight rows, to keep the resu
 
 {{output 10-035}}
 
-The results. `select` computed revenue for eight sales. Look at the third row: 207.42000000000002. That’s a double: three times 69.14 can’t be represented exactly in binary. Exactly why money should be a decimal.
+The results. `select` computed revenue for eight sales. Look at the third row: 207.42000000000002. That’s a double: three times 69.14 can’t be represented exactly in binary. Exactly why money should be a decimal, from the start: declare the price as a decimal in the schema. Converting the total to a decimal at the end only hides the small errors that were already added up.
 
 {{output 10-036}}
 

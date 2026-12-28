@@ -48,6 +48,7 @@ object Lifecycle {
     val mapped = Mapping(input, d.mapping)
     val transformed = d.transforms.foldLeft(mapped)((df, s) => Transforms.get(s.kind)(spark, ctx, df, s.args)).cache()
     val afterTransforms = transformed.count()
+    if (afterTransforms > read) throw new IllegalStateException(s"the transforms turned $read rows into $afterTransforms: something multiplies rows")
     val (valid0, bad) = Rules(transformed, d.rules)
     val valid = valid0.withColumn("_run_id", lit(ctx.runId)).withColumn("_loaded_at", current_timestamp()).cache()
     val (nValid, nBad) = (valid.count(), bad.count())
@@ -55,6 +56,7 @@ object Lifecycle {
       .write.format("delta").mode("append").saveAsTable(s"${ctx.env.db("quarantine")}.${d.name}")
     Log.event(ctx, d.name, "validated", "valid" -> nValid, "quarantined" -> nBad, "dropped_by_transforms" -> (read - afterTransforms))
     val table = ctx.env.table(d.target.table)
+    Writers.removeLeftovers(spark, ctx, d, r.files, table)
     val before = if (spark.catalog.tableExists(table)) spark.table(table).count() else 0L
     val w = Writers.write(spark, valid, table, d.target)
     val after = spark.table(table).count()

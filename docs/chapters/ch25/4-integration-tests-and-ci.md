@@ -21,7 +21,7 @@ Everything after `--` goes to `ScalaTest`, and `-l` means: leave out tests with 
 
 {{output 25-018}}
 
-Then the 12 property seeds, the parse tests and the validate tests. 33 tests, 33 seconds, including starting sbt and Spark. That’s the loop you run after every change, many times an hour.
+Then the 12 property seeds, the parse tests and the validate tests. 33 tests, 33 seconds, including starting sbt and Spark. That’s the loop you run after every change, many times an hour. (This run is from before `ConflictSpec` was added. With it, there are 34 fast tests, and 40 in all.)
 
 ### The slow tests
 
@@ -55,7 +55,7 @@ The project also contains a GitHub Actions workflow file: on every pull request,
 
 {{code 25/claims-pipeline/src/test/scala/pipe/PipelineSpec.scala 12-39}}
 
-Integration tests run the real `Pipeline.run`, with the real fixture files, writing real Delta tables in a temporary folder. Day 1: 13 rows read, and valid plus quarantined must equal read. Every row accounted for: that reconciliation is the single most valuable assertion a pipeline test can make. Six quarantined; the comment says which and why, worked out by hand.
+Integration tests run the real `Pipeline.run`, with the real fixture files, writing real Delta tables in a temporary folder. Day 1: 13 rows read, and valid plus quarantined must equal read. Every row accounted for: that reconciliation is the single most valuable assertion a pipeline test can make, as long as the three numbers are counted separately. Six quarantined; the comment says which and why, worked out by hand.
 
 Then day 2, on top of day 1: an incremental test. The late copy of version 1 did not undo version 2, and the same version tie went to the later update. And idempotence: run day 2 a second time, and silver and gold must be exactly the same, row for row. That’s what makes a failed run safe to simply run again.
 

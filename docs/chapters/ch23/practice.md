@@ -8,6 +8,12 @@ chapter: 23
 Try every exercise before you open its answer. The answers come from real runs of the solutions.
 { .lead }
 
+## Exercises that check your answer
+
+Write your answer in the box and choose the button to check it. The page runs your code and tells you what is still wrong. You don’t need Kafka, Azure or any other account for this.
+
+{{exercise spend-per-currency}}
+
 ## Guided exercises
 
 ### 1. Kafka
@@ -18,7 +24,7 @@ Create and describe the topic; produce 5,000 events; read three with the console
 
 - The topic has three partitions. They get 1,540, 1,752 and 1,708 events.
 - The two consumers share the work: one reads partition 2, the other reads partitions 0 and 1. Each reads 500 events.
-- The lag is the end of the partition minus the group’s position. For partition 1 it is 4,624 − 500 = 4,124.
+- The lag is the end of the partition minus the group’s position. Right after the first 5,000 events, partition 1 ends at 1,752, so the lag is 1,752 − 500 = 1,252. The output in the lesson was made later, when more events had arrived and the partition ended at 4,624: 4,624 − 500 = 4,124.
 
 See [Kafka: topics and producers](2-kafka-topics-and-producers.md) and [Consumers, groups and offsets](3-consumers-groups-and-offsets.md).
 
@@ -48,7 +54,7 @@ Read `Pipeline.scala`: the rules, the three sinks and checkpoints, the listener.
 
 4,885 valid + 115 in quarantine = 5,000 on the topic, and no transaction appears twice.
 
-The 115 are 35 invalid amounts, 31 broken messages, 28 missing accounts and 21 unknown currencies. The table by category has only 5 windows so far, because append waits until a window is final. See [Project: checking transactions](6-project-checking-transactions.md).
+The 115 are 35 invalid amounts, 31 broken messages, 28 missing accounts and 21 unknown currencies. The table by category and currency has only the first window so far, because append waits until a window is final. See [Project: checking transactions](6-project-checking-transactions.md).
 
 </details>
 

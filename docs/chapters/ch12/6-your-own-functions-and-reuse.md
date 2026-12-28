@@ -40,13 +40,13 @@ So: prefer built-in functions. There are hundreds, they’re optimized, handle n
 
 Instead of one long chain of DataFrame code, we write small named functions in an object called Transforms. First, the common shape: ten columns every source is converted to. money: the text to decimal conversion, written once, used everywhere. `fromSystemA`: trims, casts, parses dates with system A’s pattern, normalizes status, splits the codes, and labels the source. `fromSystemB`: renames camel case fields, parses the American date format with `try_to_date`, which returns null instead of failing, and labels the source.
 
-{{code 12/spark-transform/src/main/scala/claims/Transforms.scala 35-49}}
+{{code 12/spark-transform/src/main/scala/claims/Transforms.scala 35-59}}
 
-`withValidation` adds a reason column: the first rule that fails, or null. `dropDuplicateVersions` keeps one row per claim and version, whichever system it came from. And `latestValid`: drop invalid versions, then the window pattern, newest first, row one. Each function takes a DataFrame and returns a DataFrame, so they chain with `.transform`, and each can be tested on its own.
+`withValidation` adds a reason column: the first rule that fails, or null. `dropExactCopies` removes rows that are equal in every column except the source, so a claim that both systems sent counts once. `flagConflicts` looks for something worse: two valid rows with the same claim, the same version and the same time, but a different amount or status. Nobody can say which one is right, so both are set aside with a reason. And `latestValid`: drop invalid versions, then the window pattern, newest first, row one. Each function takes a DataFrame and returns a DataFrame, so they chain with `.transform`, and each can be tested on its own.
 
 ### Test them
 
-{{code 12/spark-transform/src/test/scala/claims/TransformsSpec.scala 5-34}}
+{{code 12/spark-transform/src/test/scala/claims/TransformsSpec.scala 6-54}}
 
 And because they’re small functions, they’re easy to test, with `ScalaTest` from Chapter 7. A test builds a tiny DataFrame by hand, runs one transformation, and checks the result. Here, money must parse currency text, and return null instead of failing on n/a. And `latestValid`: given three versions of claim C1, where version 3 is invalid, it must keep version 2.
 

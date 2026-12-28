@@ -8,7 +8,7 @@ lesson: 3
 ## Two kinds of systems
 
 | Operational (OLTP) | Analytical (OLAP) |
-|---|---|---|
+|---|---|
 | runs the business: record a claim, pay it | explains the business: costs, trends, quality |
 | many small reads and writes, one row at a time | few, large queries over millions of rows |
 | normalized: every fact once | few joins, names that people understand |

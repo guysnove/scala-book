@@ -11,7 +11,7 @@ lesson: 5
 
 The dataset checks. Each metric is a small function: non-null rate, the share of rows with a value; duplicate rate, the share of rows whose key is repeated; orphan rate, the share without a matching reference; row count; hours since the latest record; and the valid rate. And status compares a value with the thresholds: beyond a fail threshold, FAIL; beyond a warn threshold, WARN; otherwise PASS. Two levels matter: warnings tell you something is drifting before it becomes a failure.
 
-{{code 16/data-quality/src/main/scala/dq/Validator.scala 68-80}}
+{{code 16/data-quality/src/main/scala/dq/Validator.scala 74-86}}
 
 ## Where should the limits be?
 
@@ -19,7 +19,7 @@ How do you choose thresholds? From two things: what normal batches look like, wh
 
 ## The gate
 
-{{code 16/data-quality/src/main/scala/dq/QualityPipeline.scala 77-92}}
+{{code 16/data-quality/src/main/scala/dq/QualityPipeline.scala 83-98}}
 
 If any check failed, the batch’s valid rows go to a holding table, `dq.held`, not to silver; the batch is logged as held; and an error alert lists the failed checks. Consumers keep seeing yesterday’s good data, rather than today’s doubtful data. Otherwise the valid rows are appended to `silver.claims` and the batch is logged as published, with a warning alert if any check warned. A held batch isn’t deleted: once someone has investigated, it can be released, or corrected and re-run.
 

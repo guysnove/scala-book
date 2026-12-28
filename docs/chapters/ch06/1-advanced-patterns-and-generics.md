@@ -29,7 +29,7 @@ Each line shows a test, and the first case that matched it. The account of T1, N
 
 Square brackets introduce a type parameter, usually called `A`. `Page[A]` is a page of anything: transactions, customers, strings. Its `map` method has its own type parameter, `B`, because mapping can change the type of the elements.
 
-`firstOr` is a generic function. It works for a `List` of any type, with a default of the same type, and the compiler checks that they match. `paginate` splits any list into pages, and returns a `List[Page[A]]`.
+`firstOr` is a generic function. It works for a `List` of any type, with a default. If you say which type you expect, the compiler checks both: `val n: Int = firstOr(List(1), "no")` does not compile. Without the expected type, `firstOr(List(1), "no")` does compile, because Scala looks for a wider type that fits both, here `Any`. So write the type of a value when it matters. `paginate` splits any list into pages, and returns a `List[Page[A]]`.
 
 Then there is a bound: `[A <: HasAmount]` means that `A` can be any type, as long as it’s a `HasAmount`. That’s what allows `total` to ask each element for its amount, for payments and refunds alike.
 

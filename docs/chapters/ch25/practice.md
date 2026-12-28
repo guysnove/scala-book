@@ -56,7 +56,7 @@ The 33 fast tests took 33 seconds here, together with starting sbt and Spark. Th
 
 There are 6 slow tests, and they took 74 seconds here. Each XML file has the tests of one suite, with their number, failures and times.
 
-`bin/ci.sh` runs the fast tests, then the slow tests, then builds the JAR: 39 tests in all. It moves the reports after each step. Otherwise, the second run would replace the first reports with empty ones. See [Integration tests, and CI](4-integration-tests-and-ci.md).
+`bin/ci.sh` runs the fast tests, then the slow tests, then builds the JAR: 40 tests in all. It moves the reports after each step. Otherwise, the second run would replace the first reports with empty ones. See [Integration tests, and CI](4-integration-tests-and-ci.md).
 
 </details>
 

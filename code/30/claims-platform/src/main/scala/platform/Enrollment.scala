@@ -34,16 +34,30 @@ object Enrollment {
     snap.withColumn("extract_day", lit(day).cast("date")).withColumn("extracted_at", current_timestamp())
       .write.format("delta").mode("overwrite").option("replaceWhere", s"extract_day = '$day'").saveAsTable(s"$cat.bronze.member_plans_raw")
     val dim = s"$cat.silver.member_plans"
-    val ch = changes(spark.table(dim).filter(col("is_current")), snap).cache()
-    val (newRows, changed) = (ch.filter(col("change") === "NEW").count(), ch.filter(col("change") === "CHANGED").count())
-    ch.createOrReplaceTempView("plan_changes")
-    spark.sparkContext.setJobDescription("scd2")
-    // type 2: close the open row of every member whose plan changed, then open a row for every new or changed plan
-    spark.sql(s"""MERGE INTO $dim d USING plan_changes c ON d.member_id = c.member_id AND d.is_current AND c.change = 'CHANGED'
-                 |WHEN MATCHED THEN UPDATE SET d.valid_to = date_sub(c.effective_from, 1), d.is_current = false""".stripMargin)
-    spark.sql(s"""INSERT INTO $dim SELECT member_id, plan, effective_from AS valid_from, DATE'$OpenEnd' AS valid_to, true AS is_current FROM plan_changes""")
+    val (newRows, changed) = applySnapshot(spark, dim, snap)
     Log("run" -> a.get("run_id").getOrElse("local"), "event" -> "enrollment", "day" -> day, "extract_rows" -> n, "new" -> newRows,
       "changed" -> changed, "unchanged" -> (n - newRows - changed), "dimension_rows" -> spark.table(dim).count())
+  }
+
+  /** Bring the dimension up to date with today's extract. Returns (new members, changed plans). */
+  def applySnapshot(spark: SparkSession, dim: String, snap: DataFrame): (Long, Long) = {
+    val ch = changes(spark.table(dim).filter(col("is_current")), snap).cache()
+    // a change that starts before the open period started would give a period that ends before it begins: a person must look
+    val backdated = ch.filter(col("change") === "CHANGED").join(spark.table(dim).filter(col("is_current")).select("member_id", "valid_from"), "member_id")
+      .filter(col("effective_from") <= col("valid_from")).count()
+    require(backdated == 0, s"$backdated plan changes start before the current plan of the member started: $dim is unchanged")
+    val counts = (ch.filter(col("change") === "NEW").count(), ch.filter(col("change") === "CHANGED").count())
+    ch.createOrReplaceTempView("plan_changes")
+    spark.sparkContext.setJobDescription("scd2")
+    // type 2, in ONE statement: close the open row of every changed member (close_id matches), and open a row for every new or
+    // changed plan (close_id is null, so it never matches). As two statements, a stop between them would leave members without a plan.
+    spark.sql(s"""MERGE INTO $dim d USING (
+                 |  SELECT member_id AS close_id, * FROM plan_changes WHERE change = 'CHANGED' UNION ALL SELECT NULL AS close_id, * FROM plan_changes) c
+                 |ON d.member_id = c.close_id AND d.is_current
+                 |WHEN MATCHED THEN UPDATE SET d.valid_to = date_sub(c.effective_from, 1), d.is_current = false
+                 |WHEN NOT MATCHED THEN INSERT (member_id, plan, valid_from, valid_to, is_current)
+                 |  VALUES (c.member_id, c.plan, c.effective_from, DATE'$OpenEnd', true)""".stripMargin)
+    counts
   }
 }
 

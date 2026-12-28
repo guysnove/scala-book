@@ -21,7 +21,7 @@ Run `opt.Plans` and `opt.Rules`. Name every change between the analyzed and opti
 - `1 + 1 = 2` disappeared.
 - Spark added `isnotnull` for the join key.
 
-The benchmark: pushdown reads 13,966 rows instead of 3 million, but the time is about the same, because the data is small. Reading 1 column instead of 9 is about six times faster. See [Catalyst and query plans](1-catalyst-and-query-plans.md) and [Pushdown, pruning and folding](2-pushdown-pruning-and-folding.md).
+The benchmark: pushdown reads 13,966 rows instead of 3 million, but the time is about the same, because the data is small. The query on 1 column is about six times faster than the one that touches all 9. That includes the extra calculations of the second query, not only the reading. See [Catalyst and query plans](1-catalyst-and-query-plans.md) and [Pushdown, pruning and folding](2-pushdown-pruning-and-folding.md).
 
 </details>
 

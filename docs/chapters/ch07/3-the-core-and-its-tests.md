@@ -75,11 +75,13 @@ A `ScalaTest` suite. `ParserSpec` extends `AnyFunSuite`, a style where each test
 
 `RulesSpec`. Test data built in the test itself: settings, a student account with £40, and a helper that builds a payment. And the most valuable kind of test: a boundary. A student may go overdrawn to exactly -£100: a payment of £140 from £40 is allowed. One penny more, £140.01, is rejected, with the exact balance and limit. Bugs live at boundaries, so tests should too.
 
+One question is easy to miss: does the limit include the £15 fee? Here it does not. The rule checks the payment, and the fee comes after it. So a payment of £140 is allowed, and then the fee takes the balance to -£115. The bank could also decide that the limit includes the fee; then £125 would be the largest payment. Either rule is fine, as long as somebody decides it. A test in `ProcessorSpec` writes our decision down, with payments of £125, £125.01, £140 and £140.01.
+
 ### Run all the tests
 
 {{output 07-035}}
 
-`sbt test`, at the root, runs every suite in both modules. The names read like a specification of what the program does. 20 tests, in a couple of seconds, and every one passed.
+`sbt test`, at the root, runs every suite in both modules. The names read like a specification of what the program does. 21 tests, in a couple of seconds, and every one passed.
 
 ### A real bug, caught by a test
 
@@ -99,7 +101,7 @@ Put the equals sign back, and all five rules tests pass.
 
 ### The pipeline talks to traits
 
-{{code 07/txn-processor/app/src/main/scala/txn/app/Ports.scala 1-20}}
+{{code 07/txn-processor/app/src/main/scala/txn/app/Ports.scala 1-23}}
 
 How do you test a pipeline without real files? It has to be designed for that. The pipeline doesn’t read files directly: it talks to two small traits, sometimes called ports. `LineSource` gives lines for a path; `ReportSink` writes lines somewhere. In production, `FileLineSource` reads real files, with Using. And `DirectoryReportSink` writes real files into a folder. Main plugs in these real versions.
 

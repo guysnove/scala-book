@@ -7,7 +7,7 @@ lesson: 1
 
 ## A question from the managers
 
-Let’s start with a problem. Northwind Corner Shops is a small chain with eight stores across Britain. Every night, the stores’ tills send the day’s sales to head office: about 150,000 sales a day, over a million a week. On Monday morning, the managers ask a simple question: how much did each region sell yesterday? Simple to ask. But the answer is buried in a million lines of raw data, some of which are wrong. Northwind and its data are made up for this book. The problem is completely real, and solving it is what data engineers do.
+Let’s start with a problem. Northwind Corner Shops is a small chain with eight stores across Britain. Every night, the stores’ tills send the day’s sales to head office: about 150,000 sales a day, over a million a week. On Monday morning, the managers ask a simple question about last week: how much did each region sell, day by day? Simple to ask. But the answer is buried in a million lines of raw data, some of which are wrong. Northwind and its data are made up for this book. The problem is completely real, and solving it is what data engineers do.
 
 ## What the managers see, and what arrives
 

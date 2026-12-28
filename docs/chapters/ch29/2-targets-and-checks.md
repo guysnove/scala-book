@@ -28,7 +28,7 @@ The targets are a Scala case class. Each field is one promise, with a comment th
 
 {{code 29/claims-platform/src/main/scala/obs/Checks.scala 43-57}}
 
-The checks are plain functions: measurements in, a result out. No Spark, no cluster. The quarantine rate: below the warning level it’s OK; above it, it’s a warning, or critical beyond 5%. And the drift checks, for volume and the mean amount, compare a day with the median of earlier days. Always earlier days only: a day must never be part of its own baseline, or a bad day would partly excuse itself. With no history yet, there’s nothing to compare, so the check passes and says so.
+The checks are plain functions: measurements in, a result out. No Spark, no cluster. The quarantine rate: below the warning level it’s OK; above it, it’s a warning, or critical beyond 5%. And the drift checks, for volume and the mean amount, compare a day with the median of earlier days. Always earlier days only: a day must never be part of its own baseline, or a bad day would partly excuse itself. With no history yet, there’s nothing to compare, so the check passes and says so. One special case: if the median is zero, a percentage makes no sense. Going from nothing to something then counts as a change, and the check reports it.
 
 ## Test the checks
 

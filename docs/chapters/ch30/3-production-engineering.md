@@ -9,7 +9,7 @@ lesson: 3
 
 {{output 30-015}}
 
-64 tests run on every change: the rules of the pipeline from Chapter 25, governance from Chapter 27, monitoring from Chapter 29, and the tests of this chapter.
+64 tests run on every change: the rules of the pipeline from Chapter 25, governance from Chapter 27, monitoring from Chapter 29, and the tests of this chapter. (This run is from December 2026. Later, `WholePlatformSpec` was added: five tests that run the steps together on real Delta tables, and break something on purpose. Now there are 69.)
 
 ## The new tests of this chapter
 

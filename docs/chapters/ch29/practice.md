@@ -46,7 +46,7 @@ That is the point of writing targets as code: nobody can change one without noti
 - The load succeeds, and the monitor fails: the mean amount is $124,871 instead of about $1,250.
 - The raw rows show the cause. Almost no amount has a decimal point, so the amounts are in cents.
 - Loading the corrected file again does not repair silver, because the versions and times are the same.
-- So restore silver to the version before the bad load, and then load the day again.
+- So restore silver to the version before the bad load, and then load the day again. If later days were already loaded, load them again too, in order.
 
 [Incident 1: find it](4-incident-1-find-it.md) and [Incident 1: fix it](5-incident-1-fix-it.md) show a complete report, with times, causes and actions.
 
@@ -74,7 +74,7 @@ Quarantine any claim line above $100,000 with the issue `amount above maximum`. 
 
 `flag(validated)` adds `amount above maximum` to `issues` when `amount > 100000`, after `Transform.validate`, so every other rule is unchanged.
 On the real incident file (300,000 rows), **181,065 rows (60.4%) are quarantined**, of which 179,259 are for this rule.
-`quarantine_rate` would then be CRITICAL (above 5%), and silver wouldn’t change. Not every cents amount is above $100,000: an action like this narrows the gap, and the format contract closes it.
+`quarantine_rate` would then be CRITICAL (above 5%), and these rows would not reach silver. But note who protects silver here. The monitor runs after the load: it detects a problem, and cannot prevent it. What keeps the rows out is the rule inside the pipeline. To stop the rest of a bad day too, check the quarantine rate before the merge. Not every cents amount is above $100,000: an action like this narrows the gap, and the format contract closes it.
 
 </details>
 

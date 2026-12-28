@@ -15,7 +15,7 @@ The orchestrator’s loop, for each batch date and each step in dependency order
 
 The variable `FAIL_STEP` lets us inject a failure for practice. The step’s class is created by name, from the configuration, and run with its context. On success, it records lineage: the step, its inputs, the tables it depends on plus any source file, and its output. And on any exception, the step is recorded as FAILED with the error message, and the loop carries on with whatever doesn’t depend on it. Every outcome, succeeded, failed, blocked or already done, is appended to `ops.step_runs`.
 
-{{code 17/pipeline/src/main/scala/etl/Pipeline.scala 60-89}}
+{{code 17/pipeline/src/main/scala/etl/Pipeline.scala 67-96}}
 
 ### First run
 

@@ -15,7 +15,7 @@ A stage isn’t finished until its last task is, so a stage is as slow as its sl
 
 {{diagram 21-024}}
 
-The classic repair is called salting. Our join key is `provider_id`, and P00001 has over a million claims, all destined for one task. We add a salt: a random number from zero to seven on every claim. The join key becomes `provider_id` and salt, so the hot provider’s claims split into eight groups of about 130,000, which hash to different partitions. The other side must match every salt, so each provider row is copied eight times, once per salt. The small side grows eightfold, the hot key’s work is spread over eight tasks, and the join result is exactly the same.
+The classic repair is called salting. Our join key is `provider_id`, and P00001 has over a million claims, all destined for one task. We add a salt: a random number from zero to seven on every claim. The join key becomes `provider_id` and salt, so the hot provider’s claims split into eight groups of about 130,000, which can hash to different partitions. “Can”, because eight salts do not always land in eight different places: two of them may share a partition. Measure where they land. The other side must match every salt, so each provider row is copied eight times, once per salt. The small side grows eightfold, the hot key’s work is spread over eight tasks, and the join result is exactly the same.
 
 {{spark 21/Skew | The program asks each partition how many rows it holds, before and after salting. Change the 8 to 2 or 32, and compare the largest partitions.}}
 

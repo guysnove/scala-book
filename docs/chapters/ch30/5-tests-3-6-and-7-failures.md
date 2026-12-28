@@ -15,7 +15,7 @@ The clearinghouse sent the file of 6 November again, under a new name, with the 
 
 {{output 30-030}}
 
-This failure was planned. Day 7’s file arrived cut off halfway through the transfer. Validation read it to the end, hit the end of the compressed stream too early, and rejected it: “Unexpected end of ZLIB input stream”. Nothing reached bronze. The ingest task failed the run, on purpose, and the monitor reported freshness critical.
+This failure was planned. Day 7’s file arrived cut off halfway through the transfer. Validation read it to the end, hit the end of the compressed stream too early, and rejected it: “Unexpected end of ZLIB input stream”. Nothing reached bronze: this was the only claims file of the day, so there was nothing else to load. The ingest task failed the run, on purpose, and the monitor reported freshness critical.
 
 ## Try again, or repair?
 

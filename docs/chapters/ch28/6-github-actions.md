@@ -9,13 +9,13 @@ lesson: 6
 
 {{code 28/github-workflows/claims-platform.yml 1-28}}
 
-The workflow is one file in the repository. The comment at the top says what happens when: pull requests are built, tested and validated; pushes to main also deploy to dev and QA; version tags deploy to production; and a manual run can deploy any version anywhere, which is also how you roll back. The triggers look only at the folder of this project, so other chapters don’t start deployments. There are also two safety settings. Permissions: the workflow’s own GitHub token may only read the code. Concurrency: never two deployments at once; a second one waits.
+The workflow is one file in the repository. The comment at the top says what happens when: pull requests are built, tested and validated; pushes to main also deploy to dev and QA; version tags bring the tested JAR to production; and a manual run can deploy any version anywhere, which is also how you roll back. The triggers look only at the folder of this project, so other chapters don’t start deployments. There are also two safety settings. Permissions: the workflow’s own GitHub token may only read the code. Concurrency: never two deployments at once; a second one waits.
 
 ## The build job
 
-{{code 28/github-workflows/claims-platform.yml 41-62}}
+{{code 28/github-workflows/claims-platform.yml 38-63}}
 
-Every action is pinned to an exact commit, not a version tag that its owner could move: a supply chain precaution. The version comes from `build.sbt`, and for a release, the tag must match it: tag v1.2.0 with a build saying 1.3.0 would stop right here. Then every test, then the JAR is uploaded as the run’s artifact, for the deploy jobs to download.
+Every action is pinned to an exact commit, not a version tag that its owner could move: a supply chain precaution. The version comes from `build.sbt`. Then every test runs. Then the JAR is built, and its SHA-256 fingerprint is written into a small file next to it. Both are uploaded as the run’s artifact, for the deploy jobs to download.
 
 ## One script for every environment
 
@@ -24,6 +24,8 @@ Every action is pinned to an exact commit, not a version tag that its owner coul
 Each deploy job runs one script, the same for every environment. Validate, plan, deploy; then run the job, wait for it, and check the result. And it keeps its own log in the environment’s log volume, as an audit trail next to the cluster logs. The first real run shows a mistake in exactly this part.
 
 ## The first run: a red cross
+
+<p class="earlier">The output below is from the original run in December 2026. The workflow was improved afterwards: the lesson on releases explains how. The new version has not run on GitHub yet.</p>
 
 {{output 28-034}}
 
@@ -51,4 +53,4 @@ The run on GitHub kept its log in the volume of dev. It shows the deployment, th
 
 {{code 28/claims-platform/ops/validate_deploy.sh 1-21}}
 
-Because the input is the book’s fixed synthetic files, the right answer is known exactly. That’s a smoke test for data pipelines: run on known input, compare with the known answer. Seven checks: the run succeeded; the job is tagged with the version we released, and runs that version’s JAR; three days loaded; every row reconciled; 742,290 claims in silver; 68,370 rows in gold. A unit test can’t tell you a deployment is wired correctly. This can.
+Because the input is the book’s fixed synthetic files, the right answer is known exactly. That’s a smoke test for data pipelines: run on known input, compare with the known answer. Seven checks: the run succeeded; the job is tagged with the version we released, and runs that version’s JAR; three days loaded; every row reconciled, from the counts that the pipeline made separately; 742,290 claims in silver; 68,370 rows in gold. A unit test can’t tell you a deployment is wired correctly. This can.

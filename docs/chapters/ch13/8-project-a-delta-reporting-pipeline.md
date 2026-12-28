@@ -13,33 +13,35 @@ lesson: 8
 
 ## Create the tables
 
-{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 25-55}}
+{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 25-53}}
 
-`init`. Three databases, bronze, silver and gold. The bronze table keeps every raw change, plus the ingest date and the source file name, for lineage: you can always trace a row back to the file it came from. `silver.orders`: one row per order. `order_id` is declared NOT NULL, and deletion vectors are on, because this table gets many small updates. A CHECK constraint allows only the five known statuses. Then the million historical orders are loaded, and the gold reports built for the first time.
+`init` starts from nothing, so it first deletes three databases with very common names: bronze, silver and gold. On a shared system, that could be somebody else’s work. That is why `requireLab` comes first. It stops the program unless Spark runs on this computer, with its tables inside this project’s folder. Every command that deletes should check where it is before it starts.
+
+Then it creates the three databases. The bronze table keeps every raw change, plus the ingest date and the source file name, for lineage: you can always trace a row back to the file it came from. `silver.orders`: one row per order. `order_id` is declared NOT NULL, and deletion vectors are on, because this table gets many small updates. A CHECK constraint allows only the five known statuses. Then the million historical orders are loaded, and the gold reports built for the first time.
 
 ## Step 1: bronze
 
-{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 56-76}}
+{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 55-70}}
 
 The program reads the day’s JSON, with the hidden `_metadata` column, which tells us each row’s source file name. It finds columns that it hasn’t seen before, like `coupon_code`, and reports them. Then it writes with `replaceWhere`: replace only the rows for this ingest date. Run day 3 twice, and the second run replaces the rows of day 3 instead of adding them again. That’s what makes bronze idempotent. `mergeSchema` is set only when a new column has arrived, so schema changes are deliberate, and visible in the log.
 
 ## Step 2: silver
 
-{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 77-95}}
+{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 72-95}}
 
-From the day’s bronze rows, QUALIFY keeps only the latest change per order: duplicates and superseded changes disappear. A label, user metadata, is stored with each commit, so the history says which day a version belongs to. The MERGE, with schema evolution, so the `coupon_code` column of day 3 can be added to silver. WHEN MATCHED, update only if the change is newer than what we hold: late events can’t overwrite newer information.
+From the day’s bronze rows, QUALIFY keeps only the latest change per order: duplicates and superseded changes disappear. One detail: an update may contain only what changed, for example a new status without the amount. If an order is placed and shipped on the same day, the latest change alone would lose the amount. `last_value(amount, true)` takes the last amount that was really sent. A label, user metadata, is stored with each commit, so the history says which day a version belongs to. The MERGE, with schema evolution, so the `coupon_code` column of day 3 can be added to silver. WHEN MATCHED, update only if the change is newer than what we hold: late events can’t overwrite newer information.
 
 WHEN NOT MATCHED, insert. And we take the counts from MERGE’s own result. A first version of this code read the latest history entry instead, and reported wrong numbers on a re-run: when a MERGE changes nothing, Delta writes no commit, so the latest entry belonged to an earlier operation.
 
 ## Steps 3 and 5: erasure and checks
 
-{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 96-115}}
+{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 97-120}}
 
-For the erasure, `DELETE` and `UPDATE` can’t be used here: Delta doesn’t accept a subquery in their condition. MERGE does the same job with a join: WHEN MATCHED THEN DELETE removes the customer’s record, and a second MERGE unlinks their orders, so revenue totals stay correct. The checks: one row per `order_id`, no missing amounts, and the gold report’s total equals silver’s count. If not, the program fails with an error, so a scheduler would alert someone.
+For the erasure, `DELETE` and `UPDATE` can’t be used here: Delta doesn’t accept a subquery in their condition. MERGE does the same job with a join: WHEN MATCHED THEN DELETE removes the customer’s record, and a second MERGE unlinks their orders, so revenue totals stay correct. This covers only the two silver tables. The raw changes in bronze still connect the order to the customer, so a real erasure must clean bronze too. And the old files stay on disk: with deletion vectors, Delta only marks the rows as deleted. `REORG TABLE … APPLY (PURGE)` rewrites the files without them, and `VACUUM` removes the old files after the retention period. The checks: one row per `order_id`, no missing amounts, and the gold report’s total equals silver’s count. If not, the program fails with an error, so a scheduler would alert someone.
 
 ## Step 4: gold
 
-{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 116-141}}
+{{code 13/spark-lakehouse/src/main/scala/lake/ReportingPipeline.scala 122-141}}
 
 The gold tables are plain SQL, CREATE OR REPLACE TABLE AS SELECT, which in Delta is a new version, not a drop and create, so the reports have history too. Daily sales per channel, with canceled and returned orders counted separately, and net revenue using FILTER. And revenue per country and month, with a CTE that left joins customers, so erased customers become UNKNOWN instead of disappearing, and a rank within each month.
 

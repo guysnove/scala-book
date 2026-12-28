@@ -9,15 +9,15 @@ lesson: 3
 
 ### An object with the same name as its class
 
-{{code 04/oop-basics/src/main/scala/Companion.scala 1-30}}
+{{code 04/oop-basics/src/main/scala/Companion.scala 1-33}}
 
 A companion object is an object with the same name as a class, in the same file. The two can see each other’s private members.
 
 Here, `Money` stores an amount in pence, as a `Long`, which avoids any rounding problem. Its constructor is private: nobody outside can call `new Money` directly. `Money` defines its own `+` and `*`: in Scala, operators are just methods with names made of symbols.
 
-The companion, `object Money`, holds what belongs to the type rather than to one amount: a shared `zero`, and `apply`. `apply` is special: the compiler translates `Money(3, 40)` into `Money.apply(3, 40)`. That’s why you can create `Money`, case classes and `List`s without `new`. Such methods are called factory methods.
+The companion, `object Money`, holds what belongs to the type rather than to one amount: a shared `zero`, and `apply`. `apply` is special: the compiler translates `Money(3, 40)` into `Money.apply(3, 40)`. That’s why you can create `Money`, case classes and `List`s without `new`. Such methods are called factory methods. This one also checks its values: `require` refuses a negative amount, or 100 pence or more.
 
-And `parse` is a safe factory from text. It checks the format, and returns `Some(Money)` if the text is valid, or `None` if not. Because the constructor is private, every `Money` in the program went through one of these doors, so every `Money` is valid.
+And `parse` is a safe factory from text. It checks the format, and returns `Some(Money)` if the text is valid, or `None` if not. Each check has a reason. `.50` has no pounds, and `1.20.` has a dot too many, so both give `None`. Because the constructor is private, every `Money` in the program went through one of these doors, so every `Money` is valid.
 
 {{output 04-027}}
 

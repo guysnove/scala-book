@@ -39,7 +39,7 @@ In dev, the engineer may read and modify everything. In prod, the engineer only 
 
 {{code 27/claims-governance/src/main/scala/gov/Policy.scala 85-104}}
 
-A direct identifier without a mask is a violation. An analyst who can read a confidential or restricted table is a violation. Write access in prod for anyone but the pipeline is a violation. And the last rule was added during this chapter, after the first real apply failed: a table can’t have both column masks and CHECK constraints. You will see why in this lesson.
+A direct identifier without a mask is a violation. There is one exception, by name: `member_id`. The tables need it to be joined, only roles that work with members can read them, and analysts get a pseudonym instead. Be careful with exceptions like this. A new table with a column `member_id` passes the rule without anybody thinking about it. So write down for which tables and roles the exception is meant, and look at it again when a table is added. An analyst who can read a confidential or restricted table is a violation. Write access in prod for anyone but the pipeline is a violation. And the last rule was added during this chapter, after the first real apply failed: a table can’t have both column masks and CHECK constraints. You will see why in this lesson.
 
 ## The tests catch what is not allowed
 

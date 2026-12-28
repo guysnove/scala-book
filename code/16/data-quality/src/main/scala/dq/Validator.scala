@@ -1,6 +1,7 @@
 package dq
 
 import org.apache.spark.sql.{Column, DataFrame, SparkSession}
+import org.apache.spark.sql.expressions.Window
 import org.apache.spark.sql.functions._
 
 /** Applies a contract to a batch: schema check, typed conversion, row rules (errors and warnings), duplicates, dataset checks. */
@@ -13,6 +14,9 @@ object Validator {
     c.fields.filter(f => f.required && !cols(f.name)).map(f => s"missing required field '${f.name}'") ++
       cols.filterNot(n => c.fields.exists(_.name == n)).toSeq.sorted.map(n => s"unexpected field '$n'")
   }
+
+  /** Only a missing required field stops the batch. An unexpected field may be a new optional one: report it, and carry on. */
+  def breaking(problems: Seq[String]): Boolean = problems.exists(_.startsWith("missing"))
 
   /** 2. Row rules generated from the contract's fields, plus its explicit rules. Each is (name, dimension, severity, passes?). */
   def rowRules(c: Contract, batchDate: String): Seq[(String, String, String, Column)] = {
@@ -30,7 +34,8 @@ object Validator {
   def validate(spark: SparkSession, raw: DataFrame, c: Contract, batchDate: String): Outcome = {
     val input = raw.count()
     // exact duplicates: keep one copy, count the rest
-    val dedup = raw.dropDuplicates(); val duplicatesRemoved = input - dedup.count()
+    val absent = c.fields.map(_.name).filterNot(raw.columns.contains)            // optional fields that an older producer doesn't send
+    val dedup = absent.foldLeft(raw)((d, f) => d.withColumn(f, lit(null).cast("string"))).dropDuplicates(); val duplicatesRemoved = input - dedup.count()
     // typed columns next to the raw text (so a failed cast is visible as raw not null, typed null)
     var df = dedup.select(c.fields.flatMap(f => Seq(col(f.name).as(s"_raw_${f.name}"),
       (if (f.dataType == "string") col(f.name) else expr(s"try_cast(`${f.name}` AS ${f.dataType})")).as(f.name))): _*)
@@ -44,8 +49,9 @@ object Validator {
     val failedWarns = array_compact(array(rules.filter(_._3 == "warn").map { case (n, _, _, ok) => when(!ok, lit(n)) }: _*))
     val checked = df.withColumn("_dq_errors", failedErrors).withColumn("_dq_warnings", failedWarns).cache()
     // conflicting duplicates: the same key with different content -> all copies invalid
-    val keyCount = checked.groupBy(c.primaryKey.map(col): _*).agg(count(lit(1)).as("_n"))
-    val withDup = checked.join(keyCount, c.primaryKey).withColumn("_dq_errors", when(col("_n") > 1, array_union(col("_dq_errors"), array(lit("conflicting_duplicate")))).otherwise(col("_dq_errors"))).drop("_n").cache()
+    // A window keeps every row. A join on the key would lose the rows without a key: null never equals null.
+    val withKey = c.primaryKey.map(k => col(k).isNotNull).reduce(_ && _); val sameKey = Window.partitionBy(c.primaryKey.map(col): _*)
+    val withDup = checked.withColumn("_n", count(lit(1)).over(sameKey)).withColumn("_dq_errors", when(withKey && col("_n") > 1, array_union(col("_dq_errors"), array(lit("conflicting_duplicate")))).otherwise(col("_dq_errors"))).drop("_n").cache()
     val fieldCols = c.fields.map(f => col(f.name))
     val valid = withDup.filter(size(col("_dq_errors")) === 0).select(fieldCols :+ col("_dq_warnings"): _*)
     val invalid = withDup.filter(size(col("_dq_errors")) > 0)

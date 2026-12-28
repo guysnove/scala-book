@@ -11,14 +11,14 @@ lesson: 7
 
 | Change | For the users | Version |
 |---|---|---|
-| add an optional field | safe: they ignore it | 1.0 → 1.1 |
+| add an optional field | safe, **if** they accept a field they don’t know, and a file without it | 1.0 → 1.1 |
 | allow a wider range | usually safe | 1.0 → 1.1 |
 | remove or rename a field | **breaking** | 1.x → 2.0 |
 | change the type of a field | **breaking** | 1.x → 2.0 |
 | add a required field | **breaking**: old data doesn’t have it | 1.x → 2.0 |
 | allow a new value | **breaking** for code that handles each value | 1.x → 2.0 |
 
-Contracts change; the point is to change them safely. Adding an optional field is compatible: existing consumers simply ignore it. Relaxing a rule is usually compatible too. These are minor versions: 1.0 to 1.1. Removing or renaming a field, or changing its type, breaks consumers. So does a new required field, which old data can’t satisfy.
+Contracts change; the point is to change them safely. Adding an optional field is compatible, but only if the programs that read the data allow it. That works in two directions. An old program must accept a file with a field that it doesn’t know. And a new program must accept an old file without the new field. Our framework does both: it reports an unknown field and goes on, and it fills a missing optional field with null. A test checks both directions. A program that refuses every unknown field would turn a harmless change into a rejected batch. Relaxing a rule is usually compatible too. These are minor versions: 1.0 to 1.1. Removing or renaming a field, or changing its type, breaks consumers. So does a new required field, which old data can’t satisfy.
 
 These need a major version, 2.0, agreed in advance, usually with both versions delivered side by side for a while. And a subtle one: a new allowed value, say a new status. Any consumer that handles each status, a report with a column per status, quietly mishandles the new one. Treat it as breaking.
 
@@ -43,13 +43,13 @@ These need a major version, 2.0, agreed in advance, usually with both versions d
 
 ### Test the framework
 
-{{code 16/data-quality/src/test/scala/dq/ValidatorSpec.scala 1-25}}
+{{code 16/data-quality/src/test/scala/dq/ValidatorSpec.scala 1-49}}
 
-The framework itself is code, and code needs tests. `ValidatorSpec` uses `ScalaTest`, with tiny inputs and known answers. Thresholds: 0.98 must fail, 0.995 must warn, and 1 must pass. The schema check must find a renamed field: given `claim_id` and `patient_id`, it must report `member_id` missing and `patient_id` unexpected. And compatibility: version 1.1 compatible, version 2 not. If someone changes the framework and breaks one of these behaviors, the build fails.
+The framework itself is code, and code needs tests. `ValidatorSpec` uses `ScalaTest`, with tiny inputs and known answers. Thresholds: 0.98 must fail, 0.995 must warn, and 1 must pass. The schema check must find a renamed field: given `claim_id` and `patient_id`, it must report `member_id` missing and `patient_id` unexpected. And compatibility: version 1.1 compatible, version 2 not. Then two tests with a tiny contract: rows without a key must reach quarantine, and old and new files must both work. If someone changes the framework and breaks one of these behaviors, the build fails.
 
 {{output 16-049}}
 
-Three tests, all passed, in seconds, with no real data. In a team, these run in continuous integration on every change, together with `ContractCheck` whenever a contract file changes. Chapter 28 builds that pipeline.
+Five tests, all passed, in seconds, with no real data. In a team, these run in continuous integration on every change, together with `ContractCheck` whenever a contract file changes. Chapter 28 builds that pipeline.
 
 ## The tool landscape
 

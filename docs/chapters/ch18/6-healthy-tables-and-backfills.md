@@ -40,12 +40,17 @@ Time travel: claim 7, as of version 1, after the first batch: submitted, lsn 1,0
 | What happened | What to do | Why it is safe |
 |---|---|---|
 | a batch crashed halfway | run the same batch again | progress is written last |
-| a file was wrong, and is sent again | load that day again | bronze replaces the day; the guard protects silver |
+| a value in the source was wrong | the source sends a **new** event, with a new `lsn` | it is newer, so it wins; the history keeps both |
+| a file was damaged, and is sent again | load that day again | events that were applied are skipped; only missing ones are new |
 | silver had a mistake in its logic | build silver again from bronze | bronze keeps every event |
 | a new table needs the past | backfill from bronze, by date | the events are complete |
-| a bad batch reached silver | `RESTORE` the version before, and run again | Delta keeps old versions |
+| a bad batch reached silver | `RESTORE` both silver tables **and** `ops.applied_events` to the versions before it, and run again | the tables and the progress agree again |
 
-Strategies for when things go wrong, and why each is safe in this design. A crash half way: run the same batch again; progress is written last, and the MERGEs are idempotent. A wrong file, re-sent: reload that day’s bronze and re-apply. A logic bug in silver: rebuild silver entirely from bronze, because bronze keeps every event. A new table needing history: backfill from bronze by date range. And a bad batch that already reached silver: restore the version before it, and re-run. Every one of these depends on two decisions made earlier: keep the raw events, and make every write idempotent.
+Strategies for when things go wrong, and why each is safe in this design. A crash half way: run the same batch again; progress is written last, and the MERGEs are idempotent. A damaged file, re-sent: reload that day’s bronze; the events that were already applied are skipped, and the missing ones are applied.
+
+Be careful with a corrected value under the old number. If the source changes an amount but keeps the same `lsn`, nothing happens: the event is in `ops.applied_events`, so it is skipped, and even without that, the merge only accepts a higher `lsn`. That is on purpose, because an `lsn` stands for one change, forever. A correction is a new change, and needs a new event with a new number.
+
+And the other cases. A logic bug in silver: rebuild silver entirely from bronze, because bronze keeps every event. A new table needing history: backfill from bronze by date range. And a bad batch that already reached silver: restore the version before it, and re-run. Restore the current table, the history and the list of applied events together. If you restore only silver, the list still says “applied”, and the good events are never applied again. Every one of these depends on two decisions made earlier: keep the raw events, and make every write idempotent.
 
 ### Compare in three ways
 
@@ -53,4 +58,4 @@ Strategies for when things go wrong, and why each is safe in this design. A cras
 |---|---|---|
 | the living claims in silver and the source’s own snapshot | build both tables again from all events; the result must be identical | events, duplicates, applied, held and late, in `ops.cdc_batches` |
 
-Reconciliation, three ways. Against the source: compare silver’s live claims with the source’s own snapshot, in both directions, with except all. We do this after every batch. Against a full recompute: rebuild everything from all the events in one go, the simplest possible correct answer, and check the incremental result is identical. This is the most powerful test of an incremental pipeline. And per batch: record how many events arrived, were duplicates, were applied, held back or late, so any day can be explained later. Differences are fine, as long as each one is explained.
+Reconciliation, three ways. Against the source: compare silver’s live claims with the source’s own snapshot, every column, in both directions, with except all. We do this after every batch. Against a full recompute: rebuild everything from all the events in one go, the simplest possible correct answer, and check the incremental result is identical. This is the most powerful test of an incremental pipeline. And per batch: record how many events arrived, were duplicates, were applied, held back or late, so any day can be explained later. Differences are fine, as long as each one is explained.

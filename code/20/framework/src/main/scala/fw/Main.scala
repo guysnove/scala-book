@@ -47,6 +47,7 @@ object Main {
 object Reprocess {
   def apply(spark: org.apache.spark.sql.SparkSession, ctx: RunContext, name: String, from: Option[String]): Seq[Metrics] = {
     val d = ctx.spec.dataset(name)
+    if (d.target.mode == "append" && d.source.kind == "jdbc") throw new IllegalArgumentException(s"$name appends rows from a database: reading them again would double them. Use mode merge.")
     d.source.kind match {
       case "csv" | "json" =>
         val cond = from.fold("true")(f => s"regexp_extract(file, '(\\\\d{4}-\\\\d{2}-\\\\d{2})', 1) >= '$f'")

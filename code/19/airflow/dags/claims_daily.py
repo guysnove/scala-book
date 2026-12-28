@@ -56,8 +56,12 @@ with DAG(
 
     @task.branch
     def decide(quality_line: str):
-        """Conditional execution: publish on PASS or WARN, quarantine on FAIL."""
-        return "quarantine" if "QUALITY=FAIL" in quality_line else "transform"
+        """Conditional execution: publish on PASS or WARN, quarantine on FAIL. Anything else is a problem: stop."""
+        next_task = {"PASS": "transform", "WARN": "transform", "FAIL": "quarantine"}
+        quality = (quality_line or "").rpartition("QUALITY=")[2].strip()
+        if quality not in next_task:
+            raise ValueError(f"no clear quality result in: {quality_line!r}")
+        return next_task[quality]
 
     transform = job("transform", "Transform", extra="--sleep {{ params.transform_sleep }}",
                     execution_timeout=timedelta(seconds=150), retries=0)

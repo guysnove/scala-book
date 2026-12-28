@@ -65,7 +65,7 @@ This is the workflow file for GitHub Actions, GitHub’s own CI service. On ever
 
 {{output 07-079}}
 
-This is a real run of the script. Formatting checked, Scalafix checked, 20 tests passed, the JAR built, and the final line: CI checks passed. If any step had failed, the script would have stopped there with a non-zero exit code.
+This is a real run of the script. Formatting checked, Scalafix checked, 20 tests passed (this run is from before the test about the fee), the JAR built, and the final line: CI checks passed. If any step had failed, the script would have stopped there with a non-zero exit code.
 
 {{ask 07-081}}
 

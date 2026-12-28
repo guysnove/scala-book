@@ -11,6 +11,8 @@ lesson: 7
 
 5,000 more events arrive, continuing in time from 10:08. Partition 2’s offsets now start at 1,708, exactly where the first batch ended.
 
+<p class="earlier">The progress lines on this page are from November 2026, when the program still grouped by category only. It now groups by category and currency, so the state holds about 3 times as many rows. The batches and the watermarks are the same.</p>
+
 {{output 23-035}}
 
 Now the pipeline runs with a five second trigger, set to crash after two micro batches of the valid query. Notice the batch numbers: valid starts at batch 3. It read its checkpoint and continued where the first run ended, with no need to say where. Valid ran batches 3 and 4, quarantine 3 and 4, `by_category` batch 4. Then: simulated crash, the JVM halted, no clean shutdown, no chance to finish what was in flight. Exit code 1.
@@ -25,7 +27,7 @@ Restart, with available now. Valid ran batch 5, the remaining 1,002 rows. Quaran
 
 {{output 23-038}}
 
-And the proof. 10,000 events on the topic; 9,810 valid, 190 quarantined: 10,000. Reconciled, with no duplicate transaction ids, even though one batch of the quarantine ran twice. That’s exactly once output: Kafka can replay the same offsets, the checkpoint knows which ones, and the Parquet sink’s metadata log ignores a batch it has already committed. 15 windows are now closed.
+And the proof. 10,000 events on the topic; 9,810 valid, 190 quarantined: 10,000. Reconciled, with no duplicate transaction ids, even though one batch of the quarantine ran twice. That’s exactly once output: Kafka can replay the same offsets, the checkpoint knows which ones, and the Parquet sink’s metadata log ignores a batch it has already committed. 41 groups of window, category and currency are now closed.
 
 ### What to do after a problem
 
@@ -50,11 +52,11 @@ This time, everything runs at once. The pipeline starts first, with its five sec
 
 {{output 23-041}}
 
-The watermark of the `by_category` query advances steadily, 10:13, 10:15, 10:16, and its state holds 15 to 20 windows: old windows finalized and removed as new ones open. State that stays flat is healthy; state that only grows means a missing or too generous watermark. At the end, the producer’s own report: 3,000 events in 60 seconds.
+The watermark of the `by_category` query advances steadily, 10:13, 10:15, 10:16, and its state holds 15 to 20 rows (45 to 60 with the currency): old windows finalized and removed as new ones open. State that stays flat is healthy; state that only grows means a missing or too generous watermark. At the end, the producer’s own report: 3,000 events in 60 seconds.
 
 {{output 23-042}}
 
-And after the live run: 16,000 on the topic, 15,681 valid, 319 quarantined. Reconciled, no duplicates, 25 closed windows.
+And after the live run: 16,000 on the topic, 15,681 valid, 319 quarantined. Reconciled, no duplicates, 71 closed groups.
 
 {{output 23-043}}
 

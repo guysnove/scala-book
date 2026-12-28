@@ -7,11 +7,19 @@ lesson: 7
 
 ## Only for a tag, only after a yes
 
-{{code 28/github-workflows/claims-platform.yml 110-124}}
+{{code 28/github-workflows/claims-platform.yml 111-139}}
 
-The job for production runs only for a version tag, or a deliberate manual run. And it uses GitHub’s prod environment, which holds the production secret and requires a reviewer: the run stops and waits until a person approves. Then the same script, for prod. Nothing about production is special code: it’s the same steps, gated.
+The job for production runs only for a version tag, or a deliberate manual run. And it uses GitHub’s prod environment, which holds the production secret and requires a reviewer: the run stops and waits until a person approves. Then the same script, for prod. Nothing about the deployment is special: it’s the same steps, gated.
+
+But look at what is missing: this job does not build anything. It asks GitHub which run on `main` tested this exact commit in dev and QA, and downloads the JAR of that run. If there is no such run, it stops. Then it compares the fingerprint of the file, and the version with the tag.
+
+Why so careful? The first version of this workflow built the JAR again for the release. The commit was the same, the name was the same, and the version was the same. But a new build is a new file. A library may have changed in the meantime, or the build machine. Equal names prove that somebody called two files the same. An equal fingerprint proves that they are the same file. So: build once, test that file, and release that file.
+
+One limit: GitHub keeps artifacts for 90 days by default. To go back to an older release, keep its JAR somewhere permanent.
 
 ## The first release is stopped
+
+<p class="earlier">The output below is from the original run in December 2026. At that time, the workflow still built the JAR again for each release. The improved workflow above has not run on GitHub yet.</p>
 
 {{output 28-040}}
 

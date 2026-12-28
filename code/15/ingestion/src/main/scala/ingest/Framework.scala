@@ -7,6 +7,7 @@ import org.apache.spark.sql.{DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 import org.apache.spark.sql.types._
 import scala.io.Source
+import scala.util.control.NonFatal
 
 /** What one source hands back to the framework for one run. */
 case class Extract(data: DataFrame, rejected: DataFrame, rowsRead: Long, files: Seq[String] = Nil,
@@ -26,6 +27,7 @@ object Framework {
     spark.sql(s"CREATE TABLE IF NOT EXISTS ops.ingestion_audit ($auditSchema) USING DELTA")
     spark.sql("CREATE TABLE IF NOT EXISTS ops.watermarks (source STRING, value STRING, updated_at TIMESTAMP) USING DELTA")
     spark.sql("CREATE TABLE IF NOT EXISTS ops.files_ingested (source STRING, file STRING, run_id STRING, ingested_at TIMESTAMP) USING DELTA")
+    spark.sql("CREATE TABLE IF NOT EXISTS ops.attempts (run_id STRING, source STRING, watermark_from STRING, started_at TIMESTAMP) USING DELTA")
     spark.sql("CREATE TABLE IF NOT EXISTS ops.quarantine (source STRING, run_id STRING, reason STRING, raw STRING, source_file STRING) USING DELTA")
   }
   def watermark(spark: SparkSession, source: String): Option[String] =
@@ -33,20 +35,30 @@ object Framework {
   def ingestedFiles(spark: SparkSession, source: String): Set[String] =
     spark.sql(s"SELECT file FROM ops.files_ingested WHERE source = '$source'").collect().map(_.getString(0)).toSet
 
-  /** Recovery: output left behind by FAILED runs is removed before anything else happens. */
-  def recover(spark: SparkSession): Unit = {
-    val failed = spark.sql("SELECT run_id, source FROM ops.ingestion_audit WHERE status = 'FAILED' AND NOT array_contains(split(coalesce(notes, ''), '; '), 'cleaned')").collect()
-    for (r <- failed) {
-      val (run, src) = (r.getString(0), r.getString(1))
-      if (spark.catalog.tableExists(s"bronze.$src")) spark.sql(s"DELETE FROM bronze.$src WHERE _run_id = '$run'")
-      spark.sql(s"DELETE FROM ops.quarantine WHERE run_id = '$run' AND source = '$src'")
-      spark.sql(s"UPDATE ops.ingestion_audit SET notes = concat_ws('; ', notes, 'cleaned') WHERE run_id = '$run' AND source = '$src'")
-      println(s"recovery: removed partial output of FAILED run $run for $src")
-    }
+  def setWatermark(spark: SparkSession, source: String, value: Option[String]): Unit = {
+    spark.sql(s"DELETE FROM ops.watermarks WHERE source = '$source'")
+    value.foreach(v => spark.sql(s"INSERT INTO ops.watermarks VALUES ('$source', '$v', current_timestamp())"))
   }
 
-  /** Runs one source: extract -> bronze (with metadata columns) -> quarantine -> file manifest -> watermark -> audit. */
-  def run(spark: SparkSession, src: IngestSource, runId: String): Unit = {
+  /** Recovery: every attempt is written down before it starts, and crossed out when it succeeds. An attempt that is still
+    * open did not finish: it failed, or the process was killed and could not even say so. Undo everything it wrote. */
+  def recover(spark: SparkSession): Unit =
+    for (r <- spark.sql("SELECT run_id, source, watermark_from FROM ops.attempts").collect()) {
+      val (run, src, wmFrom) = (r.getString(0), r.getString(1), Option(r.getString(2)))
+      val status = spark.sql(s"SELECT max(status) FROM ops.ingestion_audit WHERE run_id = '$run' AND source = '$src'").first().getString(0)
+      if (status != "SUCCEEDED") {                               // SUCCEEDED: only crossing it out was missing
+        if (spark.catalog.tableExists(s"bronze.$src")) spark.sql(s"DELETE FROM bronze.$src WHERE _run_id = '$run'")
+        spark.sql(s"DELETE FROM ops.quarantine WHERE run_id = '$run' AND source = '$src'")
+        spark.sql(s"DELETE FROM ops.files_ingested WHERE run_id = '$run' AND source = '$src'")
+        setWatermark(spark, src, wmFrom)                         // back to where the attempt started
+        println(s"recovery: removed partial output of ${Option(status).getOrElse("INTERRUPTED")} run $run for $src")
+      }
+      spark.sql(s"DELETE FROM ops.attempts WHERE run_id = '$run' AND source = '$src'")
+    }
+
+  /** Runs one source: extract -> bronze (with metadata columns) -> quarantine -> file manifest -> watermark -> audit.
+    * `afterWrite` is called after each write, so a test can stop the program at that exact point. */
+  def run(spark: SparkSession, src: IngestSource, runId: String, afterWrite: String => Unit = _ => ()): Unit = {
     val started = new Timestamp(System.currentTimeMillis())
     val wmFrom = watermark(spark, src.name)
     def audit(status: String, e: Option[Extract], written: Long, note: String) = {
@@ -55,21 +67,26 @@ object Framework {
         e.map(_.rejected.count()).getOrElse(0L), wmFrom.orNull, e.flatMap(_.watermarkTo).orNull, e.map(_.files.mkString(",")).getOrElse(""), note))
         .toDF(auditSchema.split(", ").toSeq.map(_.split(" ")(0)): _*).write.format("delta").mode("append").saveAsTable("ops.ingestion_audit")
     }
+    spark.sql(s"INSERT INTO ops.attempts VALUES ('$runId', '${src.name}', ${wmFrom.fold("NULL")(w => s"'$w'")}, current_timestamp())")
     try {
       val e = src.extract(spark, runId, wmFrom)
       val out = e.data.withColumn("_source", lit(src.name)).withColumn("_run_id", lit(runId)).withColumn("_ingested_at", current_timestamp())
       // count what we write ourselves: an empty write makes no commit, so "the latest history entry" could be an older one
       val written = if (e.rowsRead == 0) 0L else { val o = out.cache(); o.write.format("delta").mode("append").option("mergeSchema", "true").saveAsTable(s"bronze.${src.name}"); o.count() }
+      afterWrite("bronze")
       e.rejected.withColumn("source", lit(src.name)).withColumn("run_id", lit(runId)).select("source", "run_id", "reason", "raw", "source_file")
         .write.format("delta").mode("append").saveAsTable("ops.quarantine")
+      afterWrite("quarantine")
       if (e.files.nonEmpty) { import spark.implicits._
         e.files.map(f => (src.name, f, runId, started)).toDF("source", "file", "run_id", "ingested_at").write.format("delta").mode("append").saveAsTable("ops.files_ingested") }
-      e.watermarkTo.foreach { w => spark.sql(s"DELETE FROM ops.watermarks WHERE source = '${src.name}'")
-        spark.sql(s"INSERT INTO ops.watermarks VALUES ('${src.name}', '$w', current_timestamp())") }
+      afterWrite("files")
+      if (e.watermarkTo.nonEmpty) setWatermark(spark, src.name, e.watermarkTo)
+      afterWrite("watermark")
       audit("SUCCEEDED", Some(e), written, e.notes.mkString("; "))
+      spark.sql(s"DELETE FROM ops.attempts WHERE run_id = '$runId' AND source = '${src.name}'")
       println(f"${src.name}%-10s read ${e.rowsRead}%,7d  written $written%,7d  rejected ${e.rejected.count()}%,4d  watermark ${wmFrom.getOrElse("-")} -> ${e.watermarkTo.getOrElse("-")}" +
         (if (e.notes.nonEmpty) "\n" + e.notes.map("           " + _).mkString("\n") else ""))
-    } catch { case t: Throwable =>
+    } catch { case NonFatal(t) =>                                // the attempt stays open: the next run cleans it up
       audit("FAILED", None, 0, t.getMessage.linesIterator.next().take(200))
       println(f"${src.name}%-10s FAILED: ${t.getMessage.linesIterator.next().take(120)}")
     }
@@ -147,7 +164,7 @@ case class ProductsApi(baseUrl: String, crashAfterPages: Option[Int] = None) ext
     val raw = spark.read.schema(pageSchema).json(s"$dir/page_*.json")      // explicit schema: works even when a page is empty
     val rows = raw.select(explode(col("data")).as("p")).select("p.*").withColumn("updated_at", to_timestamp(col("updated_at")))
     val n = rows.count()
-    val wmTo = rows.agg(max("updated_at")).first().get(0) match { case null => wm; case t => Some(t.toString.replace(' ', 'T').take(19) + "Z") }
+    val wmTo = rows.agg(max("updated_at")).first().get(0) match { case null => wm; case t: java.sql.Timestamp => Some(t.toInstant.toString) }
     val check = if (n == total) s"reconciled: API reported $total, received $n" else s"MISMATCH: API reported $total, received $n"
     if (n != total) sys.error(check)
     Extract(rows, Seq.empty[(String, String, String)].toDF("reason", "raw", "source_file"), n, Nil, wmTo, Seq(s"$fetched page(s) fetched this run, $pages in total; $check"), Some(total))

@@ -7,10 +7,13 @@ class Money private (val pence: Long) {                      // private construc
 
 object Money {                                               // the companion: factory methods and shared values
   val zero: Money = new Money(0)
-  def apply(pounds: Int, pence: Int = 0): Money = new Money(pounds * 100L + pence)
+  def apply(pounds: Int, pence: Int = 0): Money = {
+    require(pounds >= 0 && pence >= 0 && pence < 100, s"not a valid amount: $pounds pounds and $pence pence")
+    new Money(pounds * 100L + pence)
+  }
   def parse(text: String): Option[Money] = {
-    val parts = text.trim.stripPrefix("£").split("\\.")
-    if (parts.length == 2 && parts(1).length == 2 && parts(0).forall(_.isDigit) && parts(1).forall(_.isDigit))
+    val parts = text.trim.stripPrefix("£").split("\\.", -1)                 // -1 keeps an empty last part: "1.20." has three parts
+    if (parts.length == 2 && parts(0).nonEmpty && parts(0).length <= 12 && parts(1).length == 2 && parts(0).forall(_.isDigit) && parts(1).forall(_.isDigit))
       Some(new Money(parts(0).toLong * 100 + parts(1).toLong))
     else None
   }

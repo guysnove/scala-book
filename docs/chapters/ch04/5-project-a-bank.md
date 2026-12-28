@@ -53,7 +53,7 @@ The `DailyWithdrawalLimit` uses the context’s withdrawn today. And the overdra
 
 {{code 04/bank-system/src/main/scala/bank/Ledger.scala 1-31}}
 
-`AccountState` holds the changing state of one account: the account, and its customer. The balance and today’s withdrawals are private vars. Nothing outside this class can change them. Reading is public: `currentBalance`, and `withdrawnOn` a date. And changing is open only to the `bank` package: `private[bank]`. So Main can read balances, but only the ledger, inside the package, can change them, and only through these two methods. Every change goes through one place, which also rounds to pence.
+`AccountState` holds the changing state of one account: the account, and its customer. The balance and the list of accepted withdrawals are private vars. Nothing outside this class can change them. Reading is public: `currentBalance`, and `withdrawnOn`, which adds up the withdrawals of one date. An earlier version remembered only the last day and its total. Then three withdrawals, dated the 1st, the 2nd and again the 1st, could pass the daily limit, because the second date erased the total of the first. A list of withdrawals gives the right answer in any order. And changing is open only to the `bank` package: `private[bank]`. So Main can read balances, but only the ledger, inside the package, can change them, and only through these two methods. Every change goes through one place, which also rounds to pence.
 
 ## The ledger: check, then apply
 

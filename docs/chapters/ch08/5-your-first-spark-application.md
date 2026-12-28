@@ -29,7 +29,7 @@ Chapter 10 covers DataFrames properly; for now, read it like a description of th
 
 {{output 08-036}}
 
-There are three input partitions, because Spark splits the 260 megabytes into chunks of about 128 megabytes, just like HDFS blocks. The totals match the single machine program exactly: same data, same answer. And the time: about 16 and a half seconds, with one task slot.
+There are three input partitions, because Spark splits the 260 megabytes into chunks of about 128 megabytes, just like HDFS blocks. The totals match the single machine program exactly: same data, same answer. And the time: about 16 and a half seconds, with one task slot. (The clock starts inside `main`, just before the file is read, so starting Java and Spark is not included.)
 
 {{output 08-037}}
 

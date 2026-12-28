@@ -5,8 +5,8 @@ ALTER TABLE ${catalog}.bronze.claims_raw ADD COLUMNS (source_system STRING COMME
 CREATE TABLE IF NOT EXISTS ${catalog}.ops.file_log (
   file_name STRING, path STRING, source STRING, system STRING, day STRING, size_bytes BIGINT,
   file_sha256 STRING COMMENT 'SHA-256 of the bytes: the same bytes under another name is a duplicate',
-  status STRING COMMENT 'LOADED, DUPLICATE or REJECTED', reason STRING, rows BIGINT, run_id STRING, logged_at TIMESTAMP)
-COMMENT 'Every file that arrived: fingerprint, decision (LOADED, DUPLICATE, REJECTED), rows';
+  status STRING COMMENT 'LOADED, DUPLICATE, REJECTED or WAITING', reason STRING, rows BIGINT, run_id STRING, logged_at TIMESTAMP)
+COMMENT 'Every file that arrived: fingerprint, decision (LOADED, DUPLICATE, REJECTED, WAITING), rows';
 
 CREATE TABLE IF NOT EXISTS ${catalog}.silver.claims_history (
   claim_id STRING NOT NULL, version INT NOT NULL, member_id STRING NOT NULL, service_date DATE NOT NULL, amount DECIMAL(12,2) NOT NULL,

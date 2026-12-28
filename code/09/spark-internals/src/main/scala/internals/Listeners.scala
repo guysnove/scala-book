@@ -26,7 +26,7 @@ class Trace(t0: Long = System.currentTimeMillis()) extends SparkListener {
 
 /** Collects the metrics of every completed stage and prints them as a table. */
 class StageReport extends SparkListener {
-  case class Row(id: Int, attempt: Int, name: String, tasks: Int, ms: Long, input: Long, shWrite: Long, shRead: Long, spill: Long, gcMs: Long)
+  case class Row(id: Int, attempt: Int, name: String, tasks: Int, ms: Long, input: Long, shWrite: Long, shRead: Long, spillMem: Long, spillDisk: Long, gcMs: Long)
   private val rows = mutable.ArrayBuffer.empty[Row]
   private val jobOf = mutable.Map.empty[Int, String]          // stage id -> description of its job
   override def onJobStart(e: SparkListenerJobStart): Unit = synchronized {
@@ -37,12 +37,13 @@ class StageReport extends SparkListener {
     val s = e.stageInfo; val m = s.taskMetrics
     val ms = (for (a <- s.submissionTime; b <- s.completionTime) yield b - a).getOrElse(0L)
     rows += Row(s.stageId, s.attemptNumber(), jobOf.getOrElse(s.stageId, s.name.takeWhile(_ != ' ')), s.numTasks, ms, m.inputMetrics.bytesRead,
-      m.shuffleWriteMetrics.bytesWritten, m.shuffleReadMetrics.totalBytesRead, m.memoryBytesSpilled + m.diskBytesSpilled, m.jvmGCTime)
+      m.shuffleWriteMetrics.bytesWritten, m.shuffleReadMetrics.totalBytesRead, m.memoryBytesSpilled, m.diskBytesSpilled, m.jvmGCTime)
   }
   private def mb(b: Long) = if (b == 0) "-" else if (b < 1024 * 1024) f"${b / 1024.0}%.1f KB" else f"${b / 1048576.0}%.1f MB"
+  private def spill(r: Row) = if (r.spillMem == 0) "-" else s"${mb(r.spillMem)} in memory, ${mb(r.spillDisk)} on disk"   // the same data, twice: don't add
   def print(): Unit = synchronized {
     println(f"${"stage"}%-6s ${"job"}%-26s ${"tasks"}%5s ${"time"}%7s ${"input"}%9s ${"shuffle W"}%10s ${"shuffle R"}%10s ${"spill"}%7s ${"GC"}%6s")
     for (r <- rows.sortBy(r => (r.id, r.attempt)))
-      println(f"${r.id.toString + (if (r.attempt > 0) s".${r.attempt}" else "")}%-6s ${r.name.take(26)}%-26s ${r.tasks}%5d ${r.ms / 1000.0}%6.1fs ${mb(r.input)}%9s ${mb(r.shWrite)}%10s ${mb(r.shRead)}%10s ${mb(r.spill)}%7s ${r.gcMs}%4dms")
+      println(f"${r.id.toString + (if (r.attempt > 0) s".${r.attempt}" else "")}%-6s ${r.name.take(26)}%-26s ${r.tasks}%5d ${r.ms / 1000.0}%6.1fs ${mb(r.input)}%9s ${mb(r.shWrite)}%10s ${mb(r.shRead)}%10s ${spill(r)}%7s ${r.gcMs}%4dms")
   }
 }

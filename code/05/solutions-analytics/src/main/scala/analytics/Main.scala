@@ -15,10 +15,13 @@ object Main {
     val parsed   = lines.map(l => (l, Parse.transaction(l)))                    // keep the text for error reports
     val txs      = parsed.flatMap(_._2)                                         // only the valid ones
     val rejected = parsed.collect { case (l, None) => l }
-    val accounts = readLines("data/accounts.csv").flatMap(Parse.account)
+    val accLines = readLines("data/accounts.csv").map(l => (l, Parse.account(l)))
+    val accounts = accLines.flatMap(_._2)
 
     println(s"Read ${lines.size} lines: ${txs.size} valid, ${rejected.size} rejected")
     rejected.foreach(l => println(s"  rejected: $l"))
+    println(s"Read ${accLines.size} accounts: ${accounts.size} valid, ${accLines.size - accounts.size} rejected")
+    accLines.collect { case (l, None) => println(s"  rejected account: $l") }
 
     println("\nSpending by category")
     Report.totalsByCategory(txs).foreach { case (cat, total) => println(f"  $cat%-14s ${money(total)}") }

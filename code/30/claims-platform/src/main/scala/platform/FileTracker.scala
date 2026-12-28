@@ -7,7 +7,8 @@ import org.apache.spark.sql.functions._
 final case class Arrived(path: String, name: String, size: Long, modifiedMs: Long, source: Source, day: String)
 
 /** What the platform decided about one file. status: LOADED, DUPLICATE (the same bytes were already loaded under another
-  * name), REJECTED (failed validation; the run fails so a person looks). */
+  * name), REJECTED (failed validation; the run fails so a person looks), WAITING (a good file, not loaded because another
+  * file of the same day was rejected). */
 final case class FileDecision(file: Arrived, sha256: String, status: String, reason: String)
 
 object FileTracker {
@@ -40,10 +41,17 @@ object FileTracker {
         while (r.readLine() != null) {}                               // reading to the end proves the whole file decompresses
         if (first == null) Some("no lines")
         else if (format == "csv" && first.split(",").map(_.trim).toSeq != expected) Some(s"header is not the contract: $first")
-        else if (format == "json" && !expected.forall(c => first.contains("\"" + c + "\""))) Some("first record lacks contract fields")
+        else if (format == "json" && !hasFields(first, expected)) Some("first record lacks contract fields")
         else None
       } finally r.close()
     } catch { case e: java.io.IOException => Some(s"unreadable: ${e.getClass.getSimpleName}: ${e.getMessage}") }
+
+  /** Is this line a JSON object with these fields at its top level? Looking for the words in the text is not enough: they could
+    * be inside another field, or inside a comment that somebody typed. */
+  def hasFields(line: String, expected: Seq[String]): Boolean = {
+    val record = scala.util.Try(new com.fasterxml.jackson.databind.ObjectMapper().readTree(line)).toOption
+    record.exists(r => r != null && r.isObject && expected.forall(r.has))
+  }
 
   /** The decision for each file. A file whose bytes were already loaded under ANOTHER name is a duplicate; the same name
     * again is a re-run of that file (idempotent), so it is loaded again. */

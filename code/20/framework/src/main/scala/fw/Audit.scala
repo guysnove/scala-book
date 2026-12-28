@@ -19,6 +19,11 @@ object Audit {
     if (!spark.catalog.tableExists(ops(ctx, "fw_watermarks"))) None
     else spark.table(ops(ctx, "fw_watermarks")).filter(col("dataset") === dataset).orderBy(desc("committed_at")).select("value").head(1).headOption.map(_.getString(0))
 
+  /** The runs that recorded a watermark for this dataset: their rows are complete. */
+  def committedRuns(spark: SparkSession, ctx: RunContext, dataset: String): Set[String] =
+    if (!spark.catalog.tableExists(ops(ctx, "fw_watermarks"))) Set.empty
+    else spark.table(ops(ctx, "fw_watermarks")).filter(col("dataset") === dataset).select("run_id").collect().map(_.getString(0)).toSet
+
   /** Progress is committed last: if anything before fails, the next run reads the same input again. */
   def commit(spark: SparkSession, ctx: RunContext, dataset: String, r: ReadResult): Unit = {
     import spark.implicits._

@@ -41,7 +41,7 @@ For local work, a script generates random credentials for the demo database into
 
 ### Check everything before anything runs
 
-{{code 20/framework/src/main/scala/fw/Validate.scala 12-38}}
+{{code 20/framework/src/main/scala/fw/Validate.scala 12-40}}
 
 Configuration validation. For each dataset: a known source type, a known write mode, a `database.table` target, keys for merge, dependencies that exist. Every column’s type and expression is parsed with Spark’s own SQL parser, Catalyst, without running anything: a typo in a type or an expression is found here, not at three in the morning. And the dependency order is computed, so a cycle is reported too. Validate returns every problem, not just the first.
 

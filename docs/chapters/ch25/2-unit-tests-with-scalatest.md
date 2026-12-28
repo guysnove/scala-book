@@ -25,7 +25,7 @@ The base trait every suite extends. First, a tag: Slow. Tests that touch files a
 
 ## What we test first
 
-{{code 25/claims-pipeline/src/main/scala/pipe/Transform.scala 7-37}}
+{{code 25/claims-pipeline/src/main/scala/pipe/Transform.scala 7-32}}
 
 The logic we test first. Parse turns text into types: trims, upper cases, and uses `try_cast`, `try_to_date` and `try_to_timestamp`, which return null instead of failing. Amounts lose thousands separators and dollar signs. Validate adds an issues column. Each rule is a name and a condition: when the condition is true, the name goes into the array. Eight rules. Array compact removes the nulls, so a valid row has an empty array, and a row that breaks three rules lists all three. That design makes the rules easy to test one at a time.
 

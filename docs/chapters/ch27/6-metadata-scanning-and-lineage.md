@@ -27,7 +27,7 @@ Comments say what each column means. The steward owns these words. A good commen
 
 {{code 27/claims-governance/src/main/scala/gov/GovJobs.scala 39-56}}
 
-Tags are only as good as the people who add them. So we check. The scanner is a Scala job. First it reads the tags from the information schema: which columns are already known to be sensitive. Then it samples 500 rows of every column of every claims table, and asks the detectors what each column looks like: emails, phone numbers, ZIP codes, member IDs; or names and birth dates, recognized by the column name.
+Tags are only as good as the people who add them. So we check. The scanner is a Scala job. First it reads the tags from the information schema: which columns are already known to be sensitive. Then it samples 500 rows of every column of every claims table, and asks the detectors what each column looks like: emails, phone numbers, ZIP codes, member IDs; or names and birth dates, recognized by the column name. Remember what a sample can tell you. If row 501 holds a phone number, the scanner doesn’t see it. A clean result means “nothing found in these rows”, not “there is nothing”.
 
 Each column gets a verdict. And if any sensitive-looking column isn’t tagged, the task fails, loudly. Untagged sensitive data is a governance bug, and it should break the build like any other bug.
 

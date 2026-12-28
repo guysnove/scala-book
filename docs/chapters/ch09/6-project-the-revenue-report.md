@@ -70,9 +70,9 @@ A `SparkListener` is a class with a method for each kind of event: here, the tim
 
 ### A listener that measures
 
-{{code 09/spark-internals/src/main/scala/internals/Listeners.scala 36-48}}
+{{code 09/spark-internals/src/main/scala/internals/Listeners.scala 36-49}}
 
-The second listener collects metrics. When a stage completes, its stage info carries the summed metrics of all its tasks: how long the stage took, bytes read from input, shuffle bytes written and read, bytes spilled from memory to disk, and time spent in garbage collection. The same numbers the Spark UI shows, now available in your own code, to log, to test, or to alert on.
+The second listener collects metrics. When a stage completes, its stage info carries the summed metrics of all its tasks: how long the stage took, bytes read from input, shuffle bytes written and read, bytes spilled (the same data has two sizes, a large one in memory and a small one on disk, so we show both and never add them), and time spent in garbage collection. The same numbers the Spark UI shows, now available in your own code, to log, to test, or to alert on.
 
 ### Which number tells you what?
 

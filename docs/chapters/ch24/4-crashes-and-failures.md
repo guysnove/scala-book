@@ -33,9 +33,9 @@ Restart. Rules batch 3 runs again: five alerts merged, which inserted nothing, s
 
 ## A small supervisor
 
-{{code 24/monitoring/src/main/scala/mon/Monitor.scala 126-142}}
+{{code 24/monitoring/src/main/scala/mon/Monitor.scala 127-143}}
 
-Not every failure is a crash of the whole JVM. When one query throws an exception, Spark stops that query and `awaitTermination` throws. Our main loop is a small supervisor: it stops the remaining queries, waits with exponential backoff, 4, 8, 16 seconds, and starts them all again from their checkpoints, up to three times before giving up. On a cluster, the job scheduler or the platform usually plays this role; the logic is the same.
+Not every failure is a crash of the whole JVM. When one query throws an exception, Spark stops that query and `awaitTermination` throws. Our main loop is a small supervisor: it stops the remaining queries, waits with exponential backoff, 4, 8, 16 seconds, and starts them all again from their checkpoints, up to three times. If it fails a fourth time, it gives up, and the program stops with the error. On a cluster, the job scheduler or the platform usually plays this role; the logic is the same.
 
 {{output 24-022}}
 

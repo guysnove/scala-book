@@ -22,7 +22,9 @@ Bronze keeps everything as received, as text, with lineage: which system, which 
 
 ## Keep every version of a claim
 
-{{code 30/claims-platform/src/main/scala/cloud/CloudPipeline.scala 51-65}}
+{{code 30/claims-platform/src/main/scala/cloud/CloudPipeline.scala 37-71}}
+
+The first part is the check from Chapter 26: landed, valid and quarantined are counted separately, and they must agree before silver changes.
 
 Silver’s merge keeps only the latest version of a claim. That’s what reports want, but it forgets. So after the merge, every valid version is also merged into a history table, matched on the claim, its version and its update time, and only inserted, never updated. A rerun inserts nothing new. That’s historical data management at its simplest: never overwrite what was true.
 
@@ -34,12 +36,16 @@ The third source needs a system to extract from. A small tool plays the part of 
 
 ## Keep every plan of a member
 
-{{code 30/claims-platform/src/main/scala/platform/Enrollment.scala 21-48}}
+{{code 30/claims-platform/src/main/scala/platform/Enrollment.scala 21-61}}
 
-The enrollment system only knows each member’s current plan. We keep the history ourselves, as a slowly changing dimension, type 2. Each day, we compare the extract with our open rows: a member we’ve never seen is NEW; a different plan is CHANGED. Then two statements. Close the open row of every changed member, ending the day before the change. And open a new row for every new or changed plan, valid until further notice. Nothing is ever deleted: on any date, we know which plan was valid.
+The enrollment system only knows each member’s current plan. We keep the history ourselves, as a slowly changing dimension, type 2. Each day, we compare the extract with our open rows: a member we’ve never seen is NEW; a different plan is CHANGED. Then two things must happen: close the open row of every changed member, ending the day before the change, and open a new row for every new or changed plan, valid until further notice.
+
+Both happen in one MERGE. With two statements, a stop between them would leave members with a closed plan and no new one, and the next run would treat them as new members. The trick is the column `close_id`: a changed member appears twice in the source, once with an id that matches the open row and closes it, and once with null, which matches nothing and is inserted.
+
+And a change that starts before the current plan started is refused: it would create a period that ends before it begins. Nothing is ever deleted: on any date, we know which plan was valid.
 
 ## The plan of the day of service
 
 {{code 30/claims-platform/src/main/scala/platform/Gold.scala 14-19}}
 
-And that’s what gold uses. Paid by plan by month prices each claim by the plan valid on its service date: a point-in-time join. Equality on the member, so Spark can use a hash join, and the date range as a condition. The plan table is small, so it’s broadcast to every task: no shuffle of the claims at all. Test 9 measures what that is worth.
+And that’s what gold uses. Paid by plan by month prices each claim by the plan valid on its service date: a point-in-time join. Equality on the member, so Spark can use a hash join, and the date range as a condition. The plan table is small, so it’s broadcast to every task: no shuffle of the claims at all. Test 9 measures what that is worth. After the join, `requireOnce` checks that as many claims came out as went in. If two periods of one member overlapped, a claim would count twice.

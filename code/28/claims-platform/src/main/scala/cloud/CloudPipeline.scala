@@ -19,7 +19,7 @@ object CloudPipeline {
 
     val pattern = s"$landing/claims_$day*.csv"
     val raw = try spark.read.option("header", "true").schema(Schemas.raw).csv(pattern)
-        .withColumn("source_file", element_at(split(input_file_name(), "/"), -1))
+        .withColumn("source_file", col("_metadata.file_name"))
       catch { case e: AnalysisException if e.getMessage.contains("PATH_NOT_FOUND") =>
         throw new IllegalArgumentException(s"no input files for $day: $pattern") }
     Log("run" -> runId, "event" -> "start", "catalog" -> catalog, "day" -> day, "input" -> pattern)
@@ -28,15 +28,19 @@ object CloudPipeline {
       raw.withColumn("load_day", lit(day).cast("date")).withColumn("loaded_at", current_timestamp())
         .write.format("delta").mode("overwrite").option("replaceWhere", s"load_day = '$day'").saveAsTable(t("bronze.claims_raw"))
     }
-    val checked = timed("validate")(Transform.validate(Transform.parse(spark.table(t("bronze.claims_raw")).filter(col("load_day") === day)), asOf).cache())
-    val read = timed("count")(checked.count())
-    val bad = checked.filter(size(col("issues")) > 0)
-    val good = Transform.toSilver(Transform.latest(checked.filter(size(col("issues")) === 0)))
+    val checked = timed("validate")(Transform.flagConflicts(Transform.validate(Transform.parse(spark.table(t("bronze.claims_raw")).filter(col("load_day") === day)), asOf)).cache())
+    val bad = checked.filter(size(col("issues")) > 0); val ok = checked.filter(size(col("issues")) === 0)
+    val good = Transform.toSilver(Transform.latest(ok))
     timed("quarantine") {
       bad.withColumn("load_day", lit(day).cast("date"))
         .write.format("delta").mode("overwrite").option("replaceWhere", s"load_day = '$day'").saveAsTable(t("silver.claims_quarantine"))
     }
+    // Reconcile BEFORE anything is published, with three separate counts: the rows that landed, the valid rows, and the
+    // rows that are really in the quarantine table. Never "valid = read - quarantined": that check could not fail.
+    val read = timed("count")(spark.table(t("bronze.claims_raw")).filter(col("load_day") === day).count())
+    val valid = ok.count()
     val quarantined = spark.table(t("silver.claims_quarantine")).filter(col("load_day") === day).count()
+    require(valid + quarantined == read, s"reconciliation failed: $valid valid + $quarantined quarantined != $read landed; silver is unchanged")
 
     timed("merge") {
       spark.sql(s"CREATE TABLE IF NOT EXISTS ${t("silver.claims")} (${Schemas.silver.toDDL}) USING DELTA")
@@ -45,10 +49,11 @@ object CloudPipeline {
                    |WHEN MATCHED AND (s.version > t.version OR (s.version = t.version AND s.updated_at > t.updated_at)) THEN UPDATE SET *
                    |WHEN NOT MATCHED THEN INSERT *""".stripMargin)
     }
+    val absent = good.join(spark.table(t("silver.claims")).select("claim_id"), Seq("claim_id"), "left_anti").count()
+    require(absent == 0, s"$absent valid claims of $day are not in silver after the merge")
     timed("gold") { Replace(Transform.gold(spark.table(t("silver.claims"))), t("gold.member_month")) }
-    val r = Result(read, read - quarantined, quarantined, spark.table(t("silver.claims")).count(), spark.table(t("gold.member_month")).count(), ms.toMap)
+    val r = Result(read, valid, quarantined, spark.table(t("silver.claims")).count(), spark.table(t("gold.member_month")).count(), ms.toMap)
     checked.unpersist()
-    require(r.valid + r.quarantined == r.read, s"reconciliation failed: ${r.valid} + ${r.quarantined} != ${r.read}")
     r
   }
 

@@ -452,7 +452,7 @@
   - Option
   - Future
   right: 1
-  why: '`Option` gives no reason, and `Try` always holds an exception. `Left` can hold any type you choose.'
+  why: '`Option` gives no reason. A `Try` is a `Success` with a value or a `Failure` with an exception, so its error is always an exception. `Left` can hold any type you choose.'
   read:
   - 2-errors-as-values.md
   - Errors as values
@@ -489,14 +489,14 @@
   read:
   - 3-for-comprehensions-and-currying.md
   - For-comprehensions and currying
-- question: '`def fee(rate: BigDecimal)(amount: BigDecimal)`. `fee(0.01)` is:'
+- question: 'With `def fee(rate: BigDecimal)(amount: BigDecimal): BigDecimal`, what is `f` after `val f: BigDecimal => BigDecimal = fee(0.01)`?'
   options:
   - a BigDecimal
   - a compile error
   - a function BigDecimal => BigDecimal
   - '0.01'
   right: 2
-  why: Only the first list of parameters is given, so the result is a function that waits for the amount.
+  why: Only the first list of parameters is given, so the result is a function that waits for the amount. In Scala 2 you must write the type of `f`; without it, the line does not compile.
   read:
   - 3-for-comprehensions-and-currying.md
   - For-comprehensions and currying
@@ -1157,14 +1157,14 @@
   - 7-keeping-tables-healthy.md
   - Keeping tables healthy
 14:
-- question: A table keyed by (claim_id, line_no) stores procedure_description. Which normal form does this break?
+- question: A table keyed by (claim_id, line_no) stores procedure_code and procedure_description. The code decides the description. Which normal form does this break?
   options:
   - none
   - 3NF
   - 2NF
   - 1NF
-  right: 2
-  why: The description depends only on the procedure, which is not even part of the key.
+  right: 1
+  why: The description depends on procedure_code, and that column is not part of the key. A fact that depends on another column that is not a key breaks 3NF. It would break 2NF if it depended on only a part of the key, such as claim_id alone.
   read:
   - 1-relational-design.md
   - Relational design
@@ -1386,7 +1386,7 @@
   - change a type
   - add a required field
   right: 0
-  why: Old programs simply ignore a field that they don’t know.
+  why: It is safe as long as old programs accept a field that they don’t know, and new programs accept an old file without it. The other three changes always break something.
   read:
   - 7-contract-versions-and-testing.md
   - Contract versions and testing
@@ -2651,10 +2651,10 @@
   options:
   - someone looked
   - it’s idempotent
-  - it compared counts and totals before and after, and fails if they differ
+  - it compared every row, in both directions, and fails if one is different
   - the job succeeded
   right: 2
-  why: The job compares the totals itself, and it fails when they are different.
+  why: Equal counts and totals can hide two swapped amounts. Whole rows can’t.
   read:
   - 4-tests-1-2-4-and-5-a-new-day.md
   - 'Tests 1, 2, 4 and 5: a new day'

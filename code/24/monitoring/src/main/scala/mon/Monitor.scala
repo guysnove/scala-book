@@ -22,7 +22,8 @@ object Monitor {
       .select(col("partition"), col("offset"), col("value").cast("string").as("raw"), from_json(col("value").cast("string"), Common.txSchema).as("t"))
       .select(col("partition"), col("offset"), col("raw"), col("t.*"))
       .withColumn("reason", when(col("txn_id").isNull || col("event_time").isNull || col("account_id").isNull, "malformed")
-        .when(col("amount").isNull || col("amount") <= 0, "invalid amount"))
+        .when(col("amount").isNull || col("amount") <= 0, "invalid amount")
+        .when(col("currency").isNull, "missing currency"))
 
   /** Valid transactions, duplicates removed. dropDuplicatesWithinWatermark keeps each txn_id's first copy, and forgets
     * ids once the watermark has passed them, so its state stays bounded. */
@@ -92,7 +93,7 @@ object Monitor {
       .withColumn("abroad", col("country") =!= col("home_country"))
       .writeStream.queryName("transactions").format("delta").option("checkpointLocation", "checkpoints/transactions")
       .trigger(trigger).start(s"${Common.lake}/transactions")
-    val q3 = v.select("txn_id", "account_id", "amount", "event_time").as[Tx]
+    val q3 = v.select("txn_id", "account_id", "currency", "amount", "event_time").as[Tx]
       .groupByKey(_.account_id)
       .flatMapGroupsWithState(OutputMode.Append(), GroupStateTimeout.EventTimeTimeout())(Rules.apply _)
       .writeStream.queryName("rules").foreachBatch(alertSink(spark, "rules", faultAt) _)
@@ -105,9 +106,9 @@ object Monitor {
         col("t.txn_id"), col("t.event_time"), concat(lit("card blocked at "), date_format(col("b.blocked_at"), "HH:mm:ss")).as("detail")).as[Alert]
       .writeStream.queryName("blocked").foreachBatch(alertSink(spark, "blocked", faultAt) _)
       .option("checkpointLocation", "checkpoints/blocked").trigger(trigger).start()
-    val q5 = v.groupBy(window(col("event_time"), "5 minutes").as("w"), col("country"))
+    val q5 = v.groupBy(window(col("event_time"), "5 minutes").as("w"), col("country"), col("currency"))
       .agg(count("*").as("transactions"), sum("amount").as("spend"))
-      .select(col("w.start").as("window_start"), col("country"), col("transactions"), col("spend"))
+      .select(col("w.start").as("window_start"), col("country"), col("currency"), col("transactions"), col("spend"))
       .writeStream.queryName("spend").format("delta").outputMode("append").option("checkpointLocation", "checkpoints/spend")
       .trigger(trigger).start(s"${Common.lake}/spend")
     Seq(q1, q2, q3, q4, q5)
@@ -132,8 +133,8 @@ object Monitor {
       } catch { case e: StreamingQueryException =>
         attempt += 1; qs.foreach(q => if (q.isActive) q.stop())
         val wait = 2L << attempt
+        if (attempt > 3) throw e                                                     // three restarts did not help: give up
         println(s"supervisor: a query failed (${e.getCause.getMessage.take(70)}); restart ${attempt} of 3 in $wait s")
-        if (attempt >= 3) throw e
         Thread.sleep(wait * 1000); spark.streams.resetTerminated()
       }
     }
